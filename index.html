@@ -1,0 +1,3021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>When machines learn to care</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg:      #03080f;
+      --panel:   #080f1e;
+      --panel2:  #0c1628;
+      --panel3:  #101e35;
+      --border:  rgba(0,180,255,0.09);
+      --border2: rgba(0,180,255,0.22);
+      --text:    #c8dff0;
+      --text2:   #7fa8c4;
+      --text3:   #3d6480;
+      --cyan:    #00d4ff;
+      --cyan2:   #0af;
+      --green:   #00f5a0;
+      --green2:  #00c97a;
+      --red:     #ff3d5a;
+      --amber:   #ffb830;
+      --fd: 'Orbitron', sans-serif;
+      --fb: 'Inter', sans-serif;
+      --fm: 'JetBrains Mono', monospace;
+      --r: 16px; --r2: 22px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--fb);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content:''; position:fixed; inset:0;
+      background-image:
+        linear-gradient(rgba(0,180,255,0.022) 1px, transparent 1px),
+        linear-gradient(90deg,rgba(0,180,255,0.022) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events:none; z-index:0;
+    }
+
+    body::after {
+      content:''; position:fixed; inset:0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+      pointer-events:none; z-index:0; opacity:.5;
+    }
+
+    .page { position:relative; z-index:1; max-width:1320px; margin:0 auto; padding:0 24px 80px; }
+
+    /* ══ HERO ══ */
+    .hero {
+      position:relative; padding:38px 0 28px;
+      margin-bottom:28px; border-bottom:1px solid var(--border);
+      overflow:hidden;
+    }
+
+    .ecg-bg {
+      position:absolute; bottom:0; left:0; right:0;
+      height:56px; opacity:.1; overflow:hidden;
+    }
+    .ecg-bg svg { width:200%; height:100%; animation:ecgScroll 4s linear infinite; }
+    @keyframes ecgScroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    .hero-inner {
+      display:flex; align-items:center;
+      justify-content:space-between; gap:20px; flex-wrap:wrap;
+    }
+
+    .hero-left { display:flex; align-items:center; gap:18px; }
+
+    .hero-icon {
+      width:54px; height:54px; border-radius:16px;
+      background:linear-gradient(145deg,#001e33,#003a5c);
+      border:1px solid var(--border2);
+      box-shadow:0 0 28px rgba(0,180,255,0.14),inset 0 1px 0 rgba(255,255,255,0.05);
+      display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    }
+
+    .hero-icon svg { width:26px; height:26px; }
+
+    .hero-title {
+      font-family:var(--fd);
+      font-size:clamp(1.05rem,2.4vw,1.55rem);
+      font-weight:900; color:var(--cyan);
+      letter-spacing:.04em; line-height:1.1;
+      text-shadow:0 0 40px rgba(0,212,255,0.35);
+    }
+
+    .hero-sub {
+      font-size:.78rem; color:var(--text3);
+      margin-top:5px; font-family:var(--fm); letter-spacing:.03em;
+    }
+    .hero-sub span { color:var(--text2); }
+
+    .sys-pill {
+      display:flex; align-items:center; gap:9px;
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:999px; padding:8px 16px;
+      font-family:var(--fm); font-size:.72rem; color:var(--text3);
+    }
+    .sys-dot { width:8px; height:8px; border-radius:50%; background:var(--text3); flex-shrink:0; }
+    .sys-dot.live {
+      background:var(--green); box-shadow:0 0 10px var(--green2);
+      animation:livePulse 1.8s ease infinite;
+    }
+    @keyframes livePulse {
+      0%,100%{box-shadow:0 0 6px var(--green2)}
+      50%{box-shadow:0 0 16px var(--green),0 0 28px rgba(0,245,160,0.28)}
+    }
+
+    /* ══ MAIN SECTION MENU ══ */
+    .section-menu {
+      display:flex; flex-wrap:wrap; gap:10px;
+      margin-bottom:20px;
+    }
+    .section-btn {
+      display:flex; align-items:center; gap:10px;
+      padding:14px 20px; border-radius:16px;
+      background:var(--panel); border:1px solid var(--border);
+      color:var(--text2); cursor:pointer;
+      font-family:var(--fm); font-size:.8rem;
+      transition:all .2s; text-align:left;
+      flex:1; min-width:200px; max-width:340px;
+    }
+    .section-btn:hover {
+      border-color:var(--border2);
+      background:var(--panel2);
+      transform:translateY(-1px);
+    }
+    .section-btn.on {
+      border-color:rgba(0,180,255,.35);
+      background:linear-gradient(160deg,rgba(0,180,255,.08),var(--panel2));
+      color:var(--cyan);
+      box-shadow:0 0 24px rgba(0,180,255,.1);
+    }
+    .section-btn .section-icon { font-size:1.35rem; line-height:1; }
+    .section-btn .section-label {
+      display:block; font-weight:700; letter-spacing:.04em;
+      text-transform:uppercase; font-size:.72rem;
+    }
+    .section-btn .section-desc {
+      display:block; margin-top:3px; font-size:.72rem;
+      color:var(--text3); line-height:1.35;
+    }
+    .section-btn.on .section-desc { color:var(--text2); }
+
+    .app-section { display:none; }
+    .app-section.on { display:block; }
+
+    /* ══ TABS (folder / upload) ══ */
+    .mode-tabs {
+      display:flex; gap:0;
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:14px; padding:5px;
+      margin-bottom:0; width:fit-content;
+    }
+    .mode-tab {
+      padding:9px 22px; border:none; border-radius:10px;
+      background:none; color:var(--text3);
+      font-family:var(--fm); font-size:.78rem;
+      cursor:pointer; transition:all .18s;
+      letter-spacing:.06em; text-transform:uppercase;
+    }
+    .mode-tab.on {
+      background:var(--panel2); color:var(--cyan);
+      box-shadow:0 0 12px rgba(0,180,255,.12);
+    }
+
+    .pattern-panel {
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:var(--r2); padding:22px 26px;
+      margin-bottom:18px;
+      box-shadow:0 4px 40px rgba(0,0,0,.4);
+    }
+    .pattern-panel-title {
+      font-family:var(--fd); font-size:.95rem; font-weight:700;
+      color:var(--cyan); letter-spacing:.06em; margin-bottom:6px;
+    }
+    .pattern-panel-sub {
+      font-size:.8rem; color:var(--text3); margin-bottom:18px;
+      line-height:1.5; max-width:720px;
+    }
+    .pattern-fields {
+      display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+      margin-bottom:14px;
+    }
+    .pattern-fields input,
+    .pattern-fields select {
+      min-width:120px; padding:10px 12px;
+      border-radius:8px; border:1px solid var(--border);
+      background:var(--panel2); color:var(--text);
+      font-family:var(--fm); font-size:.84rem; outline:none;
+    }
+    .pattern-fields input:focus,
+    .pattern-fields select:focus {
+      border-color:var(--cyan2);
+      box-shadow:0 0 0 3px rgba(0,170,255,.11);
+    }
+    .pattern-actions {
+      display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+      justify-content:space-between;
+    }
+    .pattern-meta {
+      font-size:.78rem; color:var(--text3); font-family:var(--fm);
+    }
+    .pattern-field-wrap { display:flex; flex-direction:column; gap:4px; }
+    .pattern-field-hint {
+      font-size:.68rem; color:var(--text3); font-family:var(--fm);
+      min-height:14px;
+    }
+    .pattern-field-hint.error { color:var(--red); }
+    .pattern-field-hint.ok { color:var(--green2); }
+    .pattern-fields input.field-error {
+      border-color:rgba(255,61,90,.55);
+      box-shadow:0 0 0 3px rgba(255,61,90,.12);
+    }
+
+    .hr-intel {
+      border-radius:14px; padding:14px 16px;
+      font-family:var(--fm); font-size:.84rem; line-height:1.65;
+      border:1px solid var(--border);
+    }
+    .hr-intel.green { background:rgba(0,245,160,.06); border-color:rgba(0,245,160,.22); }
+    .hr-intel.cyan  { background:rgba(0,212,255,.06); border-color:rgba(0,212,255,.2); }
+    .hr-intel.amber { background:rgba(255,184,48,.06); border-color:rgba(255,184,48,.25); }
+    .hr-intel.red   { background:rgba(255,61,90,.06); border-color:rgba(255,61,90,.25); }
+    .hr-intel-title {
+      font-size:.68rem; text-transform:uppercase; letter-spacing:.1em;
+      margin-bottom:8px; font-weight:700;
+    }
+    .hr-intel.green .hr-intel-title { color:var(--green); }
+    .hr-intel.cyan  .hr-intel-title { color:var(--cyan); }
+    .hr-intel.amber .hr-intel-title { color:var(--amber); }
+    .hr-intel.red   .hr-intel-title { color:var(--red); }
+    .hr-intel-range {
+      display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;
+      font-size:.72rem; color:var(--text3);
+    }
+    .hr-intel-range span {
+      padding:4px 8px; border-radius:8px;
+      background:rgba(255,255,255,.04); border:1px solid var(--border);
+    }
+    .hr-preview {
+      margin-top:10px; padding:12px 14px; border-radius:12px;
+      background:rgba(0,180,255,.04); border:1px dashed rgba(0,180,255,.2);
+      font-family:var(--fm); font-size:.8rem; color:var(--text2); line-height:1.55;
+      min-height:44px;
+    }
+
+    .pattern-intel {
+      border-radius:16px; padding:18px 20px;
+      font-family:var(--fm); font-size:.86rem; line-height:1.65;
+      border:1px solid var(--border);
+      background:linear-gradient(135deg, rgba(0,212,255,.04), rgba(0,245,160,.03));
+    }
+    .pattern-intel.green { border-color:rgba(0,245,160,.28); background:rgba(0,245,160,.05); }
+    .pattern-intel.cyan  { border-color:rgba(0,212,255,.25); background:rgba(0,212,255,.05); }
+    .pattern-intel.amber { border-color:rgba(255,184,48,.28); background:rgba(255,184,48,.05); }
+    .pattern-intel.red   { border-color:rgba(255,61,90,.28); background:rgba(255,61,90,.05); }
+    .pattern-intel-head {
+      display:flex; align-items:flex-start; justify-content:space-between;
+      gap:12px; flex-wrap:wrap; margin-bottom:12px;
+    }
+    .pattern-intel-title {
+      font-size:.95rem; font-weight:700; color:var(--cyan);
+    }
+    .pattern-intel.green .pattern-intel-title { color:var(--green); }
+    .pattern-intel.amber .pattern-intel-title { color:var(--amber); }
+    .pattern-intel.red .pattern-intel-title { color:var(--red); }
+    .pattern-intel-badge {
+      padding:4px 10px; border-radius:999px; font-size:.68rem;
+      letter-spacing:.06em; text-transform:uppercase;
+      background:rgba(255,255,255,.06); color:var(--text2);
+      border:1px solid rgba(255,255,255,.1);
+    }
+    .pattern-intel-insights {
+      display:grid; gap:8px; margin:12px 0;
+    }
+    .pattern-intel-insight {
+      padding:10px 12px; border-radius:10px;
+      background:rgba(255,255,255,.03); color:var(--text2);
+      border-left:3px solid rgba(0,212,255,.35);
+    }
+    .pattern-intel-action {
+      margin-top:12px; padding:12px 14px; border-radius:12px;
+      background:rgba(0,245,160,.08); border:1px solid rgba(0,245,160,.18);
+      color:var(--text);
+    }
+    .pattern-intel-sessions {
+      display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;
+    }
+    .pattern-intel-session {
+      padding:8px 10px; border-radius:10px; font-size:.76rem;
+      background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);
+      color:var(--text3);
+    }
+    .pattern-intel-session.concerning { border-color:rgba(255,61,90,.35); color:var(--red); }
+    .pattern-intel-session.anomaly { border-color:rgba(255,184,48,.35); }
+
+    .training-load { margin-top:12px; }
+    .training-load-title {
+      font-size:.68rem; text-transform:uppercase; letter-spacing:.1em;
+      color:var(--cyan); font-weight:700; margin-bottom:10px;
+    }
+    .intensity-scale {
+      display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:10px;
+    }
+    .intensity-step {
+      text-align:center; padding:10px 6px; border-radius:10px;
+      border:1px solid var(--border); background:rgba(255,255,255,.02);
+      font-family:var(--fm); font-size:.66rem; color:var(--text3);
+      text-transform:uppercase; letter-spacing:.05em; transition:all .2s;
+    }
+    .intensity-step.active { font-weight:700; transform:translateY(-2px); }
+    .intensity-step.active.low { border-color:rgba(0,212,255,.35); background:rgba(0,212,255,.1); color:var(--cyan); }
+    .intensity-step.active.optimal { border-color:rgba(0,245,160,.35); background:rgba(0,245,160,.1); color:var(--green); }
+    .intensity-step.active.hard { border-color:rgba(255,184,48,.35); background:rgba(255,184,48,.1); color:var(--amber); }
+    .intensity-step.active.very_hard { border-color:rgba(255,61,90,.35); background:rgba(255,61,90,.1); color:var(--red); }
+    .calorie-bar {
+      height:10px; border-radius:999px; overflow:hidden;
+      background:rgba(255,255,255,.05); border:1px solid var(--border); margin:10px 0;
+    }
+    .calorie-bar-fill {
+      height:100%; border-radius:999px;
+      background:linear-gradient(90deg,var(--cyan),var(--green),var(--amber),var(--red));
+      transition:width .9s cubic-bezier(.16,1,.3,1);
+    }
+    .training-load-meta {
+      display:flex; flex-wrap:wrap; gap:8px; font-size:.72rem; color:var(--text3); font-family:var(--fm);
+    }
+    .training-load-meta span {
+      padding:4px 8px; border-radius:8px; background:rgba(255,255,255,.03); border:1px solid var(--border);
+    }
+
+    /* ══ PANELS ══ */
+    .input-panels { margin-bottom:24px; }
+
+    .ipanel {
+      display:none;
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:var(--r2); padding:22px 26px;
+      box-shadow:0 4px 40px rgba(0,0,0,.4);
+    }
+    .ipanel.on { display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap; }
+
+    /* Folder panel */
+    .fg { flex:1; min-width:220px; }
+    .fg label {
+      display:block; font-family:var(--fm); font-size:.68rem;
+      color:var(--text3); letter-spacing:.12em;
+      text-transform:uppercase; margin-bottom:9px;
+    }
+    .fg input {
+      width:100%; padding:12px 15px;
+      background:var(--panel2); color:var(--text);
+      border:1px solid var(--border); border-radius:11px;
+      font-family:var(--fm); font-size:.85rem; outline:none;
+      transition:border-color .2s, box-shadow .2s;
+    }
+    .fg input:focus { border-color:var(--cyan2); box-shadow:0 0 0 3px rgba(0,170,255,.11); }
+
+    /* Run button */
+    .run-btn {
+      display:flex; align-items:center; gap:9px;
+      padding:12px 26px;
+      background:linear-gradient(135deg,#004466,#006699);
+      border:1px solid rgba(0,180,255,.5); border-radius:11px;
+      color:var(--cyan); font-family:var(--fd); font-weight:700;
+      font-size:.76rem; letter-spacing:.1em; cursor:pointer;
+      transition:all .2s; white-space:nowrap;
+      box-shadow:0 0 22px rgba(0,150,220,.18),inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    .run-btn:hover {
+      background:linear-gradient(135deg,#005577,#0077aa);
+      box-shadow:0 0 34px rgba(0,180,255,.32); transform:translateY(-1px);
+    }
+    .run-btn:disabled { opacity:.45; cursor:not-allowed; transform:none; box-shadow:none; }
+
+    /* ══ DRAG & DROP ZONE ══ */
+    .drop-zone {
+      width:100%; min-height:180px;
+      border:2px dashed rgba(0,180,255,.25);
+      border-radius:18px;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      gap:12px; cursor:pointer;
+      transition:all .25s;
+      background:rgba(0,180,255,.02);
+      position:relative;
+    }
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color:var(--cyan2);
+      background:rgba(0,180,255,.06);
+      box-shadow:0 0 30px rgba(0,180,255,.1);
+    }
+    .drop-zone input[type=file] {
+      position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%;
+    }
+    .drop-icon { font-size:2.4rem; opacity:.5; }
+    .drop-title {
+      font-family:var(--fm); font-size:.85rem;
+      color:var(--text2); text-align:center;
+    }
+    .drop-sub { font-size:.75rem; color:var(--text3); text-align:center; }
+
+    .drop-file-list {
+      display:flex; flex-wrap:wrap; gap:7px;
+      margin-top:10px; width:100%;
+    }
+    .drop-file-chip {
+      display:flex; align-items:center; gap:6px;
+      background:var(--panel2); border:1px solid var(--border);
+      border-radius:8px; padding:5px 10px;
+      font-family:var(--fm); font-size:.72rem; color:var(--text2);
+    }
+    .drop-file-chip .rm {
+      cursor:pointer; color:var(--text3); font-size:.8rem;
+      line-height:1; transition:color .15s;
+    }
+    .drop-file-chip .rm:hover { color:var(--red); }
+
+    .upload-actions {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-top:14px; flex-wrap:wrap; gap:10px;
+    }
+    .upload-hint { font-size:.75rem; color:var(--text3); font-family:var(--fm); }
+
+    /* ══ FEEDBACK ══ */
+    #feedback { margin-bottom:20px; }
+    .fb {
+      display:flex; align-items:center; gap:12px;
+      padding:14px 18px; border-radius:13px;
+      font-family:var(--fm); font-size:.83rem;
+    }
+    .fb.loading { background:var(--panel); border:1px solid var(--border); color:var(--cyan); }
+    .fb.error   { background:rgba(255,61,90,.05); border:1px solid rgba(255,61,90,.25); color:var(--red); }
+    .spin {
+      width:16px; height:16px; border-radius:50%; flex-shrink:0;
+      border:2px solid rgba(0,212,255,.18); border-top-color:var(--cyan);
+      animation:spin .75s linear infinite;
+    }
+    @keyframes spin { to{transform:rotate(360deg)} }
+
+    /* ══ SUMMARY ══ */
+    .summary-strip {
+      display:grid; grid-template-columns:repeat(5,1fr);
+      gap:10px; margin-bottom:18px;
+    }
+    .sc {
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:var(--r); padding:16px 12px; text-align:center;
+      animation:fadeUp .4s ease both;
+    }
+    .sc.active-c { border-color:rgba(255,61,90,.28); background:linear-gradient(160deg,rgba(255,61,90,.04),var(--panel)); }
+    .sc.calm-c   { border-color:rgba(0,245,160,.28); background:linear-gradient(160deg,rgba(0,245,160,.04),var(--panel)); }
+    .sc.recovery-c { border-color:rgba(0,245,160,.28); background:linear-gradient(160deg,rgba(0,245,160,.04),var(--panel)); }
+    .sc.normal-c { border-color:rgba(0,212,255,.28); background:linear-gradient(160deg,rgba(0,212,255,.06),var(--panel)); }
+    .sc.focused-c { border-color:rgba(0,212,255,.24); background:linear-gradient(160deg,rgba(0,212,255,.05),var(--panel)); }
+    .sc.fatigued-c { border-color:rgba(255,184,48,.28); background:linear-gradient(160deg,rgba(255,184,48,.06),var(--panel)); }
+    .sc.high-stress-c { border-color:rgba(255,184,48,.26); background:linear-gradient(160deg,rgba(255,184,48,.05),var(--panel)); }
+    .sc.overtrained-c { border-color:rgba(255,61,90,.28); background:linear-gradient(160deg,rgba(255,61,90,.05),var(--panel)); }
+    .sc.possible-risk-c { border-color:rgba(255,61,90,.34); background:linear-gradient(160deg,rgba(255,61,90,.08),var(--panel)); }
+    .sc-val { font-family:var(--fd); font-size:1.9rem; font-weight:900; color:var(--cyan); line-height:1; }
+    .sc.active-c .sc-val, .sc.overtrained-c .sc-val, .sc.possible-risk-c .sc-val { color:var(--red);   text-shadow:0 0 18px rgba(255,61,90,.45); }
+    .sc.calm-c .sc-val, .sc.recovery-c .sc-val { color:var(--green); text-shadow:0 0 18px rgba(0,245,160,.45); }
+    .sc.normal-c .sc-val, .sc.focused-c .sc-val { color:var(--cyan); text-shadow:0 0 18px rgba(0,212,255,.3); }
+    .sc.fatigued-c .sc-val, .sc.high-stress-c .sc-val { color:var(--amber); text-shadow:0 0 18px rgba(255,184,48,.32); }
+    .sc-label { font-size:.65rem; color:var(--text3); margin-top:5px; text-transform:uppercase; letter-spacing:.08em; font-family:var(--fm); }
+
+    /* ══ PEOPLE ══ */
+    .people-strip { display:flex; flex-wrap:wrap; gap:9px; margin-bottom:26px; }
+    .p-chip {
+      display:flex; align-items:center; gap:11px;
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:13px; padding:10px 15px;
+      animation:fadeUp .4s ease both;
+    }
+    .p-avatar {
+      width:32px; height:32px; border-radius:50%;
+      background:linear-gradient(135deg,#002233,#004466);
+      border:1px solid var(--border2);
+      display:flex; align-items:center; justify-content:center;
+      font-size:.85rem; flex-shrink:0;
+    }
+    .p-name { font-family:var(--fm); font-size:.82rem; font-weight:700; color:var(--text); text-transform:capitalize; }
+    .p-meta { font-size:.7rem; color:var(--text3); margin-top:2px; }
+    .p-tag {
+      font-size:.62rem; font-family:var(--fm);
+      padding:2px 7px; border-radius:999px;
+      border:1px solid transparent; margin-top:3px; display:inline-block;
+    }
+    .p-tag.personal   { color:var(--cyan);  border-color:rgba(0,180,255,.25); background:rgba(0,180,255,.07); }
+    .p-tag.population { color:var(--text3); border-color:var(--border); }
+
+    /* ══ RESULTS ══ */
+    #results { display:grid; gap:20px; }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:none} }
+
+    /* ══ REPORT CARD ══ */
+    .rcard {
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:var(--r2); overflow:hidden;
+      animation:fadeUp .45s ease both;
+      box-shadow:0 4px 28px rgba(0,0,0,.45);
+    }
+    .rcard.green { border-color:rgba(0,245,160,.16); box-shadow:0 4px 36px rgba(0,0,0,.5),0 0 0 1px rgba(0,245,160,.04) inset; }
+    .rcard.red   { border-color:rgba(255,61,90,.16);  box-shadow:0 4px 36px rgba(0,0,0,.5),0 0 0 1px rgba(255,61,90,.04) inset; }
+
+    /* ── TOP BAR ── */
+    .card-bar {
+      display:flex; align-items:center; justify-content:space-between;
+      gap:14px; flex-wrap:wrap;
+      padding:15px 22px 12px;
+      border-bottom:1px solid var(--border);
+      background:rgba(255,255,255,.012);
+    }
+    .card-file { font-family:var(--fm); font-size:.92rem; font-weight:700; color:var(--text); }
+    .card-person { font-size:.75rem; color:var(--text3); margin-top:3px; text-transform:capitalize; }
+    .tags { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+    .tag {
+      font-size:.65rem; font-family:var(--fm);
+      padding:3px 8px; border-radius:999px;
+      border:1px solid var(--border); background:var(--panel2); color:var(--text3);
+    }
+    .tag.green { border-color:rgba(0,245,160,.28); color:var(--green); background:rgba(0,245,160,.05); }
+    .tag.red   { border-color:rgba(255,61,90,.28);  color:var(--red);   background:rgba(255,61,90,.05); }
+    .tag.cyan  { border-color:rgba(0,180,255,.28);  color:var(--cyan);  background:rgba(0,180,255,.05); }
+
+    /* ── CARD BODY ── */
+    .card-body { display:grid; grid-template-columns:250px 1fr; }
+
+    /* ── STATUS PANEL ── */
+    .status-panel {
+      border-right:1px solid var(--border);
+      padding:22px 18px; display:flex; flex-direction:column; gap:18px;
+      background:rgba(0,0,0,.14);
+    }
+
+    /* Big status block */
+    .status-block {
+      border-radius:16px; padding:22px 14px 18px;
+      text-align:center; position:relative; overflow:hidden;
+    }
+    .status-block.green {
+      background:radial-gradient(ellipse at 50% 0%,rgba(0,245,160,.11),transparent 70%);
+      border:1px solid rgba(0,245,160,.2);
+    }
+    .status-block.red {
+      background:radial-gradient(ellipse at 50% 0%,rgba(255,61,90,.11),transparent 70%);
+      border:1px solid rgba(255,61,90,.2);
+    }
+
+    .status-icon { font-size:2.6rem; line-height:1; margin-bottom:7px; }
+
+    /* Pulsing glow ring for ACTIVE */
+    .status-icon.pulse-red { animation:pulseRed 1.4s ease infinite; }
+    @keyframes pulseRed {
+      0%,100% { filter:drop-shadow(0 0 6px rgba(255,61,90,.5)); }
+      50%      { filter:drop-shadow(0 0 18px rgba(255,61,90,.9)); }
+    }
+    .status-icon.pulse-green { animation:pulseGreen 2.5s ease infinite; }
+    @keyframes pulseGreen {
+      0%,100% { filter:drop-shadow(0 0 4px rgba(0,245,160,.4)); }
+      50%      { filter:drop-shadow(0 0 14px rgba(0,245,160,.8)); }
+    }
+
+    .status-word {
+      font-family:var(--fd); font-size:1.8rem; font-weight:900;
+      letter-spacing:.1em; line-height:1;
+    }
+    .status-word.green { color:var(--green); text-shadow:0 0 28px rgba(0,245,160,.55),0 0 55px rgba(0,245,160,.25); }
+    .status-word.red   { color:var(--red);   text-shadow:0 0 28px rgba(255,61,90,.55),0 0 55px rgba(255,61,90,.25); }
+
+    /* Clear / Borderline tag */
+    .clarity-tag {
+      display:inline-flex; align-items:center; gap:5px;
+      margin-top:10px;
+      font-family:var(--fm); font-size:.68rem;
+      padding:4px 11px; border-radius:999px;
+      letter-spacing:.06em;
+    }
+    .clarity-tag.clear {
+      background:rgba(0,245,160,.08); color:var(--green2);
+      border:1px solid rgba(0,245,160,.2);
+    }
+    .clarity-tag.borderline {
+      background:rgba(255,184,48,.08); color:var(--amber);
+      border:1px solid rgba(255,184,48,.25);
+    }
+    .clarity-dot { width:6px; height:6px; border-radius:50%; background:currentColor; }
+
+    /* Clickable icon hint */
+    .status-icon {
+      cursor: pointer;
+      position: relative;
+      transition: transform .15s;
+    }
+    .status-icon:hover { transform: scale(1.18); }
+    .status-icon .click-hint {
+      position: absolute; bottom: -14px; left: 50%;
+      transform: translateX(-50%);
+      font-size: .58rem; color: var(--text3);
+      font-family: var(--fm); white-space: nowrap;
+      opacity: 0; transition: opacity .2s;
+      pointer-events: none;
+    }
+    .status-icon:hover .click-hint { opacity: 1; }
+
+    /* Joke popup overlay */
+    .joke-overlay {
+      position: fixed; inset: 0; z-index: 1000;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(6px);
+      animation: overlayIn .2s ease;
+    }
+    @keyframes overlayIn { from{opacity:0} to{opacity:1} }
+
+    .joke-popup {
+      position: relative;
+      max-width: 420px; width: 90%;
+      border-radius: 24px;
+      padding: 36px 32px 28px;
+      text-align: center;
+      animation: popIn .3s cubic-bezier(.16,1,.3,1);
+      box-shadow: 0 24px 80px rgba(0,0,0,.7);
+    }
+    @keyframes popIn {
+      from { opacity:0; transform:scale(.8) translateY(20px); }
+      to   { opacity:1; transform:scale(1) translateY(0); }
+    }
+
+    .joke-popup.green {
+      background: linear-gradient(160deg, #061a12, #0a2218);
+      border: 1px solid rgba(0,245,160,.3);
+      box-shadow: 0 24px 80px rgba(0,0,0,.7), 0 0 60px rgba(0,245,160,.12);
+    }
+    .joke-popup.red {
+      background: linear-gradient(160deg, #1a0609, #220a10);
+      border: 1px solid rgba(255,61,90,.3);
+      box-shadow: 0 24px 80px rgba(0,0,0,.7), 0 0 60px rgba(255,61,90,.12);
+    }
+
+    .joke-big-icon { font-size: 3.8rem; line-height: 1; margin-bottom: 14px; }
+
+    .joke-status-word {
+      font-family: var(--fd); font-size: 1.5rem; font-weight: 900;
+      letter-spacing: .12em; margin-bottom: 18px;
+    }
+    .joke-status-word.green { color: var(--green); text-shadow: 0 0 24px rgba(0,245,160,.5); }
+    .joke-status-word.red   { color: var(--red);   text-shadow: 0 0 24px rgba(255,61,90,.5); }
+
+    .joke-text {
+      font-size: 1.15rem; color: var(--text);
+      font-family: var(--fb); line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    .joke-close {
+      background: none; border: 1px solid var(--border2);
+      border-radius: 999px; color: var(--text3);
+      font-family: var(--fm); font-size: .72rem;
+      padding: 7px 20px; cursor: pointer;
+      transition: all .18s; letter-spacing: .06em;
+    }
+    .joke-close:hover { color: var(--text); border-color: var(--text2); }
+
+    .joke-another {
+      background: none; border: none;
+      color: var(--text3); font-size: .72rem;
+      font-family: var(--fm); cursor: pointer;
+      margin-left: 10px; transition: color .18s;
+      text-decoration: underline; text-underline-offset: 3px;
+    }
+    .joke-another:hover { color: var(--text2); }
+
+    /* Mode badge */
+    .mode-badge {
+      display:flex; align-items:center; gap:8px;
+      background:var(--panel2); border:1px solid var(--border);
+      border-radius:10px; padding:9px 12px;
+    }
+    .mode-icon { font-size:.95rem; flex-shrink:0; }
+    .mode-label { font-family:var(--fm); font-size:.62rem; color:var(--text3); text-transform:uppercase; letter-spacing:.08em; }
+    .mode-val   { font-family:var(--fm); font-size:.72rem; color:var(--text2); font-weight:700; margin-top:1px; }
+
+    /* Sub-score bars */
+    .ssection { display:flex; flex-direction:column; gap:9px; }
+    .ss-title { font-family:var(--fm); font-size:.62rem; color:var(--text3); text-transform:uppercase; letter-spacing:.1em; margin-bottom:1px; }
+    .ssrow { display:flex; flex-direction:column; gap:4px; }
+    .ss-hd { display:flex; justify-content:space-between; align-items:center; }
+    .ss-name { font-size:.74rem; color:var(--text2); }
+    .ss-val  { font-family:var(--fm); font-size:.74rem; font-weight:700; color:var(--text); }
+    .ss-bar  { height:5px; background:var(--panel3); border-radius:999px; overflow:hidden; }
+    .ss-fill { height:100%; border-radius:999px; transition:width 1.2s cubic-bezier(.16,1,.3,1); }
+    .ss-fill.ecg { background:linear-gradient(90deg,#0055aa,var(--cyan2)); }
+    .ss-fill.eda { background:linear-gradient(90deg,#005533,var(--green2)); }
+
+    /* Drivers */
+    .drv-wrap { display:flex; flex-direction:column; gap:5px; }
+    .drv-title { font-family:var(--fm); font-size:.62rem; color:var(--text3); text-transform:uppercase; letter-spacing:.1em; }
+    .drv-pills { display:flex; flex-wrap:wrap; gap:4px; }
+    .drv-pill {
+      font-size:.65rem; font-family:var(--fm);
+      padding:3px 8px; border-radius:7px;
+      background:rgba(0,180,255,.05); border:1px solid rgba(0,180,255,.13);
+      color:var(--cyan2);
+    }
+
+    /* Clinical flags */
+    .flags-box {
+      background:rgba(255,61,90,.04); border:1px solid rgba(255,61,90,.18);
+      border-radius:10px; padding:10px 12px;
+    }
+    .flags-title { font-family:var(--fm); font-size:.62rem; color:var(--red); text-transform:uppercase; letter-spacing:.1em; margin-bottom:5px; }
+    .flag-item { font-size:.74rem; color:#ffaaaa; line-height:1.5; }
+    .flag-item::before { content:"⚠ "; }
+
+    /* ── CONTENT PANEL ── */
+    .content-panel { padding:18px 22px; display:flex; flex-direction:column; gap:16px; overflow:hidden; }
+
+    .interp {
+      background:var(--panel2); border:1px solid var(--border);
+      border-left:3px solid var(--border2); border-radius:12px;
+      padding:13px 15px; font-size:.855rem; line-height:1.65; color:var(--text2);
+    }
+    .interp-title { font-family:var(--fm); font-size:.62rem; color:var(--text3); text-transform:uppercase; letter-spacing:.1em; margin-bottom:5px; display:block; }
+
+    /* Tabs */
+    .tab-bar { display:flex; gap:2px; border-bottom:1px solid var(--border); }
+    .tb {
+      padding:7px 13px; background:none; border:none;
+      border-bottom:2px solid transparent; color:var(--text3);
+      font-family:var(--fm); font-size:.7rem; cursor:pointer;
+      transition:all .18s; text-transform:uppercase; letter-spacing:.07em;
+      margin-bottom:-1px; border-radius:5px 5px 0 0;
+    }
+    .tb:hover { color:var(--text2); background:rgba(255,255,255,.025); }
+    .tb.on { color:var(--cyan); border-bottom-color:var(--cyan); }
+
+    .tp { display:none; padding-top:13px; }
+    .tp.on { display:block; }
+
+    .cw { position:relative; height:128px; width:100%; }
+    .cw-lbl { font-family:var(--fm); font-size:.62rem; color:var(--text3); text-transform:uppercase; letter-spacing:.08em; margin-bottom:5px; }
+
+    .mgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .mtile { background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:10px 12px; transition:border-color .2s; }
+    .mtile:hover { border-color:var(--border2); }
+    .mt-label { font-size:.7rem; color:var(--text3); margin-bottom:3px; }
+    .mt-val { font-family:var(--fm); font-size:.92rem; font-weight:700; color:var(--text); }
+    .details-panel { margin-top:18px; border:1px solid rgba(255,255,255,.06); border-radius:18px; padding:16px; background:rgba(255,255,255,.012); }
+    .info-box { margin-top:16px; padding:18px; border-radius:18px; background:linear-gradient(180deg, rgba(1,21,38,.95), rgba(3,31,58,.99)); border:1px solid rgba(0,180,255,.12); box-shadow:0 16px 50px rgba(0,0,0,.18); }
+    .ib-title { font-family:var(--fm); font-size:.76rem; color:var(--cyan); text-transform:uppercase; letter-spacing:.14em; margin-bottom:12px; }
+    .ib-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .ib-item { background:rgba(255,255,255,.02); border:1px solid rgba(255,255,255,.06); border-radius:14px; padding:12px 14px; }
+    .ib-item span { display:block; font-size:.68rem; color:var(--text3); margin-bottom:6px; }
+    .ib-item strong { display:block; font-size:.92rem; color:var(--text); line-height:1.35; }
+    .qdot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:4px; }
+    .qdot.good{background:var(--green);box-shadow:0 0 5px var(--green2)} .qdot.moderate{background:var(--amber)} .qdot.low{background:var(--red)}
+
+    .radar-wrap { height:260px; display:flex; justify-content:center; }
+
+    .rl-box {
+      background:linear-gradient(135deg,rgba(0,60,90,.32),rgba(0,30,55,.42));
+      border:1px solid rgba(0,180,255,.15); border-radius:13px; padding:16px 18px;
+      position:relative; overflow:hidden;
+    }
+    .rl-box::before { content:'🏥'; position:absolute; right:14px; top:12px; font-size:2.3rem; opacity:.07; }
+    .rl-title { font-family:var(--fm); font-size:.65rem; color:var(--cyan2); text-transform:uppercase; letter-spacing:.12em; margin-bottom:9px; display:flex; align-items:center; gap:6px; }
+    .rl-title::before { content:''; display:block; width:14px; height:1px; background:var(--cyan2); }
+    .rl-text { font-size:.855rem; color:#8bb8d0; line-height:1.7; }
+
+    /* ══ SKIPPED ══ */
+    .skip-sec { margin-top:22px; }
+    .skip-hd { font-family:var(--fm); font-size:.7rem; color:var(--text3); text-transform:uppercase; letter-spacing:.1em; margin-bottom:9px; }
+    .skip-item { background:rgba(255,61,90,.04); border:1px solid rgba(255,61,90,.13); border-radius:9px; padding:10px 14px; margin-bottom:6px; font-size:.8rem; color:#ff9aaa; }
+    .skip-item strong { font-family:var(--fm); display:block; margin-bottom:2px; color:var(--red); font-size:.78rem; }
+
+    .history-panel {
+      margin-bottom:18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
+      background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:14px 18px;
+    }
+    .history-controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; flex:1; }
+    .history-controls input {
+      flex:1; min-width:220px; padding:12px 14px;
+      background:var(--panel2); color:var(--text);
+      border:1px solid var(--border); border-radius:11px;
+      font-family:var(--fm); font-size:.86rem; outline:none;
+    }
+    .history-meta { font-size:.78rem; color:var(--text3); font-family:var(--fm); }
+    .history-list { display:grid; gap:12px; }
+    .history-card {
+      background:var(--panel2); border:1px solid var(--border); border-radius:16px;
+      padding:16px 18px; display:grid; gap:10px;
+    }
+    .history-card h4 { margin:0; font-family:var(--fm); font-size:.9rem; color:var(--cyan); }
+    .history-card .history-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:.83rem; color:var(--text2); }
+    .history-card .history-row span { display:block; }
+    .history-card .history-status { font-weight:700; color:var(--text); }
+    .history-empty { padding:18px 14px; background:var(--panel); border:1px dashed var(--border2); border-radius:14px; color:var(--text3); font-family:var(--fm); }
+
+    .goals-panel {
+      margin: 0 0 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 40px rgba(0,0,0,.24);
+    }
+    .goals-header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+    .goals-title { font-family: var(--fd); font-size: .95rem; color: var(--cyan); letter-spacing: .06em; }
+    .goals-sub { font-size: .78rem; color: var(--text3); margin-top:4px; }
+    .goals-form { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+    .goals-form input { flex:1; min-width:220px; padding:11px 13px; background:var(--panel2); color:var(--text); border:1px solid var(--border); border-radius:11px; font-family:var(--fm); font-size:.84rem; outline:none; }
+    .goals-form input:focus { border-color:var(--cyan2); box-shadow:0 0 0 3px rgba(0,170,255,.11); }
+    .goals-list { display:grid; gap:10px; }
+    .goals-item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.03); border:1px solid var(--border); }
+    .goals-item.completed { border-color:rgba(0,245,160,.25); background:rgba(0,245,160,.06); }
+    .goals-item-text { flex:1; color:var(--text2); font-size:.9rem; }
+    .goals-item.completed .goals-item-text { color:var(--text); text-decoration:line-through; }
+    .goals-item-actions { display:flex; gap:8px; }
+    .goals-btn { border:none; border-radius:999px; padding:7px 10px; cursor:pointer; font-family:var(--fm); font-size:.74rem; background:rgba(255,255,255,.06); color:var(--text2); }
+    .goals-btn.primary { background:rgba(0,212,255,.16); color:var(--cyan); }
+    .goals-empty { padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.03); color:var(--text3); font-size:.84rem; }
+
+    /* ══ DISCLAIMER MODAL ══ */
+    .disclaimer-overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,0.7);
+      display:flex; align-items:center; justify-content:center;
+      z-index:999; backdrop-filter:blur(3px);
+    }
+    .disclaimer-modal {
+      background:var(--panel); border:1px solid var(--border2);
+      border-radius:20px; padding:40px; max-width:500px; width:90%;
+      box-shadow:0 20px 60px rgba(0,0,0,0.6), 0 0 40px rgba(0,180,255,0.15);
+      animation:slideUp .4s ease;
+    }
+    @keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:none; } }
+    .disclaimer-icon { font-size:3rem; text-align:center; margin-bottom:18px; }
+    .disclaimer-title {
+      font-family:var(--fd); font-size:1.4rem; font-weight:900;
+      color:var(--cyan); text-align:center; margin-bottom:16px;
+      letter-spacing:.04em;
+    }
+    .disclaimer-text {
+      font-size:.9rem; color:var(--text2); line-height:1.7;
+      margin-bottom:22px; text-align:center;
+    }
+    .disclaimer-checkbox-group {
+      background:var(--panel2); border:1px solid var(--border);
+      border-radius:12px; padding:14px 16px; margin-bottom:20px;
+      display:flex; align-items:flex-start; gap:10px;
+    }
+    .disclaimer-checkbox {
+      width:20px; height:20px; min-width:20px; margin-top:2px;
+      border:2px solid var(--border2); border-radius:5px;
+      background:none; cursor:pointer; appearance:none;
+      transition:all .2s;
+    }
+    .disclaimer-checkbox:checked {
+      background:var(--cyan); border-color:var(--cyan);
+      box-shadow:0 0 12px rgba(0,212,255,0.4);
+    }
+    .disclaimer-checkbox-label {
+      font-size:.85rem; color:var(--text2); cursor:pointer;
+      user-select:none; line-height:1.5;
+    }
+    .disclaimer-buttons {
+      display:flex; gap:10px; flex-direction:column;
+    }
+    .disclaimer-btn {
+      padding:12px 20px; border-radius:10px; border:none;
+      font-family:var(--fd); font-weight:700; font-size:.9rem;
+      cursor:pointer; transition:all .2s; text-transform:uppercase;
+      letter-spacing:.08em;
+    }
+    .disclaimer-btn-accept {
+      background:linear-gradient(135deg,#004466,#006699);
+      color:var(--cyan); border:1px solid rgba(0,180,255,.5);
+      box-shadow:0 0 22px rgba(0,150,220,.18);
+    }
+    .disclaimer-btn-accept:hover:not(:disabled) {
+      background:linear-gradient(135deg,#005577,#0077aa);
+      box-shadow:0 0 34px rgba(0,180,255,.32);
+      transform:translateY(-2px);
+    }
+    .disclaimer-btn-accept:disabled {
+      opacity:.45; cursor:not-allowed;
+    }
+    .disclaimer-btn-decline {
+      background:none; color:var(--text3);
+      border:1px solid rgba(255,255,255,0.1);
+    }
+    .disclaimer-btn-decline:hover {
+      background:rgba(255,61,90,0.1); color:var(--red);
+      border-color:rgba(255,61,90,0.3);
+    }
+
+    /* ══ TERMS EXPANDABLE ══ */
+    .terms-expandable {
+      margin-top:16px; max-height:0; overflow:hidden; transition:max-height .35s ease;
+    }
+    .terms-expandable.open {
+      max-height:600px;
+    }
+    .terms-toggle {
+      display:flex; align-items:center; gap:8px;
+      background:none; border:none; color:var(--cyan2);
+      font-family:var(--fm); font-size:.78rem; cursor:pointer;
+      text-transform:uppercase; letter-spacing:.08em;
+      padding:0; transition:color .2s;
+      margin-bottom:12px;
+    }
+    .terms-toggle:hover { color:var(--cyan); }
+    .terms-toggle::before {
+      content:'▶'; display:inline-block; transition:transform .3s;
+      font-size:.7rem;
+    }
+    .terms-expandable.open .terms-toggle::before {
+      transform:rotate(90deg);
+    }
+    .terms-content {
+      background:rgba(0,180,255,0.05); border:1px solid rgba(0,180,255,0.15);
+      border-radius:10px; padding:14px 14px; font-size:.8rem;
+      color:var(--text2); line-height:1.7; max-height:520px; overflow-y:auto;
+    }
+    .terms-section { margin-bottom:12px; }
+    .terms-section-title {
+      font-family:var(--fm); font-size:.72rem; color:var(--cyan2);
+      text-transform:uppercase; letter-spacing:.08em; margin-bottom:6px;
+      font-weight:700;
+    }
+    .terms-rule { margin-bottom:8px; padding-left:12px; position:relative; }
+    .terms-rule::before { content:'•'; position:absolute; left:0; color:var(--amber); }
+
+    /* ══ DATA USAGE MODAL ══ */
+    .data-usage-overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,0.7);
+      display:flex; align-items:center; justify-content:center;
+      z-index:998; backdrop-filter:blur(3px);
+    }
+    .data-usage-modal {
+      background:var(--panel); border:1px solid var(--border2);
+      border-radius:20px; padding:40px; max-width:520px; width:90%;
+      box-shadow:0 20px 60px rgba(0,0,0,0.6), 0 0 40px rgba(0,180,255,0.15);
+      animation:slideUp .4s ease;
+    }
+    .data-usage-icon { font-size:3rem; text-align:center; margin-bottom:18px; }
+    .data-usage-title {
+      font-family:var(--fd); font-size:1.3rem; font-weight:900;
+      color:var(--green); text-align:center; margin-bottom:16px;
+      letter-spacing:.04em;
+    }
+    .data-usage-subtitle {
+      font-family:var(--fm); font-size:.75rem; color:var(--text3);
+      text-transform:uppercase; letter-spacing:.1em; text-align:center;
+      margin-bottom:16px;
+    }
+    .data-usage-list {
+      background:var(--panel2); border:1px solid var(--border);
+      border-radius:12px; padding:14px; margin-bottom:18px;
+      max-height:300px; overflow-y:auto;
+    }
+    .data-usage-item {
+      display:flex; gap:10px; margin-bottom:12px; font-size:.85rem;
+      color:var(--text2); line-height:1.6;
+    }
+    .data-usage-item:last-child { margin-bottom:0; }
+    .data-usage-item::before {
+      content:'✓'; color:var(--green); font-weight:700; flex-shrink:0;
+      font-size:.95rem;
+    }
+    .data-usage-warning {
+      background:rgba(255,61,90,.06); border:1px solid rgba(255,61,90,.2);
+      border-radius:10px; padding:12px 14px; margin-bottom:18px;
+      font-size:.8rem; color:#ffaaaa; line-height:1.6;
+    }
+    .data-usage-warning strong { color:var(--red); }
+    .data-usage-checkbox-group {
+      background:var(--panel2); border:1px solid var(--border);
+      border-radius:12px; padding:14px 16px; margin-bottom:18px;
+      display:flex; align-items:flex-start; gap:10px;
+    }
+    .data-usage-checkbox {
+      width:20px; height:20px; min-width:20px; margin-top:2px;
+      border:2px solid var(--border2); border-radius:5px;
+      background:none; cursor:pointer; appearance:none;
+      transition:all .2s;
+    }
+    .data-usage-checkbox:checked {
+      background:var(--green); border-color:var(--green);
+      box-shadow:0 0 12px rgba(0,245,160,0.4);
+    }
+    .data-usage-checkbox-label {
+      font-size:.85rem; color:var(--text2); cursor:pointer;
+      user-select:none; line-height:1.5;
+    }
+    .data-usage-buttons {
+      display:flex; gap:10px; flex-direction:column;
+    }
+    .data-usage-btn {
+      padding:12px 20px; border-radius:10px; border:none;
+      font-family:var(--fd); font-weight:700; font-size:.9rem;
+      cursor:pointer; transition:all .2s; text-transform:uppercase;
+      letter-spacing:.08em;
+    }
+    .data-usage-btn-accept {
+      background:linear-gradient(135deg,#006633,#009944);
+      color:var(--green); border:1px solid rgba(0,245,160,.5);
+      box-shadow:0 0 22px rgba(0,200,160,.18);
+    }
+    .data-usage-btn-accept:hover:not(:disabled) {
+      background:linear-gradient(135deg,#007744,#00bb55);
+      box-shadow:0 0 34px rgba(0,245,160,.32);
+      transform:translateY(-2px);
+    }
+    .data-usage-btn-accept:disabled {
+      opacity:.45; cursor:not-allowed;
+    }
+    .data-usage-btn-decline {
+      background:none; color:var(--text3);
+      border:1px solid rgba(255,255,255,0.1);
+    }
+    .data-usage-btn-decline:hover {
+      background:rgba(255,61,90,0.1); color:var(--red);
+      border-color:rgba(255,61,90,0.3);
+    }
+
+    /* ══ CHATBOT MODAL ══ */
+    .chatbot-overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,0.6);
+      display:none; align-items:center; justify-content:center;
+      z-index:1001; backdrop-filter:blur(4px);
+    }
+    .chatbot-overlay.open { display:flex; }
+    .chatbot-modal {
+      background:var(--panel); border:1px solid var(--border2);
+      border-radius:20px; width:90%; max-width:500px; height:80vh;
+      display:flex; flex-direction:column;
+      box-shadow:0 24px 80px rgba(0,0,0,.8), 0 0 60px rgba(0,212,255,.15);
+      animation:slideIn .3s ease;
+    }
+    @keyframes slideIn { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:none; } }
+    .chatbot-header {
+      padding:20px 24px; border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between;
+      background:linear-gradient(180deg,rgba(0,212,255,.08),transparent);
+    }
+    .chatbot-title {
+      font-family:var(--fd); font-size:1.1rem; font-weight:700;
+      color:var(--cyan); letter-spacing:.04em;
+    }
+    .chatbot-close {
+      background:none; border:none; color:var(--text3);
+      font-size:1.3rem; cursor:pointer; width:32px; height:32px;
+      display:flex; align-items:center; justify-content:center;
+      border-radius:8px; transition:all .2s;
+    }
+    .chatbot-close:hover {
+      background:rgba(255,255,255,.06); color:var(--text2);
+    }
+    .chatbot-messages {
+      flex:1; overflow-y:auto; padding:20px 24px;
+      display:flex; flex-direction:column; gap:14px;
+    }
+    .chat-msg {
+      display:flex; gap:10px; animation:msgFadeIn .3s ease;
+      margin-bottom:4px;
+    }
+    @keyframes msgFadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+    .chat-msg.user { justify-content:flex-end; }
+    .chat-msg-content {
+      max-width:85%; padding:11px 14px; border-radius:12px;
+      font-size:.88rem; line-height:1.5;
+    }
+    .chat-msg-content.bot {
+      background:rgba(0,212,255,.06); border:1px solid rgba(0,212,255,.12);
+      color:var(--text2); border-radius:14px 14px 14px 2px;
+    }
+    .chat-msg-content.user {
+      background:linear-gradient(135deg,#004466,#006699); color:var(--cyan);
+      border-radius:14px 14px 2px 14px; font-weight:500;
+    }
+    .chatbot-input-area {
+      padding:16px 24px; border-top:1px solid var(--border);
+      display:flex; gap:10px; align-items:flex-end;
+      background:rgba(0,0,0,.1);
+    }
+    .chatbot-input-wrap { flex:1; display:flex; gap:8px; }
+    .chatbot-input {
+      flex:1; padding:12px 14px; border-radius:10px;
+      border:1px solid var(--border); background:var(--panel2);
+      color:var(--text); font-family:var(--fb); font-size:.85rem;
+      outline:none; transition:border-color .2s;
+    }
+    .chatbot-input:focus {
+      border-color:var(--cyan2); box-shadow:0 0 0 3px rgba(0,170,255,.1);
+    }
+    .chatbot-send {
+      background:linear-gradient(135deg,#004466,#006699); border:1px solid rgba(0,180,255,.5);
+      color:var(--cyan); padding:12px 16px; border-radius:10px;
+      font-family:var(--fm); font-size:.78rem; font-weight:700;
+      cursor:pointer; transition:all .2s; text-transform:uppercase;
+      letter-spacing:.06em; white-space:nowrap;
+    }
+    .chatbot-send:hover:not(:disabled) {
+      background:linear-gradient(135deg,#005577,#0077aa);
+      box-shadow:0 0 20px rgba(0,180,255,.25);
+    }
+    .chatbot-send:disabled {
+      opacity:.5; cursor:not-allowed;
+    }
+    .chatbot-button {
+      position:fixed; bottom:30px; right:30px; z-index:500;
+      width:56px; height:56px; border-radius:50%;
+      background:linear-gradient(135deg,#004466,#006699);
+      border:2px solid rgba(0,212,255,.4);
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.6rem; cursor:pointer;
+      box-shadow:0 8px 32px rgba(0,180,255,.25), inset 0 1px 0 rgba(255,255,255,.1);
+      transition:all .3s; animation:chatbotBounce 2.5s ease infinite;
+    }
+    @keyframes chatbotBounce {
+      0%, 100% { transform:translateY(0); }
+      50% { transform:translateY(-8px); }
+    }
+    .chatbot-button:hover {
+      transform:scale(1.12) translateY(-8px);
+      box-shadow:0 12px 48px rgba(0,180,255,.35);
+    }
+
+    /* ══ RESPONSIVE ══ */
+    @media(max-width:960px){
+      .card-body{grid-template-columns:1fr}
+      .status-panel{border-right:none;border-bottom:1px solid var(--border);flex-direction:row;flex-wrap:wrap;gap:14px}
+      .status-block{flex:1;min-width:110px}
+      .summary-strip{grid-template-columns:repeat(3,1fr)}
+      .mgrid{grid-template-columns:repeat(2,1fr)}
+    }
+    @media(max-width:600px){
+      .summary-strip{grid-template-columns:repeat(2,1fr)}
+      .ipanel.on{flex-direction:column}
+      .mgrid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ DISCLAIMER MODAL ══ -->
+<div class="disclaimer-overlay" id="disclaimerOverlay">
+  <div class="disclaimer-modal">
+    <div class="disclaimer-icon">⚠️</div>
+    <div class="disclaimer-title">Terms & Data Policy</div>
+    <div class="disclaimer-text">
+      This analysis tool is for <strong>educational and research purposes only</strong>. Results are based on physiological signal processing and should not be used for medical diagnosis or clinical decision-making. Always consult qualified healthcare professionals for any health concerns.
+    </div>
+
+    <!-- EXPANDABLE TERMS & POLICY -->
+    <div class="terms-expandable" id="termsExpandable">
+      <div class="terms-content">
+        <div class="terms-section">
+          <div class="terms-section-title">📋 Acceptable Use</div>
+          <div class="terms-rule">Analysis for personal health tracking and educational purposes only</div>
+          <div class="terms-rule">Cannot be used for clinical diagnosis, medical treatment, or professional medical advice</div>
+          <div class="terms-rule">Results should not replace consultation with healthcare professionals</div>
+          <div class="terms-rule">Not intended for use in emergency medical situations</div>
+        </div>
+        <div class="terms-section">
+          <div class="terms-section-title">📊 Data & Privacy</div>
+          <div class="terms-rule">Uploaded OpenSignals (.txt) files are processed locally in your browser</div>
+          <div class="terms-rule">Data is not stored on servers or shared with third parties</div>
+          <div class="terms-rule">Folder-based analysis reads local files only — no data transmission</div>
+          <div class="terms-rule">You retain full control and ownership of your physiological data</div>
+        </div>
+        <div class="terms-section">
+          <div class="terms-section-title">⚠️ Limitations & Disclaimers</div>
+          <div class="terms-rule">Results are based on Isolation Forest ML algorithm — not medically validated</div>
+          <div class="terms-rule">Stress/calm classifications are probabilistic estimates, not definitive diagnoses</div>
+          <div class="terms-rule">Heart rate variability calculations may vary based on signal quality</div>
+          <div class="terms-rule">No liability for decisions made based on tool results</div>
+          <div class="terms-rule">Tool developers are not responsible for any health-related consequences</div>
+        </div>
+        <div class="terms-section">
+          <div class="terms-section-title">🔬 Technical Scope</div>
+          <div class="terms-rule">Analyzes BITalino sensor data via OpenSignals format only</div>
+          <div class="terms-rule">Processes ECG and other physiological signals using dual-mode baseline detection</div>
+          <div class="terms-rule">Supports high-stress vs calm state classification (binary classification)</div>
+          <div class="terms-rule">Results reflect analysis of specific session data only — not long-term health tracking</div>
+        </div>
+        <div class="terms-section">
+          <div class="terms-section-title">👤 User Responsibilities</div>
+          <div class="terms-rule">You must verify sensor data accuracy before analysis</div>
+          <div class="terms-rule">Consult a healthcare professional before making health decisions based on results</div>
+          <div class="terms-rule">You are responsible for proper interpretation of results</div>
+          <div class="terms-rule">Do not rely solely on this tool for medical decisions</div>
+        </div>
+      </div>
+    </div>
+    <button class="terms-toggle" id="termsToggle" onclick="toggleTerms()">View full terms & policy</button>
+
+    <div class="disclaimer-checkbox-group">
+      <input type="checkbox" id="disclaimerCheckbox" class="disclaimer-checkbox">
+      <label for="disclaimerCheckbox" class="disclaimer-checkbox-label">
+        I understand and agree to the terms and data policy
+      </label>
+    </div>
+    <div class="disclaimer-buttons">
+      <button class="disclaimer-btn disclaimer-btn-accept" id="acceptBtn" disabled>✓ I Agree</button>
+      <button class="disclaimer-btn disclaimer-btn-decline" id="declineBtn">Decline</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DATA USAGE MODAL ══ -->
+<div class="data-usage-overlay" id="dataUsageOverlay" style="display:none;">
+  <div class="data-usage-modal">
+    <div class="data-usage-icon">📊</div>
+    <div class="data-usage-title">Your Data Usage</div>
+    <div class="data-usage-subtitle">How your information is processed</div>
+    
+    <div class="data-usage-list">
+      <div class="data-usage-item">All data processing happens locally on your device</div>
+      <div class="data-usage-item">Your files are never sent to external servers</div>
+      <div class="data-usage-item">No data is stored, cached, or logged after analysis</div>
+      <div class="data-usage-item">No tracking cookies or analytics on your data</div>
+      <div class="data-usage-item">Results are generated locally and not transmitted anywhere</div>
+      <div class="data-usage-item">You maintain complete ownership of all your health data</div>
+    </div>
+
+    <div class="data-usage-warning">
+      <strong>⚠️ Important:</strong> By using this tool, you acknowledge that you have read and understood how your data is used. You agree that your physiological data will be processed locally for analysis purposes only.
+    </div>
+
+    <div class="data-usage-checkbox-group">
+      <input type="checkbox" id="dataUsageCheckbox" class="data-usage-checkbox">
+      <label for="dataUsageCheckbox" class="data-usage-checkbox-label">
+        I understand and consent to local data processing as described above
+      </label>
+    </div>
+    <div class="data-usage-buttons">
+      <button class="data-usage-btn data-usage-btn-accept" id="dataUsageAcceptBtn" disabled>✓ I Consent</button>
+      <button class="data-usage-btn data-usage-btn-decline" id="dataUsageDeclineBtn">Decline</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CHATBOT MODAL ══ -->
+<div class="chatbot-overlay" id="chatbotOverlay">
+  <div class="chatbot-modal">
+    <div class="chatbot-header">
+      <div class="chatbot-title">🤖 Intelligent Health Assistant</div>
+      <button class="chatbot-close" onclick="closeChatbot()">✕</button>
+    </div>
+    <div class="chatbot-messages" id="chatbotMessages"></div>
+    <div class="chatbot-input-area">
+      <div class="chatbot-input-wrap">
+        <input type="text" class="chatbot-input" id="chatbotInput" 
+               placeholder="Ask me about your patterns..." 
+               onkeypress="if(event.key==='Enter') sendChatMessage()"/>
+      </div>
+      <button class="chatbot-send" id="chatbotSendBtn" onclick="sendChatMessage()">Send</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CHATBOT FAB ══ -->
+<div class="chatbot-button" id="chatbotFab" onclick="openChatbot()" title="Talk to the AI">
+  💬
+</div>
+
+<div class="page">
+
+  <!-- ══ HERO ══ -->
+  <div class="hero">
+    <div class="ecg-bg">
+      <svg viewBox="0 0 800 56" preserveAspectRatio="none" fill="none">
+        <polyline points="0,28 60,28 80,8 90,48 100,3 110,53 120,28 200,28 220,8 230,48 240,3 250,53 260,28 340,28 360,8 370,48 380,3 390,53 400,28 480,28 500,8 510,48 520,3 530,53 540,28 620,28 640,8 650,48 660,3 670,53 680,28 760,28 780,8 790,48 800,28"
+          stroke="#00d4ff" stroke-width="1.5" fill="none"/>
+        <polyline points="0,28 60,28 80,8 90,48 100,3 110,53 120,28 200,28 220,8 230,48 240,3 250,53 260,28 340,28 360,8 370,48 380,3 390,53 400,28 480,28 500,8 510,48 520,3 530,53 540,28 620,28 640,8 650,48 660,3 670,53 680,28 760,28 780,8 790,48 800,28"
+          stroke="#00d4ff" stroke-width="1.5" fill="none" transform="translate(800,0)"/>
+      </svg>
+    </div>
+    <div class="hero-inner">
+      <div class="hero-left">
+        <div class="hero-icon">
+          <svg viewBox="0 0 28 28" fill="none">
+            <path d="M2 14 Q5 5 8 14 Q11 23 13 14 Q15 5 18 14 Q21 23 26 14" stroke="#00d4ff" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="13" cy="14" r="2.5" fill="#00f5a0"/>
+          </svg>
+        </div>
+        <div>
+          <div class="hero-title">When machines learn to care</div>
+          <div class="hero-sub">
+            <span>BITalino</span> · <span>OpenSignals</span> · <span>Isolation Forest ML</span> · Dual-mode baseline
+          </div>
+        </div>
+      </div>
+      <div class="sys-pill">
+        <div class="sys-dot" id="sysDot"></div>
+        <span id="sysTxt">System ready</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MAIN MENU ══ -->
+  <nav class="section-menu" aria-label="Main menu">
+    <button type="button" class="section-btn on" id="sectionAnalyze" onclick="switchSection('analyze')">
+      <span class="section-icon">📊</span>
+      <span>
+        <span class="section-label">Analyze Sessions</span>
+        <span class="section-desc">Upload or scan OpenSignals files</span>
+      </span>
+    </button>
+    <button type="button" class="section-btn" id="sectionSports" onclick="switchSection('sports')">
+      <span class="section-icon">🏃</span>
+      <span>
+        <span class="section-label">Sports Patterns</span>
+        <span class="section-desc">Pattern trends with sport &amp; recovery context</span>
+      </span>
+    </button>
+    <button type="button" class="section-btn" id="sectionPatterns" onclick="switchSection('patterns')">
+      <span class="section-icon">🔍</span>
+      <span>
+        <span class="section-label">Pattern Analysis</span>
+        <span class="section-desc">General health signal patterns over time</span>
+      </span>
+    </button>
+  </nav>
+
+  <!-- ══ ANALYZE SESSIONS ══ -->
+  <section class="app-section on" id="sectionAnalyzePanel">
+  <div style="margin-bottom:12px">
+    <div class="mode-tabs">
+      <button class="mode-tab on" id="tabFolder" onclick="switchMode('folder')">📁 Folder path</button>
+      <button class="mode-tab"    id="tabUpload" onclick="switchMode('upload')">⬆ Upload files</button>
+    </div>
+  </div>
+
+  <!-- ══ INPUT PANELS ══ -->
+  <div class="input-panels">
+
+    <!-- FOLDER PANEL -->
+    <div class="ipanel on" id="panelFolder">
+      <div class="fg">
+        <label>OpenSignals folder path</label>
+        <input id="folderPath" type="text" value="{{ default_folder }}" placeholder="e.g. C:\Users\You\Desktop\recordings"/>
+      </div>
+      <div class="fg" style="max-width:170px">
+        <label>Calm file tag</label>
+        <input id="baselineKw" type="text" value="{{ baseline_keyword }}"/>
+      </div>
+      <button class="run-btn" id="analyzeBtn">▶ RUN ANALYSIS</button>
+    </div>
+
+    <!-- UPLOAD PANEL -->
+    <div class="ipanel" id="panelUpload" style="flex-direction:column;align-items:stretch">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;align-items:center;">
+        <input id="uploadAge" type="number" min="10" max="99" placeholder="Age" style="min-width:100px;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);" />
+        <select id="uploadGender" style="min-width:120px;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);">
+          <option value="">Gender (optional)</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+          <option value="other">Other</option>
+        </select>
+        <select id="uploadActivity" style="min-width:170px;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);">
+          <option value="">What were you doing? *</option>
+          <option value="sleep">Sleeping</option>
+          <option value="rest">Resting / calm</option>
+          <option value="sitting">Sitting / desk work</option>
+          <option value="walking">Walking</option>
+          <option value="training">Training / exercise</option>
+          <option value="competition">Competition / match</option>
+        </select>
+        <select id="uploadSport" style="min-width:150px;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);">
+          <option value="">Sport (if playing)</option>
+          <option value="basketball">Basketball</option>
+          <option value="soccer">Soccer</option>
+          <option value="running">Running</option>
+          <option value="cycling">Cycling</option>
+          <option value="swimming">Swimming</option>
+          <option value="tennis">Tennis</option>
+          <option value="volleyball">Volleyball</option>
+          <option value="weightlifting">Weightlifting</option>
+          <option value="yoga">Yoga</option>
+        </select>
+      </div>
+      <div class="hr-preview" id="hrContextPreview">
+        🧠 <strong>Activity intelligence:</strong> tell us what you were doing — the same heart rate means different things while sleeping vs playing basketball.
+      </div>
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="fileInput" multiple accept=".txt" />
+        <div class="drop-icon">📂</div>
+        <div class="drop-title">Drag &amp; drop your OpenSignals .txt files here</div>
+        <div class="drop-sub">or click to browse — multiple files supported</div>
+      </div>
+      <div class="drop-file-list" id="fileList"></div>
+      <div class="upload-actions">
+        <span class="upload-hint" id="uploadHint">No files selected</span>
+        <button class="run-btn" id="uploadBtn" disabled>▶ ANALYZE FILES</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="feedback"></div>
+  <div class="goals-panel">
+    <div class="goals-header">
+      <div>
+        <div class="goals-title">🌟 Daily goals</div>
+        <div class="goals-sub">Track one simple goal for today and mark it done when you finish it.</div>
+      </div>
+      <div class="goals-sub" id="goalsSummary">Pick a person to manage goals.</div>
+    </div>
+    <div class="goals-form">
+      <input id="goalsPerson" type="text" placeholder="Person name" />
+      <input id="goalsInput" type="text" placeholder="Example: Drink 2 liters of water" />
+      <button class="run-btn" id="goalsAddBtn">➕ Add goal</button>
+    </div>
+    <div id="goalsList"></div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;margin:10px 0 18px;">
+    <button class="run-btn" id="downloadReportBtn" disabled>⬇ Download Medical Report</button>
+  </div>
+  <div id="summaryStrip"></div>
+  <div id="peopleStrip"></div>
+  <div id="aiInsightsSection"></div>
+  <div class="history-panel">
+    <div class="history-controls">
+      <input id="historyPerson" type="text" placeholder="Filter by person (optional)" />
+      <button class="run-btn" id="historyBtn">▶ Load History</button>
+    </div>
+    <div class="history-meta" id="historyMeta">Showing recent history from archive.</div>
+  </div>
+  <div id="historySection"></div>
+  <div id="results"></div>
+  <div id="skippedSection"></div>
+  </section>
+
+  <!-- ══ SPORTS PATTERNS ══ -->
+  <section class="app-section" id="sectionSportsPanel">
+    <div class="pattern-panel">
+      <div class="pattern-panel-title">🏃 Sports pattern analysis</div>
+      <div class="pattern-panel-sub">
+        Track how physiological patterns change across sessions for an athlete. Include sport and activity so recovery time and training load are factored in. Pattern intelligence interprets trends with sport-aware heart-rate context.
+      </div>
+      <div class="pattern-fields">
+        <div class="pattern-field-wrap">
+          <input id="sportsPerson" type="text" list="sportsPersonList" placeholder="Person name *" style="min-width:180px;" autocomplete="off" />
+          <span class="pattern-field-hint" id="sportsPersonHint">Pick from history or type a name</span>
+        </div>
+        <div class="pattern-field-wrap">
+          <input id="sportsAge" type="number" min="10" max="99" placeholder="Age *" style="min-width:110px;" />
+          <span class="pattern-field-hint" id="sportsAgeHint">Required for sports context</span>
+        </div>
+        <select id="sportsGender">
+          <option value="">Gender (optional)</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+          <option value="other">Other</option>
+        </select>
+        <input id="sportsSport" type="text" placeholder="Sport * (e.g. basketball)" style="min-width:160px;" />
+        <input id="sportsActivity" type="text" placeholder="Activity (e.g. training)" style="min-width:150px;" />
+        <select id="sportsNSelect">
+          <option value="3">Last 3 sessions</option>
+          <option value="5">Last 5 sessions</option>
+          <option value="8">Last 8 sessions</option>
+        </select>
+      </div>
+      <datalist id="sportsPersonList"></datalist>
+      <div class="pattern-actions">
+        <span class="pattern-meta">Name and age required · at least 2 saved sessions for this person.</span>
+        <button class="run-btn" id="sportsPatternBtn">🏃 Analyze Sports Patterns</button>
+      </div>
+    </div>
+    <div id="sportsFeedback"></div>
+    <div id="sportsPatternResult" style="margin:14px 0 20px"></div>
+  </section>
+
+  <!-- ══ GENERAL PATTERN ANALYSIS ══ -->
+  <section class="app-section" id="sectionPatternsPanel">
+    <div class="pattern-panel">
+      <div class="pattern-panel-title">🔍 Pattern analysis</div>
+      <div class="pattern-panel-sub">
+        Detect anomalies and trends in ECG/EDA history over recent sessions — without sport-specific context. Pattern intelligence classifies what the trend means and suggests next steps.
+      </div>
+      <div class="pattern-fields">
+        <div class="pattern-field-wrap">
+          <input id="patternsPerson" type="text" list="patternsPersonList" placeholder="Person name *" style="min-width:180px;" autocomplete="off" />
+          <span class="pattern-field-hint" id="patternsPersonHint">Pick from history or type a name</span>
+        </div>
+        <div class="pattern-field-wrap">
+          <input id="patternsAge" type="number" min="10" max="99" placeholder="Age *" style="min-width:110px;" />
+          <span class="pattern-field-hint" id="patternsAgeHint">Required — used for pattern context</span>
+        </div>
+        <select id="patternsNSelect">
+          <option value="3">Last 3 sessions</option>
+          <option value="5">Last 5 sessions</option>
+          <option value="8">Last 8 sessions</option>
+        </select>
+      </div>
+      <datalist id="patternsPersonList"></datalist>
+      <div class="pattern-actions">
+        <span class="pattern-meta">Name and age are required. Uses saved session history only.</span>
+        <button class="run-btn" id="patternsBtn">🔍 Analyze Patterns</button>
+      </div>
+    </div>
+    <div id="patternsFeedback"></div>
+    <div id="patternsPatternResult" style="margin:14px 0 20px"></div>
+  </section>
+
+</div>
+
+<script>
+// ═══ UTILS ════════════════════════════════════════════════
+function esc(t){ return String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+// ═══ CHATBOT FUNCTIONS ═════════════════════════════════════
+let chatbotContext = {};
+let chatbotMessages = [];
+
+function openChatbot() {
+  const overlay = document.getElementById('chatbotOverlay');
+  if (overlay) overlay.classList.add('open');
+  document.getElementById('chatbotInput').focus();
+}
+
+function openChatbotWithContext(person, age, gender, sport, activity) {
+  chatbotContext = { person, age: Number(age) || 0, gender, sport, activity };
+  openChatbot();
+  // Clear messages and show welcome
+  chatbotMessages = [];
+  displayChatMessages();
+  const welcomeMsg = person ? `Hi ${person}! I see you're analyzing your ${sport ? 'sports' : 'health'} patterns. What would you like to know?` : 'Hi there! What would you like to know about your patterns?';
+  addBotMessage(welcomeMsg);
+}
+
+function closeChatbot() {
+  const overlay = document.getElementById('chatbotOverlay');
+  if (overlay) overlay.classList.remove('open');
+}
+
+function addBotMessage(msg) {
+  chatbotMessages.push({ type: 'bot', text: msg });
+  displayChatMessages();
+}
+
+function addUserMessage(msg) {
+  chatbotMessages.push({ type: 'user', text: msg });
+  displayChatMessages();
+}
+
+function displayChatMessages() {
+  const container = document.getElementById('chatbotMessages');
+  if (!container) return;
+  container.innerHTML = chatbotMessages.map((msg) => `
+    <div class="chat-msg ${msg.type}">
+      <div class="chat-msg-content ${msg.type}">${esc(msg.text)}</div>
+    </div>
+  `).join('');
+  container.scrollTop = container.scrollHeight;
+}
+
+async function sendChatMessage() {
+  const input = document.getElementById('chatbotInput');
+  const sendBtn = document.getElementById('chatbotSendBtn');
+  const msg = input.value.trim();
+  
+  if (!msg) return;
+  
+  if (!chatbotContext.person) {
+    addBotMessage('Please analyze a pattern first so I know who you are.');
+    return;
+  }
+  
+  addUserMessage(msg);
+  input.value = '';
+  sendBtn.disabled = true;
+  
+  // Show loading indicator
+  addBotMessage('Thinking...');
+  
+  try {
+    const res = await fetch('/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        person: chatbotContext.person,
+        message: msg,
+        age: chatbotContext.age || 0,
+        gender: chatbotContext.gender || '',
+        sport: chatbotContext.sport || '',
+        activity: chatbotContext.activity || '',
+      }),
+    });
+    
+    const data = await res.json();
+    
+    // Remove loading message
+    if (chatbotMessages.length > 0 && chatbotMessages[chatbotMessages.length - 1].text === 'Thinking...') {
+      chatbotMessages.pop();
+    }
+    
+    if (data.ok) {
+      addBotMessage(data.bot_response);
+    } else {
+      addBotMessage('Sorry, I encountered an error. Please try again.');
+    }
+  } catch (err) {
+    if (chatbotMessages.length > 0 && chatbotMessages[chatbotMessages.length - 1].text === 'Thinking...') {
+      chatbotMessages.pop();
+    }
+    addBotMessage('Network error. Check your connection and try again.');
+  }
+  
+  sendBtn.disabled = false;
+  document.getElementById('chatbotInput').focus();
+}
+
+function renderTrainingLoadHTML(load, recoveryInfo) {
+  if (!load || !load.is_training_session) return '';
+  const levels = Array.isArray(load.levels) ? load.levels : [
+    {key:'low',label:'Low'},{key:'optimal',label:'Optimal'},{key:'hard',label:'Hard'},{key:'very_hard',label:'Very hard'}
+  ];
+  const activeKey = load.intensity_key || 'optimal';
+  const recoveryHours = recoveryInfo?.recovery_hours || load.recovery_hours_adjusted || load.recovery_hours_base;
+  const scale = levels.map(l => `
+    <div class="intensity-step ${l.key === activeKey ? `active ${esc(l.key)}` : ''}">
+      ${esc(l.label)}
+    </div>`).join('');
+  const gauge = Math.min(Math.max(load.gauge_percent || 35, 8), 100);
+  const intensityColors = { cyan: 'var(--cyan)', green: 'var(--green)', amber: 'var(--amber)', red: 'var(--red)' };
+  const activeColor = intensityColors[load.intensity_color] || 'var(--green)';
+  return `
+    <div class="training-load">
+      <div class="training-load-title">🔥 Training intensity (calorie-based)</div>
+      <div class="intensity-scale">${scale}</div>
+      <div class="calorie-bar"><div class="calorie-bar-fill" style="width:${gauge}%"></div></div>
+      <div style="color:var(--text);font-size:.84rem;line-height:1.55;margin-bottom:8px;">
+        <strong style="color:${activeColor}">${esc(load.intensity_label || 'Optimal')}</strong>
+        — ${esc(load.message || '')}
+      </div>
+      <div class="training-load-meta">
+        <span>🔥 ${esc(load.calories_total)} kcal</span>
+        <span>⚡ ${esc(load.calories_per_minute)} kcal/min</span>
+        <span>⏱ ${esc(load.duration_minutes)} min</span>
+        ${recoveryHours ? `<span>💤 Recovery: ${esc(recoveryHours)} h</span>` : ''}
+      </div>
+      ${load.intensity_description ? `<div style="margin-top:8px;color:var(--text3);font-size:.78rem;">${esc(load.intensity_description)}</div>` : ''}
+    </div>`;
+}
+
+let charts={};
+window._rm={};
+let latestAnalysisData = null;
+
+async function loadDailyGoals() {
+  const person = document.getElementById('goalsPerson').value.trim();
+  const summary = document.getElementById('goalsSummary');
+  const list = document.getElementById('goalsList');
+  if (!person) {
+    summary.textContent = 'Pick a person to manage goals.';
+    list.innerHTML = "<div class=\"goals-empty\">Enter a person name to see today\'s goals.</div>";
+    return;
+  }
+
+  try {
+    const res = await fetch(`/goals?person=${encodeURIComponent(person)}`);
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'Could not load goals');
+    const completed = data.goals.filter(item => item.completed).length;
+    summary.textContent = `${completed}/${data.goals.length} goals completed for ${person}`;
+    if (!data.goals.length) {
+      list.innerHTML = '<div class="goals-empty">No goals yet for today. Add one above.</div>';
+      return;
+    }
+    list.innerHTML = data.goals.map(goal => `
+      <div class="goals-item ${goal.completed ? 'completed' : ''}">
+        <div class="goals-item-text">${esc(goal.goal)}</div>
+        <div class="goals-item-actions">
+          <button class="goals-btn primary" onclick="toggleDailyGoal(${goal.id}, ${goal.completed ? 'false' : 'true'})">${goal.completed ? 'Undo' : 'Done'}</button>
+        </div>
+      </div>
+    `).join('');
+  } catch (err) {
+    summary.textContent = 'Unable to load goals right now.';
+    list.innerHTML = '<div class="goals-empty">Unable to load goals.</div>';
+  }
+}
+
+async function addDailyGoal() {
+  const person = document.getElementById('goalsPerson').value.trim();
+  const goalText = document.getElementById('goalsInput').value.trim();
+  if (!person || !goalText) {
+    document.getElementById('goalsSummary').textContent = 'Enter both a person and a goal.';
+    return;
+  }
+
+  try {
+    const res = await fetch('/goals', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ person, goal: goalText })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'Could not add goal');
+    document.getElementById('goalsInput').value = '';
+    await loadDailyGoals();
+  } catch (err) {
+    document.getElementById('goalsSummary').textContent = 'Unable to add goal.';
+  }
+}
+
+async function toggleDailyGoal(goalId, completed) {
+  try {
+    const res = await fetch(`/goals/${goalId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ completed: completed === 'true' || completed === true })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'Could not update goal');
+    await loadDailyGoals();
+  } catch (err) {
+    document.getElementById('goalsSummary').textContent = 'Unable to update goal.';
+  }
+}
+
+// ═══ DISCLAIMER MODAL ═════════════════════════════════════
+const disclaimerOverlay = document.getElementById('disclaimerOverlay');
+const disclaimerCheckbox = document.getElementById('disclaimerCheckbox');
+const acceptBtn = document.getElementById('acceptBtn');
+const declineBtn = document.getElementById('declineBtn');
+const termsExpandable = document.getElementById('termsExpandable');
+const termsToggle = document.getElementById('termsToggle');
+
+// Check if user has already agreed
+const hasAgreed = localStorage.getItem('disclaimerAgreed') === 'true';
+if (hasAgreed) {
+  disclaimerOverlay.style.display = 'none';
+}
+
+// Toggle terms & policy section
+function toggleTerms() {
+  termsExpandable.classList.toggle('open');
+  termsToggle.textContent = termsExpandable.classList.contains('open') 
+    ? 'Hide terms & policy' 
+    : 'View full terms & policy';
+}
+
+disclaimerCheckbox.addEventListener('change', () => {
+  acceptBtn.disabled = !disclaimerCheckbox.checked;
+});
+
+acceptBtn.addEventListener('click', () => {
+  // Hide disclaimer modal and show data usage modal
+  disclaimerOverlay.style.display = 'none';
+  dataUsageOverlay.style.display = 'flex';
+});
+
+declineBtn.addEventListener('click', () => {
+  window.location.href = 'about:blank';
+});
+
+// ═══ DATA USAGE MODAL ══════════════════════════════════════
+const dataUsageOverlay = document.getElementById('dataUsageOverlay');
+const dataUsageCheckbox = document.getElementById('dataUsageCheckbox');
+const dataUsageAcceptBtn = document.getElementById('dataUsageAcceptBtn');
+const dataUsageDeclineBtn = document.getElementById('dataUsageDeclineBtn');
+
+// Check if user has already agreed to data usage
+const hasDataUsageAgreed = localStorage.getItem('dataUsageAgreed') === 'true';
+if (hasDataUsageAgreed && hasAgreed) {
+  dataUsageOverlay.style.display = 'none';
+  disclaimerOverlay.style.display = 'none';
+}
+
+dataUsageCheckbox.addEventListener('change', () => {
+  dataUsageAcceptBtn.disabled = !dataUsageCheckbox.checked;
+});
+
+dataUsageAcceptBtn.addEventListener('click', () => {
+  localStorage.setItem('dataUsageAgreed', 'true');
+  dataUsageOverlay.style.display = 'none';
+});
+
+dataUsageDeclineBtn.addEventListener('click', () => {
+  window.location.href = 'about:blank';
+});
+
+
+// ═══ SECTION MENU ═════════════════════════════════════════
+let currentSection = 'analyze';
+
+function switchSection(section) {
+  currentSection = section;
+  const sections = {
+    analyze:  { btn: 'sectionAnalyze',  panel: 'sectionAnalyzePanel' },
+    sports:   { btn: 'sectionSports',   panel: 'sectionSportsPanel' },
+    patterns: { btn: 'sectionPatterns', panel: 'sectionPatternsPanel' },
+  };
+  Object.entries(sections).forEach(([key, ids]) => {
+    document.getElementById(ids.btn).classList.toggle('on', key === section);
+    document.getElementById(ids.panel).classList.toggle('on', key === section);
+  });
+}
+
+// ═══ MODE SWITCH ══════════════════════════════════════════
+function switchMode(mode) {
+  document.getElementById('panelFolder').classList.toggle('on', mode==='folder');
+  document.getElementById('panelUpload').classList.toggle('on', mode==='upload');
+  document.getElementById('tabFolder').classList.toggle('on', mode==='folder');
+  document.getElementById('tabUpload').classList.toggle('on', mode==='upload');
+}
+
+// ═══ DRAG & DROP ══════════════════════════════════════════
+let selectedFiles = [];
+
+const dropZone  = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const fileList  = document.getElementById('fileList');
+const uploadBtn = document.getElementById('uploadBtn');
+const uploadHint= document.getElementById('uploadHint');
+
+function updateFileList() {
+  fileList.innerHTML = selectedFiles.map((f,i) => `
+    <div class="drop-file-chip">
+      📄 ${esc(f.name)}
+      <span class="rm" onclick="removeFile(${i})">✕</span>
+    </div>`).join('');
+  uploadHint.textContent = selectedFiles.length
+    ? `${selectedFiles.length} file${selectedFiles.length>1?'s':''} ready`
+    : 'No files selected';
+  uploadBtn.disabled = selectedFiles.length === 0;
+}
+
+function removeFile(idx) {
+  selectedFiles.splice(idx,1);
+  updateFileList();
+}
+
+function addFiles(newFiles) {
+  for (const f of newFiles) {
+    if (f.name.toLowerCase().endsWith('.txt') && !selectedFiles.find(x=>x.name===f.name)) {
+      selectedFiles.push(f);
+    }
+  }
+  updateFileList();
+}
+
+fileInput.addEventListener('change', e => { addFiles(e.target.files); e.target.value=''; });
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  addFiles(e.dataTransfer.files);
+});
+
+// ═══ CLARITY TAG ══════════════════════════════════════════
+function clarityTag(confidence) {
+  // confidence is kept in data but NOT shown as a number.
+  // We only show "Clear result" vs "Borderline"
+  if (confidence >= 60) {
+    return `<span class="clarity-tag clear"><span class="clarity-dot"></span>Clear result</span>`;
+  }
+  return `<span class="clarity-tag borderline"><span class="clarity-dot"></span>Borderline</span>`;
+}
+
+// ═══ JOKES ════════════════════════════════════════════════
+const JOKES_ACTIVE = [
+  "Or maybe you just need to get married to calm down 💍",
+  "Looks like someone had too much coffee ☕",
+  "Your body called — it says it needs a break 😅",
+  "The machine knows you're nervous. It's okay, we all are 🫠",
+  "Did you run here or are you just excited? 🏃",
+  "Sweating more than a student before an exam 📚",
+  "Relax... the machine is judging you 🤖",
+  "Plot twist: the stressed one was you all along 😂",
+    "Your heart is typing nervously rn 💓",
+  "Even your skin knows something is going on 😬",
+];
+
+const JOKES_CALM = [
+  "Calm detected. Are you even human? 👽",
+  "Zen mode activated 🧘",
+  "Cool as a cucumber 🥒",
+  "Nothing to see here. Just a very chill human 😎",
+  "Your body is basically on vacation right now 🏖️",
+  "Heart rate: smooth jazz 🎷",
+  "The machine approves. You may proceed 🤖✅",
+  
+];
+
+function jokeFor(status) {
+  const normalized = String(status || '').toUpperCase();
+  const pool = ['ACTIVE', 'HIGH STRESS', 'OVERTRAINED', 'POSSIBLE RISK'].includes(normalized)
+    ? JOKES_ACTIVE
+    : JOKES_CALM;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function showJoke(status, col) {
+  // Remove any existing popup
+  const existing = document.getElementById('jokeOverlay');
+  if (existing) existing.remove();
+
+  const joke = jokeFor(status);
+  const icon = col === 'green' ? '🟢' : '🔴';
+
+  const overlay = document.createElement('div');
+  overlay.className = 'joke-overlay';
+  overlay.id = 'jokeOverlay';
+  overlay.innerHTML = `
+    <div class="joke-popup ${col}">
+      <div class="joke-big-icon">${icon}</div>
+      <div class="joke-status-word ${col}">${status}</div>
+      <div class="joke-text" id="jokeText">${joke}</div>
+      <div>
+        <button class="joke-close" onclick="document.getElementById('jokeOverlay').remove()">Close</button>
+        <button class="joke-another" onclick="document.getElementById('jokeText').textContent=jokeFor('${status}')">another one 🎲</button>
+      </div>
+    </div>`;
+
+  // Close on backdrop click
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.remove();
+  });
+
+  document.body.appendChild(overlay);
+}
+
+// ═══ REAL LIFE TEXT ═══════════════════════════════════════
+function rlText(status, hasEcg, hasEda) {
+  const s = [hasEcg&&'ECG (heart activity)', hasEda&&'EDA (skin conductance)'].filter(Boolean).join(' and ');
+  if (['Recovery','Normal','Focused'].includes(status))
+    return `The ${s} signals sit within a steady wellness range. A wearable device running this AI system would show a calm or balanced indicator — no urgent concern is present.`;
+  if (status === 'Fatigued')
+    return `The ${s} signals suggest reduced recovery and a body that may need more rest. In practice, this points to fatigue, lower resilience, or an under-recovered state.`;
+  if (status === 'High Stress')
+    return `The ${s} signals suggest elevated stress or activation. An intelligent medical device could flag this as a meaningful shift that deserves rest, monitoring, and recovery attention.`;
+  if (status === 'Overtrained')
+    return `The ${s} signals point to sustained overload or strain. This pattern is more serious than ordinary activation and may require reduced workload and more recovery time.`;
+  return `The ${s} signals are concerning and may indicate a risk state. An intelligent system should escalate this pattern for closer monitoring, rest, and professional review.`;
+}
+
+// ═══ RENDER SUMMARY ═══════════════════════════════════════
+function renderSummary(s) {
+  const wellnessCounts = s.wellness_counts || {};
+  const wellnessCards = [
+    { label: 'Recovery', count: wellnessCounts.Recovery ?? 0, cls: 'recovery-c' },
+    { label: 'Normal', count: wellnessCounts.Normal ?? 0, cls: 'normal-c' },
+    { label: 'Focused', count: wellnessCounts.Focused ?? 0, cls: 'focused-c' },
+    { label: 'Fatigued', count: wellnessCounts.Fatigued ?? 0, cls: 'fatigued-c' },
+    { label: 'High Stress', count: wellnessCounts['High Stress'] ?? 0, cls: 'high-stress-c' },
+    { label: 'Overtrained', count: wellnessCounts.Overtrained ?? 0, cls: 'overtrained-c' },
+    { label: 'Possible Risk', count: wellnessCounts['Possible Risk'] ?? 0, cls: 'possible-risk-c' },
+  ];
+
+  document.getElementById('summaryStrip').innerHTML = `
+    <div class="summary-strip">
+      <div class="sc" style="animation-delay:.04s"><div class="sc-val">${s.total_txt_files}</div><div class="sc-label">TXT Files</div></div>
+      <div class="sc" style="animation-delay:.08s"><div class="sc-val">${s.analyzed_files}</div><div class="sc-label">Analyzed</div></div>
+      <div class="sc" style="animation-delay:.12s"><div class="sc-val">${s.baseline_files}</div><div class="sc-label">Baseline</div></div>
+      ${wellnessCards.map((card, idx) => `<div class="sc ${card.cls}" style="animation-delay:${0.16 + idx * 0.03}s"><div class="sc-val">${card.count}</div><div class="sc-label">${esc(card.label)}</div></div>`).join('')}
+    </div>`;
+
+  const people = s.people || [];
+  document.getElementById('peopleStrip').innerHTML = people.length ? `
+    <div class="people-strip">
+      ${people.map((p,i)=>`
+        <div class="p-chip" style="animation-delay:${.24+i*.05}s;cursor:pointer" onclick="fillPatternFromPerson(${JSON.stringify(p.name)})" title="Use for pattern analysis">
+          <div class="p-avatar">👤</div>
+          <div>
+            <div class="p-name">${esc(p.name)}</div>
+            <div class="p-meta">${p.files} file${p.files>1?'s':''} · ${p.active} active · ${p.calm} calm</div>
+            <span class="p-tag ${p.has_personal_baseline?'personal':'population'}">
+              ${p.has_personal_baseline?'🎯 personal':'👥 population'}
+            </span>
+          </div>
+        </div>`).join('')}
+    </div>` : '';
+  
+  const uploadRecovery = s.demographic_context?.recovery_info || s.recovery_info;
+  const uploadTrainingLoad = s.training_load || s.demographic_context?.training_load;
+  const hasSports = Boolean(uploadRecovery?.recovery_hours || uploadTrainingLoad?.is_training_session);
+  const hasHealth = Boolean(s.context_message || s.demographic_context?.context_message || s.model_intelligence_note || (Array.isArray(s.reason_summary) && s.reason_summary.length));
+  if(hasSports || hasHealth){
+    const contextMsg = s.context_message || s.demographic_context?.context_message || '';
+    const sportsHtml = `
+      <div style="padding:14px 16px;background:rgba(0,180,255,0.06);border:1px solid rgba(0,180,255,0.2);border-radius:12px;font-family:var(--fm);font-size:.85rem;line-height:1.6;color:var(--text2);">
+        <div style="font-weight:700;color:var(--cyan);margin-bottom:8px;">🏃 Sports & recovery</div>
+        ${hasSports ? `
+          ${uploadRecovery?.sport?`<div style="margin-bottom:8px;color:var(--text2);">Sport: ${esc(uploadRecovery.sport)}</div>`:''}
+          <div style="margin-top:10px;padding:12px;background:rgba(0,245,160,0.08);border-left:3px solid var(--green);color:var(--text);font-weight:600;">⏱️ Recovery: <strong>${uploadRecovery.recovery_hours} hours</strong> recommended</div>
+          ${uploadRecovery?.recovery_description?`<div style="margin-top:8px;color:var(--text3);">${esc(uploadRecovery.recovery_description)}</div>`:''}
+          ${renderTrainingLoadHTML(uploadTrainingLoad, uploadRecovery)}
+        ` : `<div style="color:var(--text3);">No sport recovery guidance was provided for this upload.</div>`}
+      </div>`;
+
+    const healthHtml = `
+      <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;font-family:var(--fm);font-size:.85rem;line-height:1.6;color:var(--text2);">
+        <div style="font-weight:700;color:var(--cyan);margin-bottom:8px;">🧬 Health pattern</div>
+        ${contextMsg ? `<div>${esc(contextMsg)}</div>` : `<div style="color:var(--text3);">No health context message was generated.</div>`}
+        ${s.model_intelligence_note?`<div style="margin-top:10px;color:var(--text3);">💡 ${esc(s.model_intelligence_note)}</div>`:''}
+        ${Array.isArray(s.reason_summary) && s.reason_summary.length ? `<div style="margin-top:10px;color:var(--text2);font-size:.84rem;line-height:1.6;">${s.reason_summary.map(item => `<div>• ${esc(item)}</div>`).join('')}</div>` : ''}
+      </div>`;
+
+    document.getElementById('peopleStrip').insertAdjacentHTML('afterend', `
+      <div style="margin-top:16px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+        ${sportsHtml}
+        ${healthHtml}
+      </div>`);
+  }
+
+  renderAiInsights(s);
+}
+
+function renderAiInsights(s) {
+  const ai = s.ai_insights;
+  const container = document.getElementById('aiInsightsSection');
+  if (!container) return;
+
+  if (!ai || typeof ai !== 'object') {
+    container.innerHTML = '';
+    return;
+  }
+
+  const messages = Array.isArray(ai.messages) && ai.messages.length
+    ? ai.messages.map(msg => `<li>${esc(msg)}</li>`).join('')
+    : '<li>No AI messages were generated.</li>';
+
+  const recommendations = Array.isArray(ai.recommendations) && ai.recommendations.length
+    ? ai.recommendations.map(rec => `<li>${esc(rec)}</li>`).join('')
+    : '<li>No recommendations available.</li>';
+
+  const topStates = Array.isArray(ai.top_states) && ai.top_states.length
+    ? ai.top_states.map(item => `<span class="tag">${esc(item.state)}: ${esc(item.count)}</span>`).join(' ')
+    : '<span class="tag">No state summary</span>';
+
+  const topDrivers = Array.isArray(ai.top_drivers) && ai.top_drivers.length
+    ? ai.top_drivers.map(item => `<span class="tag">${esc(item.driver)} (${esc(item.occurrences)})</span>`).join(' ')
+    : '<span class="tag">No drivers</span>';
+
+  const topPeople = Array.isArray(ai.top_people) && ai.top_people.length
+    ? ai.top_people.map(item => `<span class="tag">${esc(item.person)}: ${esc(item.active_ratio)}% active</span>`).join(' ')
+    : '<span class="tag">No person summary</span>';
+
+  container.innerHTML = `
+    <div style="margin-top:16px;padding:18px;border:1px solid rgba(0,212,255,0.18);border-radius:18px;background:rgba(0,212,255,0.05);font-family:var(--fm);color:var(--text);">
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;">
+        <div style="font-size:1rem;font-weight:700;color:var(--cyan);">🤖 AI Insights</div>
+        <div style="color:var(--text3);font-size:.88rem;">Summarized from your analysis results.</div>
+      </div>
+      <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-bottom:14px;">
+        <div style="padding:14px;background:rgba(255,255,255,0.06);border-radius:14px;">
+          <div style="font-weight:700;margin-bottom:8px;">Top states</div>
+          <div>${topStates}</div>
+        </div>
+        <div style="padding:14px;background:rgba(255,255,255,0.06);border-radius:14px;">
+          <div style="font-weight:700;margin-bottom:8px;">Top drivers</div>
+          <div>${topDrivers}</div>
+        </div>
+        <div style="padding:14px;background:rgba(255,255,255,0.06);border-radius:14px;">
+          <div style="font-weight:700;margin-bottom:8px;">Top people</div>
+          <div>${topPeople}</div>
+        </div>
+      </div>
+      <div style="display:grid;gap:12px;grid-template-columns:1fr;">
+        <div style="padding:14px;background:rgba(0,212,255,0.08);border-radius:14px;">
+          <div style="font-weight:700;margin-bottom:8px;">Key messages</div>
+          <ul style="margin:0;padding-left:18px;line-height:1.55;color:var(--text2);">${messages}</ul>
+        </div>
+        <div style="padding:14px;background:rgba(0,245,160,0.08);border-radius:14px;">
+          <div style="font-weight:700;margin-bottom:8px;">Recommendations</div>
+          <ul style="margin:0;padding-left:18px;line-height:1.55;color:var(--text2);">${recommendations}</ul>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ═══ METRIC TILE ══════════════════════════════════════════
+function mt(label,val,isQ){
+  if(val==null) return '';
+  const v = isQ ? `<span class="qdot ${val}"></span>${esc(val)}` : esc(String(val));
+  return `<div class="mtile"><div class="mt-label">${esc(label)}</div><div class="mt-val">${v}</div></div>`;
+}
+
+// ═══ RENDER CARD ══════════════════════════════════════════
+function renderCard(rep, idx) {
+  const r   = rep.result;
+  const sub = rep.sub_scores||{};
+  const ecg = rep.analysis.ecg||null;
+  const eda = rep.analysis.eda||null;
+  const col = r.color;
+  const id  = `rc-${idx}`;
+  const d   = (idx*.07).toFixed(2);
+  const mlActive = Boolean(r.ml_active);
+  const clinicalActive = Boolean(r.clinical_active);
+  const isBaseline = rep.is_baseline ? 'Yes' : 'No';
+  const tagLabel = rep.tag ? esc(rep.tag) : 'None';
+  const channels = Object.keys(rep.detected_channels)
+    .map(key => key + (rep.detected_channels[key]?.label ? ` (${esc(rep.detected_channels[key].label)})` : ''))
+    .join(', ') || 'Unknown';
+  const triggerText = mlActive && clinicalActive
+    ? 'ML + clinical'
+    : mlActive
+      ? 'ML only'
+      : clinicalActive
+        ? 'Clinical only'
+        : 'None';
+  const ecgQuality = ecg?.quality != null ? esc(ecg.quality) : 'N/A';
+  const edaQuality = eda?.quality != null ? esc(eda.quality) : 'N/A';
+  const hrIntel = r.hr_intelligence;
+  const trainingLoadHTML = rep.training_load?.is_training_session
+    ? renderTrainingLoadHTML(rep.training_load, null)
+    : '';
+  const hrIntelHTML = hrIntel ? `
+    <div class="hr-intel ${esc(hrIntel.color || 'cyan')}">
+      <div class="hr-intel-title">🧠 Activity intelligence · ${esc(hrIntel.context_label || 'Context')}</div>
+      <div style="color:var(--text)">${esc(hrIntel.message || '')}</div>
+      <div class="hr-intel-range">
+        <span>Your HR: <strong style="color:var(--text)">${esc(hrIntel.heart_rate_bpm)} bpm</strong></span>
+        <span>Typical: ${hrIntel.typical_min}–${hrIntel.typical_max} bpm</span>
+        <span>Verdict: ${esc(hrIntel.verdict || '')}</span>
+      </div>
+      ${r.hr_normal_for_activity && r.status === 'ACTIVE' ? `<div style="margin-top:10px;color:var(--amber);font-size:.78rem;">⚡ ML flagged activation, but heart rate fits this activity — skin/other signals may explain ACTIVE.</div>` : ''}
+      ${hrIntel.contrast_note ? `<div style="margin-top:10px;color:var(--text3);font-size:.78rem;">💡 ${esc(hrIntel.contrast_note)}</div>` : ''}
+    </div>` : '';
+  const primaryDriver = (sub.top_drivers?.[0] ? `${esc(sub.top_drivers[0].label)} (${esc(sub.top_drivers[0].deviation)})` : 'None');
+  const secondaryDriver = (sub.top_drivers?.[1] ? `${esc(sub.top_drivers[1].label)} (${esc(sub.top_drivers[1].deviation)})` : 'None');
+  const statusReason = r.status === 'CALM'
+    ? 'Signals match calm baseline'
+    : mlActive && clinicalActive
+      ? 'Model and clinical thresholds triggered'
+      : mlActive
+        ? 'Model detected anomaly'
+        : clinicalActive
+          ? 'Clinical threshold exceeded'
+          : 'Active status';
+
+  const modeLabel = r.baseline_mode==='personal' ? '🎯 Personal' : '👥 Population';
+  const modeDesc  = r.baseline_mode==='personal' ? 'Compared to own calm' : 'Compared to all calm files';
+
+  const tags = `
+    ${rep.detected_channels.ECG?`<span class="tag cyan">ECG · ${esc(rep.detected_channels.ECG.label)}</span>`:''}
+    ${rep.detected_channels.EDA?`<span class="tag cyan">EDA · ${esc(rep.detected_channels.EDA.label)}</span>`:''}
+    ${rep.is_baseline?`<span class="tag green">✓ Baseline</span>`:''}
+    <span class="tag">${rep.sampling_rate_hz} Hz</span>`;
+
+  const subBars = `
+    <div class="ssection">
+      <div class="ss-title">Signal breakdown</div>
+      ${ecg?`<div class="ssrow">
+        <div class="ss-hd"><span class="ss-name">❤ Heart (ECG)</span><span class="ss-val">${sub.ecg_score??0}/100</span></div>
+        <div class="ss-bar"><div class="ss-fill ecg" style="width:${sub.ecg_score??0}%"></div></div>
+      </div>`:''}
+      ${eda?`<div class="ssrow">
+        <div class="ss-hd"><span class="ss-name">⚡ Skin (EDA)</span><span class="ss-val">${sub.eda_score??0}/100</span></div>
+        <div class="ss-bar"><div class="ss-fill eda" style="width:${sub.eda_score??0}%"></div></div>
+      </div>`:''}
+    </div>`;
+
+  const drivers = sub.top_drivers||[];
+  const drvHTML = drivers.length ? `
+    <div class="drv-wrap">
+      <div class="drv-title">Top drivers</div>
+      <div class="drv-pills">${drivers.map(d=>`<span class="drv-pill">${esc(d.label)}</span>`).join('')}</div>
+    </div>` : '';
+
+  const flagsHTML = r.clinical_flags?.length ? `
+    <div class="flags-box">
+      <div class="flags-title">⚕ Clinical flags</div>
+      ${r.clinical_flags.map(f=>`<div class="flag-item">${esc(f)}</div>`).join('')}
+    </div>` : '';
+
+  const ecgM = ecg ? `
+    <div style="margin-bottom:13px">
+      <div class="cw-lbl" style="margin-bottom:6px">❤ ECG indicators</div>
+      <div class="mgrid">
+        ${mt('Heart Rate',ecg.heart_rate_bpm+' bpm')}${mt('SDNN',ecg.sdnn_ms+' ms')}
+        ${mt('RMSSD',ecg.rmssd_ms+' ms')}${mt('R-peaks/min',ecg.rpeaks_per_min)}
+        ${mt('ECG Range',ecg.ecg_range)}${mt('Quality',ecg.quality,true)}
+      </div>
+    </div>` : '';
+
+  const edaM = eda ? `
+    <div>
+      <div class="cw-lbl" style="margin-bottom:6px">⚡ EDA indicators</div>
+      <div class="mgrid">
+        ${mt('SCR / min',eda.scr_per_min)}${mt('SCR Count',eda.scr_count)}
+        ${mt('Phasic Std',eda.phasic_std)}${mt('Tonic Mean',eda.tonic_mean)}
+        ${mt('EDA Range',eda.eda_range)}${mt('Quality',eda.quality,true)}
+      </div>
+    </div>` : '';
+
+
+  return `
+  <article class="rcard ${col}" id="${id}" style="animation-delay:${d}s">
+    <div class="card-bar">
+      <div>
+        <div class="card-file">${esc(rep.file)}</div>
+        <div class="card-person">👤 ${esc(rep.person)}</div>
+        <div class="tags">${tags}</div>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <div class="status-panel">
+        <div class="status-block ${col}">
+          <div class="status-icon ${col==='red'?'pulse-red':'pulse-green'}" onclick="showJoke('${r.status}','${col}')">
+            ${col==='green'?'🟢':'🔴'}
+            <span class="click-hint">click me 👆</span>
+          </div>
+          <div class="status-word ${col}">${r.status}</div>
+          ${clarityTag(r.confidence)}
+        </div>
+        <div class="mode-badge">
+          <span class="mode-icon">📊</span>
+          <div>
+            <div class="mode-label">Baseline mode</div>
+            <div class="mode-val">${modeLabel}</div>
+          </div>
+        </div>
+        ${subBars}
+        ${drvHTML}
+        ${flagsHTML}
+      </div>
+
+      <div class="content-panel">
+        <div class="interp">
+          <span class="interp-title">Interpretation</span>
+          ${esc(rep.interpretation)}
+        </div>
+        ${hrIntelHTML}
+        ${trainingLoadHTML}
+        <div class="details-panel">
+          <div class="mgrid">
+            <div class="mtile"><div class="mt-label">Baseline mode</div><div class="mt-val">${modeLabel}</div></div>
+            <div class="mtile"><div class="mt-label">Decision score</div><div class="mt-val">${esc(r.decision_score)}</div></div>
+            <div class="mtile"><div class="mt-label">Confidence</div><div class="mt-val">${esc(r.confidence)}%</div></div>
+            <div class="mtile"><div class="mt-label">Trigger</div><div class="mt-val">${esc(triggerText)}</div></div>
+            <div class="mtile"><div class="mt-label">ML active</div><div class="mt-val">${mlActive ? 'Yes' : 'No'}</div></div>
+            <div class="mtile"><div class="mt-label">Clinical active</div><div class="mt-val">${clinicalActive ? 'Yes' : 'No'}</div></div>
+            <div class="mtile"><div class="mt-label">Is baseline</div><div class="mt-val">${isBaseline}</div></div>
+            <div class="mtile"><div class="mt-label">Tag</div><div class="mt-val">${tagLabel}</div></div>
+            <div class="mtile"><div class="mt-label">Channels</div><div class="mt-val">${channels}</div></div>
+            <div class="mtile"><div class="mt-label">Sample rate</div><div class="mt-val">${esc(rep.sampling_rate_hz)} Hz</div></div>
+          </div>
+          ${r.clinical_flags?.length ? `<div class="flags-box"><div class="flags-title">Clinical flags</div>${r.clinical_flags.map(f=>`<div class="flag-item">${esc(f)}</div>`).join('')}</div>` : ''}
+        </div>
+        <div class="info-box">
+          <div class="ib-title">Decision context</div>
+          <div class="ib-grid">
+            <div class="ib-item"><span>Primary driver</span><strong>${primaryDriver}</strong></div>
+            <div class="ib-item"><span>Secondary driver</span><strong>${secondaryDriver}</strong></div>
+            <div class="ib-item"><span>ECG quality</span><strong>${ecgQuality}</strong></div>
+            <div class="ib-item"><span>EDA quality</span><strong>${edaQuality}</strong></div>
+            <div class="ib-item"><span>Status reason</span><strong>${esc(statusReason)}</strong></div>
+            <div class="ib-item"><span>Baseline used</span><strong>${modeDesc}</strong></div>
+          </div>
+        </div>
+        <div class="tab-bar" id="tb-${id}">
+          ${ecg?`<button class="tb on" data-tab="ecg-${id}">ECG</button>`:''}
+          ${eda?`<button class="tb ${ecg?'':'on'}" data-tab="eda-${id}">EDA</button>`:''}
+          <button class="tb" data-tab="rad-${id}">Radar</button>
+          <button class="tb" data-tab="met-${id}">Metrics</button>
+          <button class="tb" data-tab="rl-${id}">Real Life</button>
+        </div>
+        ${ecg?`<div class="tp on" id="ecg-${id}">
+          <div class="cw-lbl">ECG · Filtered waveform</div>
+          <div class="cw"><canvas id="ecg-cv-${id}"></canvas></div>
+        </div>`:''}
+        ${eda?`<div class="tp ${ecg?'':'on'}" id="eda-${id}">
+          <div class="cw-lbl">EDA · Raw / Tonic / Phasic decomposition</div>
+          <div class="cw"><canvas id="eda-cv-${id}"></canvas></div>
+        </div>`:''}
+        <div class="tp" id="rad-${id}"><div class="radar-wrap"><canvas id="rad-cv-${id}"></canvas></div></div>
+        <div class="tp" id="met-${id}">${ecgM}${edaM}</div>
+        <div class="tp" id="rl-${id}">
+          <div class="rl-box">
+            <div class="rl-title">What this means in real life</div>
+            <div class="rl-text">${rlText(r.status,!!ecg,!!eda)}</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </article>`;
+}
+
+// ═══ CHARTS ═══════════════════════════════════════════════
+function ecgChart(cid,ecg){
+  const c=document.getElementById(cid); if(!c||!ecg?.waveform) return;
+  if(charts[cid]) charts[cid].destroy();
+  charts[cid]=new Chart(c,{type:'line',data:{labels:ecg.waveform.map((_,i)=>i),datasets:[{data:ecg.waveform,borderColor:'#00d4ff',borderWidth:1.5,pointRadius:0,tension:.15,fill:false}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:600},plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:true,grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'#3d6480',font:{size:10},maxTicksLimit:4}}}}});
+}
+
+function edaChart(cid,eda){
+  const c=document.getElementById(cid); if(!c||!eda?.waveform_raw) return;
+  if(charts[cid]) charts[cid].destroy();
+  charts[cid]=new Chart(c,{type:'line',data:{labels:eda.waveform_raw.map((_,i)=>i),datasets:[{label:'Raw',data:eda.waveform_raw,borderColor:'rgba(0,212,255,.65)',borderWidth:1.5,pointRadius:0,tension:.3,fill:false},{label:'Tonic',data:eda.waveform_tonic,borderColor:'rgba(0,245,160,.6)',borderWidth:1.5,borderDash:[4,3],pointRadius:0,tension:.3,fill:false},{label:'Phasic',data:eda.waveform_phasic,borderColor:'rgba(255,184,48,.65)',borderWidth:1.5,pointRadius:0,tension:.3,fill:false}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:600},plugins:{legend:{display:true,labels:{color:'#3d6480',font:{size:10},boxWidth:10}},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:true,grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'#3d6480',font:{size:10},maxTicksLimit:4}}}}});
+}
+
+function radarChart(cid,sub){
+  const c=document.getElementById(cid); if(!c||!sub?.radar_data?.length) return;
+  if(charts[cid]) charts[cid].destroy();
+  charts[cid]=new Chart(c,{type:'radar',data:{labels:sub.radar_data.map(d=>d.label),datasets:[{label:'This recording',data:sub.radar_data.map(d=>Math.round(d.deviation*100)),borderColor:'#00d4ff',backgroundColor:'rgba(0,212,255,.08)',borderWidth:2,pointBackgroundColor:'#00d4ff',pointRadius:3},{label:'Calm baseline',data:sub.radar_data.map(()=>4),borderColor:'rgba(0,245,160,.42)',backgroundColor:'rgba(0,245,160,.04)',borderWidth:1.5,borderDash:[4,3],pointRadius:2,pointBackgroundColor:'#00f5a0'}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:700},plugins:{legend:{display:true,labels:{color:'#3d6480',font:{size:10},boxWidth:10}}},scales:{r:{min:0,max:100,grid:{color:'rgba(255,255,255,0.05)'},angleLines:{color:'rgba(255,255,255,0.05)'},ticks:{display:false},pointLabels:{color:'#5a8aaa',font:{size:10}}}}}});
+}
+
+// ═══ TABS ══════════════════════════════════════════════════
+function initTabs(id){
+  const bar=document.getElementById(`tb-${id}`); if(!bar) return;
+  bar.addEventListener('click',e=>{
+    const btn=e.target.closest('.tb'); if(!btn) return;
+    const tid=btn.dataset.tab;
+    bar.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    document.getElementById(id).querySelectorAll('.tp').forEach(p=>p.classList.remove('on'));
+    const pane=document.getElementById(tid); if(!pane) return;
+    pane.classList.add('on');
+    const rep=window._rm[id]; if(!rep) return;
+    const ec=pane.querySelector(`canvas[id^="ecg-cv"]`);
+    const ed=pane.querySelector(`canvas[id^="eda-cv"]`);
+    const ra=pane.querySelector(`canvas[id^="rad-cv"]`);
+    if(ec&&!charts[ec.id]) ecgChart(ec.id,rep.analysis.ecg);
+    if(ed&&!charts[ed.id]) edaChart(ed.id,rep.analysis.eda);
+    if(ra&&!charts[ra.id]) radarChart(ra.id,rep.sub_scores);
+  });
+}
+
+// ═══ SKIPPED ══════════════════════════════════════════════
+function renderSkipped(items){
+  const el=document.getElementById('skippedSection');
+  if(!items?.length){el.innerHTML='';return;}
+  el.innerHTML=`<div class="skip-sec"><div class="skip-hd">Skipped files</div>${items.map(i=>`<div class="skip-item"><strong>${esc(i.file)}</strong>${esc(i.error)}</div>`).join('')}</div>`;
+}
+
+// ═══ RENDER RESULTS ═══════════════════════════════════════
+function renderHistory(history, person){
+  const section = document.getElementById('historySection');
+  const meta = document.getElementById('historyMeta');
+  const filter = person ? ` for ${esc(person)}` : '';
+  meta.textContent = history?.length
+    ? `Showing ${history.length} recent history entries${filter}.`
+    : `No history records found${filter}.`;
+
+  if(!history?.length){
+    section.innerHTML = `<div class="history-empty">No history available. Run an analysis first or clear the person filter.</div>`;
+    return;
+  }
+
+  section.innerHTML = `<div class="history-list">${history.map(item => `
+    <article class="history-card">
+      <h4>${esc(item.file_name)} <span class="history-status">${esc(item.status)}</span></h4>
+      <div class="history-row">
+        <span><strong>Person:</strong> ${esc(item.person)}</span>
+        <span><strong>Session:</strong> ${esc(item.session_id)}</span>
+      </div>
+      <div class="history-row">
+        <span><strong>Tag:</strong> ${esc(item.tag || 'N/A')}</span>
+        <span><strong>Confidence:</strong> ${item.confidence != null ? esc(item.confidence + '%') : 'N/A'}</span>
+      </div>
+      <div class="history-row">
+        <span><strong>Decision score:</strong> ${item.decision_score != null ? esc(item.decision_score) : 'N/A'}</span>
+        <span><strong>Heart rate:</strong> ${item.heart_rate != null ? esc(item.heart_rate + ' bpm') : 'N/A'}</span>
+      </div>
+      <div class="history-row">
+        <span><strong>ECG score:</strong> ${item.ecg_score != null ? esc(item.ecg_score) : 'N/A'}</span>
+        <span><strong>EDA score:</strong> ${item.eda_score != null ? esc(item.eda_score) : 'N/A'}</span>
+      </div>
+      <div class="history-row"><span><strong>Timestamp:</strong> ${esc(item.timestamp)}</span><span><strong>Interpretation:</strong> ${esc(item.interpretation)}</span></div>
+    </article>`).join('')}</div>`;
+}
+
+async function loadHistory(){
+  const person = document.getElementById('historyPerson').value.trim();
+  const params = new URLSearchParams({ limit: 50 });
+  if(person) params.set('person', person);
+
+  try {
+    const res = await fetch(`/history?${params.toString()}`);
+    const data = await res.json();
+    if(!data.ok){
+      document.getElementById('feedback').innerHTML = `<div class="fb error">⚠ ${esc(data.error || 'Could not load history')}</div>`;
+      return;
+    }
+    renderHistory(data.history, person);
+    refreshPatternNameLists();
+  } catch(err) {
+    document.getElementById('feedback').innerHTML = `<div class="fb error">⚠ History load failed: ${esc(err.message)}</div>`;
+  }
+}
+
+function renderResults(data){
+  latestAnalysisData = data;
+  document.getElementById('downloadReportBtn').disabled = !data?.reports?.length;
+  document.getElementById('feedback').innerHTML='';
+  renderSummary(data.summary);
+  const res=document.getElementById('results');
+  res.innerHTML=data.reports.map((r,i)=>renderCard(r,i)).join('');
+  data.reports.forEach((rep,idx)=>{
+    const id=`rc-${idx}`;
+    window._rm[id]=rep;
+    initTabs(id);
+    if(rep.analysis.ecg) ecgChart(`ecg-cv-${id}`,rep.analysis.ecg);
+    else if(rep.analysis.eda) edaChart(`eda-cv-${id}`,rep.analysis.eda);
+  });
+  renderSkipped(data.skipped||[]);
+  const wellnessCounts = data.summary.wellness_counts || {};
+  const wellnessSummary = [
+    ['Recovery', wellnessCounts.Recovery ?? 0],
+    ['Normal', wellnessCounts.Normal ?? 0],
+    ['Focused', wellnessCounts.Focused ?? 0],
+    ['Fatigued', wellnessCounts.Fatigued ?? 0],
+    ['High Stress', wellnessCounts['High Stress'] ?? 0],
+    ['Overtrained', wellnessCounts.Overtrained ?? 0],
+    ['Possible Risk', wellnessCounts['Possible Risk'] ?? 0],
+  ].filter(([, count]) => count > 0).map(([label, count]) => `${count} ${label}`).join(' · ');
+  document.getElementById('sysDot').className='sys-dot live';
+  document.getElementById('sysTxt').textContent=`${data.summary.analyzed_files} analyzed · ${wellnessSummary || `${data.summary.active_count} active · ${data.summary.calm_count} calm`}`;
+  loadHistory();
+  refreshPatternNameLists();
+}
+
+async function downloadMedicalReport(){
+  if (!latestAnalysisData?.reports?.length) return;
+  const btn = document.getElementById('downloadReportBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Preparing PDF...';
+  try {
+    const response = await fetch('/report/pdf', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        reports: latestAnalysisData.reports,
+        summary: latestAnalysisData.summary,
+        person: latestAnalysisData.reports?.[0]?.person || '',
+      }),
+    });
+    if (!response.ok) throw new Error('PDF generation failed');
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'medical_wellness_report.pdf';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    document.getElementById('feedback').innerHTML = `<div class="fb error">⚠ ${esc(err.message || 'Could not download PDF report')}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '⬇ Download Medical Report';
+  }
+}
+
+function setLoading(on){
+  if(on){
+    document.getElementById('feedback').innerHTML=`<div class="fb loading"><div class="spin"></div>Processing signals and training ML model…</div>`;
+    document.getElementById('summaryStrip').innerHTML='';
+    document.getElementById('peopleStrip').innerHTML='';
+    document.getElementById('results').innerHTML='';
+    document.getElementById('skippedSection').innerHTML='';
+    document.getElementById('sysDot').className='sys-dot live';
+    document.getElementById('sysTxt').textContent='Processing…';
+    charts={}; window._rm={};
+  }
+}
+
+// ═══ FOLDER ANALYSIS ══════════════════════════════════════
+document.getElementById('downloadReportBtn').addEventListener('click', downloadMedicalReport);
+
+document.getElementById('analyzeBtn').addEventListener('click', async()=>{
+  const folder=document.getElementById('folderPath').value.trim();
+  setLoading(true);
+  document.getElementById('analyzeBtn').disabled=true;
+  try{
+    const res=await fetch('/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({folder_path:folder})});
+    const data=await res.json();
+    if(!data.ok){
+      document.getElementById('feedback').innerHTML=`<div class="fb error">⚠ ${esc(data.error||'Unknown error')}</div>`;
+      renderSkipped(data.skipped||[]); return;
+    }
+    renderResults(data);
+    document.getElementById('results').scrollIntoView({behavior:'smooth', block:'start'});
+  }catch(err){
+    document.getElementById('feedback').innerHTML=`<div class="fb error">⚠ Request failed: ${esc(err.message)}</div>`;
+  }finally{
+    document.getElementById('analyzeBtn').disabled=false;
+  }
+});
+
+// ═══ FILE UPLOAD ANALYSIS ══════════════════════════════════
+uploadBtn.addEventListener('click', async()=>{
+  if(!selectedFiles.length) return;
+  const activity=document.getElementById('uploadActivity').value.trim();
+  if(!activity && !document.getElementById('uploadSport').value.trim()){
+    document.getElementById('feedback').innerHTML=`<div class="fb error">⚠ Select what you were doing (activity or sport) so heart rate can be judged intelligently.</div>`;
+    return;
+  }
+  setLoading(true);
+  uploadBtn.disabled=true;
+
+  const form=new FormData();
+  selectedFiles.forEach(f=>form.append('files',f));
+  const age=document.getElementById('uploadAge').value.trim();
+  const gender=document.getElementById('uploadGender').value;
+  const sport=document.getElementById('uploadSport').value.trim();
+  if(age) {
+    form.append('age', age);
+    const firstPerson = selectedFiles[0]?.name?.split('_')[0]?.toLowerCase();
+    if (firstPerson) savePatternProfile(firstPerson, age);
+  }
+  if(gender) form.append('gender',gender);
+  if(sport) form.append('sport',sport);
+  if(activity) form.append('activity',activity);
+
+  try{
+    const res=await fetch('/upload',{method:'POST',body:form});
+    const data=await res.json();
+    if(!data.ok){
+      document.getElementById('feedback').innerHTML=`<div class="fb error">⚠ ${esc(data.error||'Unknown error')}</div>`;
+      renderSkipped(data.skipped||[]); return;
+    }
+    renderResults(data);
+    const firstHr = data.reports?.[0]?.analysis?.ecg?.heart_rate_bpm;
+    if (firstHr) refreshHrContextPreview(Math.round(firstHr));
+    document.getElementById('results').scrollIntoView({behavior:'smooth', block:'start'});
+  }catch(err){
+    document.getElementById('feedback').innerHTML=`<div class="fb error">⚠ Upload failed: ${esc(err.message)}</div>`;
+  }finally{
+    uploadBtn.disabled=false;
+  }
+});
+
+// ═══ PATTERN NAME & AGE (JS) ═════════════════════════════
+const PATTERN_PROFILE_KEY = 'physioPatternProfiles';
+
+function getPatternProfiles() {
+  try {
+    return JSON.parse(localStorage.getItem(PATTERN_PROFILE_KEY) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+function savePatternProfile(person, age) {
+  if (!person || !age) return;
+  const profiles = getPatternProfiles();
+  profiles[person.toLowerCase()] = { person, age: parseInt(age, 10) };
+  localStorage.setItem(PATTERN_PROFILE_KEY, JSON.stringify(profiles));
+}
+
+function fillPatternFromPerson(name) {
+  if (!name) return;
+  ['patternsPerson', 'sportsPerson'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = name;
+  });
+  validatePatternName('patterns');
+  validatePatternName('sports');
+}
+
+
+
+async function refreshPatternNameLists() {
+  try {
+    const res = await fetch('/history?limit=100');
+    const data = await res.json();
+    if (!data.ok || !Array.isArray(data.history)) return;
+
+    const names = [...new Set(data.history.map(h => (h.person || '').trim().toLowerCase()).filter(Boolean))].sort();
+    ['patternsPersonList', 'sportsPersonList'].forEach(listId => {
+      const list = document.getElementById(listId);
+      if (!list) return;
+      list.innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join('');
+    });
+  } catch {
+    /* history optional on load */
+  }
+}
+
+function validatePatternName(mode) {
+  const isSports = mode === 'sports';
+  const prefix = isSports ? 'sports' : 'patterns';
+  const personEl = document.getElementById(`${prefix}Person`);
+  const personHint = document.getElementById(`${prefix}PersonHint`);
+
+  const person = (personEl?.value || '').trim();
+  let personOk = person.length >= 2;
+
+  personEl?.classList.toggle('field-error', !personOk && person.length > 0);
+
+  if (personHint) {
+    personHint.className = 'pattern-field-hint' + (personOk ? ' ok' : person.length ? ' error' : '');
+    personHint.textContent = personOk
+      ? `✓ ${person}`
+      : person.length
+        ? 'Name must be at least 2 characters'
+        : 'Pick from history or type a name';
+  }
+
+  return { personOk, person };
+}
+
+function bindPatternNameAgeFields() {
+  ['patterns', 'sports'].forEach(mode => {
+    const prefix = mode;
+    const personEl = document.getElementById(`${prefix}Person`);
+    const ageEl = document.getElementById(`${prefix}Age`);
+    if (!personEl) return;
+
+    const runValidation = () => validatePatternName(mode);
+
+    personEl.addEventListener('input', () => {
+      runValidation();
+      refreshPatternReadiness(mode);
+    });
+    personEl.addEventListener('change', () => {
+      runValidation();
+      refreshPatternReadiness(mode);
+    });
+    personEl.addEventListener('blur', () => {
+      applySavedAgeForPerson(mode, personEl.value.trim(), true);
+      runValidation();
+    });
+    if (ageEl) {
+      ageEl.addEventListener('input', () => {
+        if (mode === 'sports') validateSportsAge();
+        runValidation();
+      });
+      ageEl.addEventListener('change', runValidation);
+    }
+    const nSelect = document.getElementById(`${prefix}NSelect`);
+    if (nSelect) nSelect.addEventListener('change', () => refreshPatternReadiness(mode));
+  });
+}
+
+function renderPatternIntelligenceHTML(intel) {
+  if (!intel) return '';
+  const color = esc(intel.color || 'cyan');
+  const insights = Array.isArray(intel.insights) ? intel.insights : [];
+  const sessions = Array.isArray(intel.session_hr_intelligence) ? intel.session_hr_intelligence : [];
+  return `
+    <div class="pattern-intel ${color}">
+      <div class="pattern-intel-head">
+        <div>
+          <div class="pattern-intel-title">${esc(intel.archetype_icon || '🧠')} Pattern intelligence · ${esc(intel.archetype_label || 'Analysis')}</div>
+          <div style="margin-top:6px;color:var(--text);font-size:.88rem;">${esc(intel.headline || '')}</div>
+        </div>
+        <div class="pattern-intel-badge">${esc(intel.intelligence_confidence || 0)}% confidence · ${esc(intel.context_label || 'Context')}</div>
+      </div>
+      <div style="color:var(--text2);font-size:.82rem;">${esc(intel.summary || '')}</div>
+      ${insights.length ? `
+        <div class="pattern-intel-insights">
+          ${insights.map(item => `<div class="pattern-intel-insight">💡 ${esc(item)}</div>`).join('')}
+        </div>` : ''}
+      ${intel.priority_action ? `
+        <div class="pattern-intel-action">
+          <strong style="color:var(--green);">Recommended next step:</strong>
+          <div style="margin-top:6px;">${esc(intel.priority_action)}</div>
+        </div>` : ''}
+      ${sessions.length ? `
+        <div style="margin-top:14px;font-size:.74rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;">Session heart-rate context</div>
+        <div class="pattern-intel-sessions">
+          ${sessions.map(s => `
+            <div class="pattern-intel-session ${s.is_concerning ? 'concerning' : ''} ${s.anomaly_flag ? 'anomaly' : ''}">
+              ${esc(new Date(s.timestamp).toLocaleDateString())} · ${esc(s.heart_rate_bpm)} bpm · ${esc(s.verdict || '')}${s.anomaly_flag ? ' · anomaly' : ''}
+            </div>`).join('')}
+        </div>` : ''}
+    </div>`;
+}
+
+async function refreshPatternReadiness(mode) {
+  const prefix = mode === 'sports' ? 'sports' : 'patterns';
+  const person = document.getElementById(`${prefix}Person`)?.value.trim();
+  const hintEl = document.getElementById(`${prefix}PersonHint`);
+  if (!hintEl || !person || person.length < 2) return;
+
+  const n = parseInt(document.getElementById(`${prefix}NSelect`)?.value || 3, 10);
+  try {
+    const params = new URLSearchParams({ person, n: String(n) });
+    const res = await fetch(`/patterns/readiness?${params.toString()}`);
+    const data = await res.json();
+    if (!data.ok) return;
+    hintEl.className = 'pattern-field-hint' + (data.ready ? ' ok' : ' error');
+    hintEl.textContent = data.ready
+      ? `✓ ${data.session_count} sessions ready for pattern intelligence`
+      : `⚠ ${data.message}`;
+  } catch {
+    /* optional preview */
+  }
+}
+
+// ═══ PATTERN ANALYSIS (IsolationForest) ═════════════════
+function validateSportAge(ageInputId, sportInputId) {
+  const age = parseInt(document.getElementById(ageInputId).value || 0);
+  const sportEl = document.getElementById(sportInputId);
+  if (!sportEl) return;
+  if (age > 50) {
+    sportEl.disabled = true;
+    sportEl.value = '';
+    sportEl.placeholder = 'Sport (not available for age >50)';
+    sportEl.style.opacity = '0.6';
+  } else {
+    sportEl.disabled = false;
+    sportEl.placeholder = sportInputId === 'uploadSport' ? 'Sport / role' : 'Sport * (e.g. basketball)';
+    sportEl.style.opacity = '1';
+  }
+}
+
+function validateUploadAge() { validateSportAge('uploadAge', 'uploadSport'); }
+function validateSportsAge() { validateSportAge('sportsAge', 'sportsSport'); }
+
+document.getElementById('uploadAge').addEventListener('change', validateUploadAge);
+document.getElementById('uploadAge').addEventListener('input', validateUploadAge);
+
+async function refreshHrContextPreview(exampleHr) {
+  const preview = document.getElementById('hrContextPreview');
+  if (!preview) return;
+  const activity = document.getElementById('uploadActivity').value;
+  const sport = document.getElementById('uploadSport').value;
+  if (!activity && !sport) {
+    preview.innerHTML = '🧠 <strong>Activity intelligence:</strong> select what you were doing — 130 bpm is normal in basketball but not while sleeping.';
+    return;
+  }
+  const hr = exampleHr || 130;
+  try {
+    const params = new URLSearchParams({ hr: String(hr) });
+    if (activity) params.set('activity', activity);
+    if (sport) params.set('sport', sport);
+    const res = await fetch(`/hr-context?${params.toString()}`);
+    const data = await res.json();
+    if (!data.ok) return;
+    const intel = data.intelligence;
+    preview.innerHTML = `
+      <div style="font-weight:700;color:var(--cyan);margin-bottom:6px;">🧠 Example: ${hr} bpm while ${esc(intel.context_label.toLowerCase())}</div>
+      <div>${esc(intel.message)}</div>`;
+  } catch {
+    /* preview optional */
+  }
+}
+
+document.getElementById('uploadActivity').addEventListener('change', () => refreshHrContextPreview());
+document.getElementById('uploadSport').addEventListener('change', () => refreshHrContextPreview());
+document.getElementById('sportsAge').addEventListener('change', validateSportsAge);
+document.getElementById('sportsAge').addEventListener('input', validateSportsAge);
+
+document.getElementById('sportsPatternBtn').addEventListener('click', () => analyzePatterns('sports'));
+document.getElementById('patternsBtn').addEventListener('click', () => analyzePatterns('patterns'));
+
+async function analyzePatterns(mode) {
+  const isSports = mode === 'sports';
+  const prefix = isSports ? 'sports' : 'patterns';
+  const feedbackEl = document.getElementById(isSports ? 'sportsFeedback' : 'patternsFeedback');
+  const resultEl = document.getElementById(isSports ? 'sportsPatternResult' : 'patternsPatternResult');
+
+  const { personOk, person } = validatePatternName(mode);
+  if (!personOk) {
+    feedbackEl.innerHTML = `<div class="fb error">⚠ Enter a valid person name (at least 2 characters).</div>`;
+    return;
+  }
+
+  const gender = isSports ? document.getElementById('sportsGender').value : '';
+  const activity = isSports ? document.getElementById('sportsActivity').value.trim() : '';
+  const sport = isSports ? document.getElementById('sportsSport').value.trim() : '';
+  const age = parseInt(document.getElementById(`${prefix}Age`).value || '0', 10);
+  const n = parseInt(document.getElementById(`${prefix}NSelect`).value || 3, 10);
+
+  if (!Number.isFinite(age) || age <= 0 || age > 120) {
+    feedbackEl.innerHTML = `<div class="fb error">⚠ Enter a valid age between 1 and 120.</div>`;
+    return;
+  }
+
+  if (isSports && !sport) {
+    feedbackEl.innerHTML = `<div class="fb error">⚠ Enter a sport for sports pattern analysis.</div>`;
+    return;
+  }
+
+  feedbackEl.innerHTML = `<div class="fb loading"><div class="spin"></div>Analyzing ${isSports ? 'sports' : 'health'} patterns…</div>`;
+  resultEl.innerHTML = '';
+
+  try {
+    const params = new URLSearchParams({ person, n: String(n), age: String(age) });
+    if (gender) params.set('gender', gender);
+    if (activity) params.set('activity', activity);
+    if (isSports && sport) params.set('sport', sport);
+
+    const res = await fetch(`/patterns?${params.toString()}`);
+    const data = await res.json();
+    if (!data.ok) {
+      feedbackEl.innerHTML = `<div class="fb error">⚠ ${esc(data.error || 'Pattern analysis failed')}</div>`;
+      return;
+    }
+    feedbackEl.innerHTML = '';
+    renderPatternResult(data, mode, resultEl.id);
+    resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (err) {
+    feedbackEl.innerHTML = `<div class="fb error">⚠ Pattern request failed: ${esc(err.message)}</div>`;
+  }
+}
+
+function renderPatternResult(data, mode, containerId){
+  const isSports = mode === 'sports';
+  const container = document.getElementById(containerId);
+  const s = data.summary || {};
+  let html = '';
+  const last = (data.sessions || []).slice(- (s.n_evaluated || 3));
+  const modeBadge = isSports
+    ? `<span style="display:inline-block;margin-right:8px;padding:3px 10px;border-radius:999px;background:rgba(0,180,255,.12);border:1px solid rgba(0,180,255,.25);color:var(--cyan);font-size:.7rem;font-family:var(--fm);letter-spacing:.06em;text-transform:uppercase;">Sports</span>`
+    : `<span style="display:inline-block;margin-right:8px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--text2);font-size:.7rem;font-family:var(--fm);letter-spacing:.06em;text-transform:uppercase;">General</span>`;
+  html += `<div class="fb" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div>${modeBadge}<strong style="font-size:0.95rem">${esc(s.label||'Summary')}</strong> — ${esc(s.person||'')}</div><div style="font-family:var(--fm);color:var(--text3);min-width:260px">Anomalies: ${s.anomalies_in_last_n} · Trend: ${esc(s.trend||'')} · Risk: ${s.risk_score} (${esc(s.risk_level||'')}) · Confidence: ${s.risk_confidence}%</div></div>`;
+
+  if (s.pattern_intelligence) {
+    html += `<div style="margin-top:14px;">${renderPatternIntelligenceHTML(s.pattern_intelligence)}</div>`;
+  }
+  if(s.forecast_message){
+    html += `<div class="fb" style="margin-top:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,184,48,0.22);color:var(--text);flex-direction:column;align-items:flex-start"><strong style="font-size:0.92rem;color:var(--cyan)">Forecast</strong><span style="margin-top:6px;color:var(--text2)">${esc(s.forecast_message)}</span></div>`;
+  }
+  const riskPct = Math.min(Math.max(s.risk_score||0,0),100);
+  const gaugeColor = s.risk_score > 60 ? '#ffb830' : s.risk_score > 30 ? '#00d4ff' : '#00f5a0';
+  html += `<style>
+    .pattern-card{opacity:0;transform:translateY(14px);animation:patternFadeIn .45s cubic-bezier(.16,1,.3,1) forwards;}
+    @keyframes patternFadeIn{to{opacity:1;transform:translateY(0)}}
+    .pf-gauge{position:relative;height:36px;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.04);}
+    .pf-gauge .zones{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr 1fr}
+    .pf-pointer{position:absolute;top:50%;transform:translate(-50%,-50%);width:16px;height:40px;border-radius:7px;box-shadow:0 4px 18px rgba(0,0,0,0.32);transition:left 900ms cubic-bezier(.16,1,.3,1),background 600ms;will-change:left,transform}
+    .pf-gauge .label-num{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--fm);font-weight:700;color:var(--panel);background:rgba(0,0,0,0.18);padding:2px 8px;border-radius:8px;font-size:.78rem;transition:transform .35s ease,color .35s ease;}
+    .pf-gauge:hover .label-num{transform:translate(-50%,-50%) scale(1.04);color:#fff}
+    .pf-info{margin-left:10px;cursor:help;color:var(--text3);font-family:var(--fm);font-size:.78rem}
+    .pf-tooltip{position:absolute;z-index:30;min-width:220px;background:var(--panel2);border:1px solid var(--border);padding:10px;border-radius:10px;box-shadow:0 8px 40px rgba(0,0,0,.6);display:none}
+    .pf-info:hover + .pf-tooltip{display:block}
+    .pf-tooltip ul{margin:6px 0 0 16px}
+  </style>`;
+  html += `<div style="margin-top:14px;display:flex;flex-direction:column;gap:10px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div style="font-family:var(--fm);font-weight:700;color:var(--text);">Outlook gauge</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div style="font-family:var(--fm);color:var(--text3);">${esc(s.risk_level||'')} · ${riskPct.toFixed(1)}%</div>
+        <div class="pf-info">ℹ️</div>
+        <div class="pf-tooltip"> <div style="font-weight:700;color:var(--cyan);">Model info</div><div style="margin-top:6px;color:var(--text2);">${esc(s.model_message||'Model signal unavailable')}</div>${Array.isArray(s.recommendations)&&s.recommendations.length?`<div style="margin-top:8px;color:var(--text3);font-weight:700">Recommendations</div><ul>${s.recommendations.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}</div>
+      </div>
+    </div>
+    <div class="pf-gauge" id="pfGauge">
+      <div class="zones"><span style="background:rgba(0,245,160,0.18)"></span><span style="background:rgba(0,212,255,0.18)"></span><span style="background:rgba(255,184,48,0.16)"></span></div>
+      <div class="pf-pointer" id="pfPointer" style="left:0%;background:${gaugeColor};"></div>
+      <div class="label-num" id="pfNum">0%</div>
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-family:var(--fm);font-size:.72rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;">
+        <span style="color:var(--green);">Low</span>
+        <span style="color:var(--cyan);">Moderate</span>
+        <span style="color:var(--amber);">High</span>
+      </div>
+    </div>
+  </div>`;
+  html += `<div style="margin-top:8px;font-family:var(--fm);color:var(--text3);font-size:.8rem;">ML signal: ${esc(s.model_message || 'Model signal unavailable')} — model risk ${s.iso_risk_score}</div>`;
+
+  const recoveryInfo = s.recovery_info || s.demographic_context?.recovery_info;
+  const patternTrainingLoad = s.training_load || s.demographic_context?.training_load;
+  const sportsPanel = `
+    <div style="padding:14px 16px;background:rgba(0,180,255,0.06);border:1px solid rgba(0,180,255,0.16);border-radius:14px;font-family:var(--fm);font-size:.85rem;line-height:1.6;color:var(--text2);">
+      <div style="font-weight:700;color:var(--cyan);margin-bottom:8px;">🏃 Sports recovery & training</div>
+      ${recoveryInfo?.recovery_hours || patternTrainingLoad?.is_training_session ? `
+        ${recoveryInfo?.sport?`<div style="margin-bottom:8px;color:var(--text2);">Sport: ${esc(recoveryInfo.sport)}</div>`:''}
+        <div style="padding:12px;background:rgba(0,245,160,0.08);border-left:3px solid var(--green);color:var(--text);font-weight:600;">⏱️ Recovery: <strong>${recoveryInfo?.recovery_hours || patternTrainingLoad?.recovery_hours_adjusted || '—'} hours</strong> recommended</div>
+        ${recoveryInfo?.recovery_description?`<div style="margin-top:8px;color:var(--text3);">${esc(recoveryInfo.recovery_description)}</div>`:''}
+        ${renderTrainingLoadHTML(patternTrainingLoad, recoveryInfo)}
+      ` : `<div style="color:var(--text3);">No sports/recovery input was provided for this pattern analysis.</div>`}
+    </div>`;
+
+  const healthPanel = `
+    <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;font-family:var(--fm);font-size:.85rem;line-height:1.6;color:var(--text2);">
+      <div style="font-weight:700;color:var(--cyan);margin-bottom:8px;">🧬 Health pattern</div>
+      ${s.context_message ? `<div>${esc(s.context_message)}</div>` : `<div style="color:var(--text3);">No health pattern summary was generated.</div>`}
+      ${s.model_intelligence_note?`<div style="margin-top:10px;color:var(--text3);">💡 ${esc(s.model_intelligence_note)}</div>`:''}
+      ${Array.isArray(s.reason_summary) && s.reason_summary.length ? `<div style="margin-top:10px;color:var(--text2);font-size:.85rem;line-height:1.6;">${s.reason_summary.map(item => `<div>• ${esc(item)}</div>`).join('')}</div>` : ''}
+    </div>`;
+
+  if (isSports) {
+    html += `<div style="margin-top:16px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">${sportsPanel}${healthPanel}</div>`;
+  } else {
+    html += `<div style="margin-top:16px;">${healthPanel}</div>`;
+  }
+  if(s.metric_trends){
+    html += `<div style="margin-top:12px;color:var(--text2);font-family:var(--fm);font-size:.84rem;line-height:1.7">Latest metric trends: HR ${s.metric_trends.heart_rate_delta >= 0 ? '+' : ''}${s.metric_trends.heart_rate_delta} bpm, ECG ${s.metric_trends.ecg_delta >= 0 ? '+' : ''}${s.metric_trends.ecg_delta}, EDA ${s.metric_trends.eda_delta >= 0 ? '+' : ''}${s.metric_trends.eda_delta}</div>`;
+  }
+  if(Array.isArray(s.recommendations) && s.recommendations.length){
+    html += `<div style="margin-top:12px;display:grid;gap:10px;">
+      <div style="font-family:var(--fm);font-weight:700;color:var(--text);">Recommendations</div>
+      ${s.recommendations.map(rec=>`<div class="sc" style="padding:12px;min-width:180px;background:rgba(0,212,255,0.06);border-color:rgba(0,212,255,0.14);color:var(--text)">${esc(rec)}</div>`).join('')}
+    </div>`;
+  }
+  html += `<div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;align-items:center;justify-content:space-between;">`;
+  last.forEach(sess=>{
+    html += `<div class="sc" style="min-width:160px;padding:10px"><div style="font-size:.78rem;margin-bottom:6px">${esc(sess.timestamp)}</div><div style="font-weight:700">Decision: ${Number(sess.avg_decision).toFixed(3)}</div><div style="margin-top:6px;color:${sess.anomaly_flag? 'var(--amber)':'var(--text3)'}">Anomaly: ${sess.anomaly_flag? 'Yes':'No'}</div></div>`;
+  });
+  html += `<button style="padding:12px 18px;background:linear-gradient(135deg,rgba(0,180,255,.15),rgba(0,212,255,.08));border:1px solid rgba(0,212,255,.25);border-radius:12px;color:var(--cyan);font-family:var(--fm);font-size:.82rem;cursor:pointer;transition:all .2s;font-weight:700;white-space:nowrap;" onclick="openChatbotWithContext('${esc(s.person || '')}', ${Number(s.age) || 0}, '${esc(s.gender || '')}', '${esc(s.sport || '')}', '${esc(s.activity || '')}')" title="Ask the AI assistant about this analysis">💬 Ask AI</button>`;
+  html += `</div>`;
+  const chartId = isSports ? 'sportsPatternChartCanvas' : 'patternsChartCanvas';
+  html += `<div style="margin-top:12px;background:var(--panel);border:1px solid var(--border);padding:12px;border-radius:12px"><canvas id="${chartId}" height="120"></canvas></div>`;
+  container.innerHTML = `<div class="pattern-card">${html}</div>`;
+
+  const pointer = document.getElementById('pfPointer');
+  const label = document.getElementById('pfNum');
+  if(pointer && label){
+    const finalValue = riskPct;
+    let start = null;
+    window.requestAnimationFrame(function animateGauge(timestamp){
+      if(start === null) start = timestamp;
+      const progress = Math.min((timestamp - start) / 800, 1);
+      const eased = progress * progress * (3 - 2 * progress);
+      pointer.style.left = `${finalValue * eased}%`;
+      label.textContent = `${Math.round(finalValue * eased)}%`;
+      if(progress < 1){
+        window.requestAnimationFrame(animateGauge);
+      } else {
+        label.textContent = `${finalValue.toFixed(0)}%`;
+      }
+    });
+  }
+
+  // render Chart.js mini trend
+  try{
+    const ctx = document.getElementById(chartId);
+    if(!ctx) return;
+    const labels = last.map(s => new Date(s.timestamp).toLocaleString());
+    const values = last.map(s => Number(s.avg_decision));
+    const pointBg = last.map(s => s.anomaly_flag ? 'rgba(255,184,48,0.98)' : 'rgba(0,212,255,0.96)');
+    const pointRadius = last.map(s => s.anomaly_flag ? 8 : 5);
+    const avgVal = values.length ? (values.reduce((a,b)=>a+b,0)/values.length) : 0;
+    const chartKey = isSports ? 'sportsPatternChart' : 'patternsChart';
+    if(window[chartKey]) try{ window[chartKey].destroy(); }catch(e){}
+    window[chartKey] = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Avg decision',
+            data: values,
+            borderColor: '#00d4ff',
+            backgroundColor: function(context){
+              const grad = context.chart.ctx.createLinearGradient(0,0,0,120);
+              grad.addColorStop(0, 'rgba(0,212,255,0.12)');
+              grad.addColorStop(1, 'rgba(0,212,255,0.02)');
+              return grad;
+            },
+            pointBackgroundColor: pointBg,
+            pointBorderColor: '#051826',
+            pointRadius: pointRadius,
+            pointHoverRadius:12,
+            tension: 0.22,
+            fill: true,
+            borderWidth: 2,
+          },
+          {
+            label: 'Session avg',
+            data: values.map(()=>avgVal),
+            borderColor: (s.trend === 'worsening') ? '#ffb830' : '#7fa8c4',
+            borderDash: [6,6],
+            pointRadius: 0,
+            borderWidth: 1.25,
+            tension: 0,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(ctx){
+                const idx = ctx.dataIndex;
+                const val = ctx.parsed.y;
+                const flag = last[idx].anomaly_flag ? 'Anomaly' : 'Normal';
+                return `Decision: ${val} · ${flag}`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: { display: true, grid: { display: false }, ticks: { color: '#7fa8c4', maxRotation:0 } },
+          y: { display: true, grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#7fa8c4' } }
+        },
+      }
+    });
+  }catch(err){ console.warn('pattern chart error', err); }
+}
+
+document.getElementById('historyBtn').addEventListener('click', loadHistory);
+document.getElementById('goalsAddBtn').addEventListener('click', addDailyGoal);
+document.getElementById('goalsPerson').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') addDailyGoal();
+});
+document.getElementById('goalsInput').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') addDailyGoal();
+});
+window.addEventListener('DOMContentLoaded', () => {
+  bindPatternNameAgeFields();
+  refreshPatternNameLists();
+  loadHistory();
+  loadDailyGoals();
+});
+</script>
+</body>
+</html>
