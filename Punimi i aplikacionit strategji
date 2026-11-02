@@ -1,1 +1,33 @@
+maybe js with words it will okay with little explaination
+Simple System Architecture
+1. Sensors: Collect data from ECG, EDA, EEG, and activity sensors.
+
+2. Data Collection: Receives and organizes all the sensor data.
+
+3. Signal Processing: Cleans the data and prepares it for analysis.
+
+4. Specialized AI Agents: Each agent analyses a specific type of data:
+
+ECG Agent – analyses heart activity.
+
+EDA Agent – analyses skin conductance.
+
+EEG Agent – analyses brain activity.
+
+Activity Agent – analyses movement and physical activity.
+
+5. Central AI Coordinator: Combines the results from all agents to build a broader picture.
+
+6. Personal Database: Stores the user's measurements, history, and personal baseline.
+
+7. Qwen3 Language Model: Uses the analysed information to understand and answer the user's questions.
+
+8. Personal AI Assistant: Explains the results in simple, personalized language.
+
+9. User Dashboard: Displays measurements, patterns, history, and AI explanations.
+
+How everything works together: Sensors collect data → AI Agents analyse it → Central Coordinator combines the results → Database stores the information → Qwen3 explains it → User sees the results on the dashboard.
+
+Important: The system identifies patterns and unusual changes; it does not diagnose medical conditions.
+
 
