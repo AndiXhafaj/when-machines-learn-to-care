@@ -11,11 +11,11 @@ I started this project with a simple question: what if our bodies could tell us 
 
 How to run: 
 Make sure that you have python 3.10+ model
-Make sure the html and python files are all connected to each other 
+Make sure the html.index and app(1).py files are all connected to each other 
 
 After making sure that you run python on vs code or in cursor 
 
-The most standard way to run a Python file is by opening your terminal or command prompt, navigating to the file's folder, and typing python app.py 
+The most standard way to run a Python file which is app(1).py is by opening your terminal or command prompt, navigating to the file's folder, and typing python app(1).py 
 
 
 
