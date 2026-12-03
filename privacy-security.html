@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy &amp; Security · When machines learn to care</title>
+  {% if request.args.get('embed') == '1' %}
+  <style>.back { display: none; }</style>
+  {% endif %}
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111c;
+      --panel: #101e2b;
+      --border: #263b4d;
+      --text: #e7f2fa;
+      --muted: #a9bdcc;
+      --cyan: #00d4ff;
+      --amber: #ffca6a;
+      --red: #ff8c99;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at top, #10293a, var(--bg) 60%);
+      color: var(--text);
+      font: 16px/1.65 system-ui, sans-serif;
+    }
+    main { width: min(900px, 92vw); margin: 42px auto 70px; }
+    a { color: var(--cyan); }
+    .back { display: inline-block; margin-bottom: 20px; text-decoration: none; }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; }
+    h2 { margin: 0 0 10px; font-size: 1.2rem; }
+    p, li { color: var(--muted); }
+    .lead { max-width: 720px; margin: 12px 0 24px; font-size: 1.08rem; }
+    .notice, section, .control {
+      background: color-mix(in srgb, var(--panel) 94%, transparent);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin: 16px 0;
+    }
+    .notice { border-color: #705727; color: var(--amber); }
+    .notice p { margin: 5px 0 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .control { margin: 10px 0; }
+    .control h3 { margin: 0 0 6px; font-size: 1rem; }
+    label { display: block; margin-top: 12px; color: var(--muted); }
+    input {
+      display: block;
+      width: 100%;
+      margin-top: 5px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #081521;
+      color: var(--text);
+      font: inherit;
+    }
+    button {
+      margin-top: 14px;
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--cyan);
+      color: #03121b;
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    button.danger { background: #ff8793; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .warning { color: var(--red); }
+    #accountState, #actionMessage { min-height: 1.5em; color: var(--amber); }
+    code { color: #b7eaff; }
+    footer { color: var(--muted); font-size: .9rem; margin-top: 24px; }
+    @media (max-width: 560px) { main { margin-top: 24px; } section, .notice { padding: 18px; } }
+  </style>
+</head>
+<body>
+<main>
+  <a class="back" href="{{ url_for('index') }}">← Back to the app</a>
+  <h1>Privacy &amp; Security</h1>
+  <p class="lead">A plain-language guide to what this prototype saves, where it is kept, how long it remains, and how to remove your account data.</p>
+
+  <div class="notice">
+    <strong>Physiological data is sensitive.</strong>
+    <p>Only submit data you have permission to use. This is an exploratory prototype, not a medical service. Avoid putting sensitive personal details into chat messages.</p>
+  </div>
+
+  <section>
+    <h2>Privacy, in brief</h2>
+    <ul>
+      <li>Your saved history is associated with your account and should not be visible through another account in the app.</li>
+      <li>Your password is stored as a one-way hash, not as readable text.</li>
+      <li>Share only recordings and details needed for your use; remove names or other identifiers when they are not needed.</li>
+      <li>You can delete saved account data or delete your account below. Server operators may control backups and infrastructure logs.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What the app stores</h2>
+    <div class="grid">
+      <div><strong>Account details</strong><p>Email, username, display name, account role, creation time, and a one-way password hash. The app does not store your readable password.</p></div>
+      <div><strong>Analysis history</strong><p>Derived ECG/EDA measurements and scores, signal comparison results and explanations, timestamps, file names, person labels, selected folder paths, and session summaries. Uploaded source files are not retained as analysis history.</p></div>
+      <div><strong>Chat and goals</strong><p>Your chat messages, generated replies, limited context such as age/sport/activity when provided, and saved daily goals.</p></div>
+      <div><strong>Password-reset data</strong><p>A hash of a one-time reset code and its expiry/attempt metadata, when email reset is configured. A code is valid for 10 minutes; expired metadata may remain until it is replaced or deleted.</p></div>
+    </div>
+    <p>Existing anonymous records are left unassigned; they are not automatically attached to a new account.</p>
+  </section>
+
+  <section>
+    <h2>Where it is stored and processed</h2>
+    <p><strong>Current database:</strong> {{ database_location }}</p>
+    <p>With local development storage, the database is a SQLite file on the app server. With PostgreSQL, the server operator chooses the hosting provider and region. This page cannot identify the operator's provider, region, access policies, or backup schedule. Ask the operator for those details before submitting sensitive data.</p>
+    <p>When you upload a text recording, the server makes a temporary working copy and attempts to remove that copy after processing. If cleanup fails, the server logs the failure and the operator may need to remove the temporary files. Analysis results and derived measurements are saved to the database. Folder-based analysis reads files accessible to the app server and saves derived results; it does not copy those source files into the database.</p>
+    <p>Chat prompts are sent over HTTPS to OpenRouter for processing by the configured AI model and are also saved in your chat history. The app sends the prompt and its instructions, not physiological measurements or profile context, to OpenRouter. OpenRouter's own processing and retention terms apply. Avoid including sensitive or identifying information in prompts.</p>
+    <p>Account sessions use a signed, HTTP-only, SameSite cookie. Secure-cookie behavior depends on the server's <code>SESSION_COOKIE_SECURE</code> configuration. Database transport encryption and protection of backups depend on the server/database operator's configuration.</p>
+    <p>Server and hosting logs may also contain operational request or error metadata; their contents and retention are controlled by the operator.</p>
+  </section>
+
+  <section>
+    <h2>How long data stays</h2>
+    <p>There is no automatic expiration period for saved account analyses, chats, or goals. They remain until you delete saved data or delete your account. Database backups or infrastructure snapshots may retain copies for a period controlled by the server operator; deleting data here does not guarantee immediate removal from those backups.</p>
+  </section>
+
+  <section>
+    <h2>Delete your data</h2>
+    <p>Sign in below to remove all analysis history, chats, and goals associated with your account. This leaves your account active. To remove the account profile and password hash as well, use the separate account-deletion control.</p>
+    <p id="accountState">Checking sign-in status…</p>
+    <div id="deleteControls" style="display:none">
+      <form class="control" id="deleteDataForm">
+        <h3>Delete saved data, keep my account</h3>
+        <label>Current password
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <label>Type DELETE to confirm
+          <input name="confirmation" required autocomplete="off">
+        </label>
+        <button class="danger" type="submit">Delete my saved data</button>
+      </form>
+      <form class="control" id="deleteAccountForm">
+        <h3 class="warning">Delete my account and data</h3>
+        <p>This permanently removes your account profile, password hash, and account-associated analyses, chats, and goals. You will be signed out.</p>
+        <label>Current password
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <label>Type DELETE ACCOUNT to confirm
+          <input name="confirmation" required autocomplete="off">
+        </label>
+        <button class="danger" type="submit">Delete my account</button>
+      </form>
+    </div>
+    <p id="actionMessage" role="status" aria-live="polite"></p>
+    <p>Deletion only affects records associated with your signed-in account; older unassigned anonymous records are not included. To remove those, contact the server operator. If you cannot sign in, contact the operator for help.</p>
+  </section>
+
+  <section>
+    <h2>Security notes</h2>
+    <ul>
+      <li>Passwords are stored as salted, one-way hashes rather than readable passwords.</li>
+      <li>Private app routes require a signed-in account, and saved records are queried by account ID.</li>
+      <li>Access to the server, database, logs, backups, and hosting environment is controlled by the server operator; do not assume the operator cannot access data.</li>
+      <li>This page describes the current app behavior, not a guarantee of regulatory compliance or a security certification.</li>
+    </ul>
+  </section>
+  <footer>When machines learn to care · Privacy &amp; Security</footer>
+</main>
+<script>
+async function checkPrivacyAccount() {
+  const state = document.getElementById('accountState');
+  try {
+    const response = await fetch("{{ url_for('auth_status') }}");
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || 'Could not check your sign-in status.');
+    if (data.authenticated) {
+      state.textContent = `Signed in as ${data.user.email}.`;
+      document.getElementById('deleteControls').style.display = 'block';
+    } else {
+      state.innerHTML = 'You are not signed in. <a href="{{ url_for('in') }}">Go to the app to sign in</a> before deleting account data.';
+    }
+  } catch (error) {
+    state.textContent = error.message || 'Could not check your sign-in status.';
+  }
+}
+
+async function submitDeletion(form, endpoint) {
+  const button = form.querySelector('button');
+  const message = document.getElementById('actionMessage');
+  if (!window.confirm('This deletion cannot be undone. Continue?')) return;
+  button.disabled = true;
+  message.textContent = '';
+  try {
+    const payload = Object.fromEntries(new FormData(form).entries());
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || 'Deletion failed.');
+    message.textContent = data.message;
+    form.reset();
+    if (endpoint === "{{ url_for('delete_account') }}") {
+      document.getElementById('deleteControls').style.display = 'none';
+      document.getElementById('accountState').textContent = 'Your account has been deleted. You are signed out.';
+    }
+  } catch (error) {
+    message.textContent = error.message || 'Deletion failed.';
+  } finally {
+    button.disabled = false;
+  }
+}
+
+document.getElementById('deleteDataForm').addEventListener('submit', event => {
+  event.preventDefault();
+  submitDeletion(event.currentTarget, "{{ url_for('delete_account_saved_data') }}");
+});
+document.getElementById('deleteAccountForm').addEventListener('submit', event => {
+  event.preventDefault();
+  submitDeletion(event.currentTarget, "{{ url_for('delete_account') }}");
+});
+checkPrivacyAccount();
+</script>
+</body>
+</html>
