@@ -253,10 +253,18 @@ class PersonalBaselineTest(unittest.TestCase):
     def test_account_scoped_endpoints_and_existing_auth_guards(self):
         self._add_three_rest_sessions(self.user_one)
         with self.app_module.app.test_client() as client:
-            self.assertEqual(client.get("/physiological-trends?person=andi").status_code, 401)
-            self.assertEqual(client.post("/analyze", json={}).status_code, 401)
-            self.assertEqual(client.get("/auth/status").status_code, 200)
+            guest = client.get("/auth/status").get_json()
+            self.assertTrue(guest["browser_guest"])
+            self.assertEqual(client.get("/auth/status").get_json()["user"]["id"], guest["user"]["id"])
+            self.assertEqual(client.get("/physiological-trends?person=andi").get_json()["records"], [])
+            self._add_session(guest["user"]["id"], "guest-recording", person="browser-person")
+            self.assertEqual(client.get("/history?person=browser-person").get_json()["count"], 1)
+            with self.app_module.app.test_client() as separate_browser:
+                self.assertEqual(separate_browser.get("/history?person=browser-person").get_json()["count"], 0)
+            self.assertEqual(client.post("/analyze", json={}).status_code, 403)
+            self.assertEqual(client.post("/auth/login", json={}).status_code, 404)
             with client.session_transaction() as flask_session:
+                flask_session.clear()
                 flask_session["user_id"] = self.user_one
             created = client.post("/personal-baseline", json={
                 "person": "andi",

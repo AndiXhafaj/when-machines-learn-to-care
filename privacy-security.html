@@ -91,7 +91,7 @@
   <section>
     <h2>Privacy, in brief</h2>
     <ul>
-      <li>Your saved history is associated with your account and should not be visible through another account in the app.</li>
+      <li>Your saved history is linked to this browser by a cookie. Clearing the cookie or switching browsers starts a new history.</li>
       <li>Your password is stored as a one-way hash, not as readable text.</li>
       <li>Share only recordings and details needed for your use; remove names or other identifiers when they are not needed.</li>
       <li>You can delete saved account data or delete your account below. Server operators may control backups and infrastructure logs.</li>
@@ -126,8 +126,8 @@
 
   <section>
     <h2>Delete your data</h2>
-    <p>Sign in below to remove all analysis history, chats, and goals associated with your account. This leaves your account active. To remove the account profile and password hash as well, use the separate account-deletion control.</p>
-    <p id="accountState">Checking sign-in status…</p>
+    <p>Use the controls below to remove your saved analyses, baselines, chats, and goals.</p>
+    <p id="accountState">Checking browser history…</p>
     <div id="deleteControls" style="display:none">
       <form class="control" id="deleteDataForm">
         <h3>Delete saved data, keep my account</h3>
@@ -152,14 +152,14 @@
       </form>
     </div>
     <p id="actionMessage" role="status" aria-live="polite"></p>
-    <p>Deletion only affects records associated with your signed-in account; older unassigned anonymous records are not included. To remove those, contact the server operator. If you cannot sign in, contact the operator for help.</p>
+    <p>Deletion affects the history available in this browser. Contact the server operator for older records you can no longer access.</p>
   </section>
 
   <section>
     <h2>Security notes</h2>
     <ul>
       <li>Passwords are stored as salted, one-way hashes rather than readable passwords.</li>
-      <li>Private app routes require a signed-in account, and saved records are queried by account ID.</li>
+      <li>Saved records are scoped to the owner identified by the signed browser cookie.</li>
       <li>Access to the server, database, logs, backups, and hosting environment is controlled by the server operator; do not assume the operator cannot access data.</li>
       <li>This page describes the current app behavior, not a guarantee of regulatory compliance or a security certification.</li>
     </ul>
@@ -173,11 +173,20 @@ async function checkPrivacyAccount() {
     const response = await fetch("{{ url_for('auth_status') }}");
     const data = await response.json();
     if (!response.ok || !data.ok) throw new Error(data.error || 'Could not check your sign-in status.');
-    if (data.authenticated) {
+    if (data.browser_guest) {
+      state.textContent = 'Showing deletion controls for this browser’s saved history.';
+      const form = document.getElementById('deleteDataForm');
+      form.querySelector('h3').textContent = 'Delete this browser’s saved history';
+      const password = form.elements.password;
+      password.disabled = true;
+      password.closest('label').hidden = true;
+      document.getElementById('deleteAccountForm').hidden = true;
+      document.getElementById('deleteControls').style.display = 'block';
+    } else if (data.authenticated) {
       state.textContent = `Signed in as ${data.user.email}.`;
       document.getElementById('deleteControls').style.display = 'block';
     } else {
-      state.innerHTML = 'You are not signed in. <a href="{{ url_for('in') }}">Go to the app to sign in</a> before deleting account data.';
+      state.textContent = 'Browser history is unavailable.';
     }
   } catch (error) {
     state.textContent = error.message || 'Could not check your sign-in status.';

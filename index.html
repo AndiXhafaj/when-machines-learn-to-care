@@ -1254,7 +1254,7 @@
 <body>
 
 <!-- ══ ACCOUNT SIGN-IN ══ -->
-<div id="authOverlay" class="disclaimer-overlay" style="z-index:2000;display:flex">
+<div id="authOverlay" class="disclaimer-overlay" style="z-index:2000;display:none">
   <form id="authForm" class="disclaimer-modal" style="max-width:460px">
     <div class="disclaimer-icon">🔐</div>
     <div class="disclaimer-title">Your signal journal</div>
@@ -1361,7 +1361,7 @@
         <div class="terms-section">
           <div class="terms-section-title">📊 Data & Privacy</div>
           <div class="terms-rule">Uploaded files are sent to the configured app server; temporary upload copies are deleted after processing</div>
-          <div class="terms-rule">Derived measurements, filenames/person identifiers, chat history, and goals are stored in the configured app database and associated with your account</div>
+          <div class="terms-rule">Derived measurements, filenames/person identifiers, chat history, and goals are saved in the app database. Keep this browser’s cookie to access your history.</div>
           <div class="terms-rule">Chat prompts are sent to OpenRouter for AI processing; do not include sensitive or identifying information</div>
           <div class="terms-rule">If the server is shared or remotely hosted, its operators may be able to access submitted data</div>
           <div class="terms-rule">Do not upload another person's data without their informed permission</div>
@@ -1413,7 +1413,7 @@
     
     <div class="data-usage-list">
       <div class="data-usage-item">Files are submitted to the configured app server; temporary upload copies are deleted after analysis</div>
-      <div class="data-usage-item">Derived measurements, filenames/person identifiers, chat history, and goals are retained in the configured app database and associated with your account</div>
+      <div class="data-usage-item">Derived measurements, filenames/person identifiers, chat history, and goals are saved in the app database. Keep this browser’s cookie to access your history.</div>
       <div class="data-usage-item">Chat prompts are sent to OpenRouter for AI processing; avoid including sensitive or identifying information</div>
       <div class="data-usage-item">Use only data you have permission to process; obtain informed consent before research use</div>
       <div class="data-usage-item">A filename tag such as "calm" marks a comparison reference, not a verified label</div>
@@ -1856,8 +1856,6 @@ async function initializeAuthenticatedApp() {
 
 async function checkAccountSession() {
   const overlay = document.getElementById('authOverlay');
-  const controls = document.getElementById('accountControls');
-  const message = document.getElementById('authMessage');
   try {
     const response = await fetch('/auth/status');
     const data = await response.json();
@@ -1873,16 +1871,19 @@ async function checkAccountSession() {
       : 'Development storage: local SQLite. Configure DATABASE_URL to use shared PostgreSQL.';
     if (data.authenticated) {
       document.getElementById('accountName').textContent = data.user.display_name;
-      controls.style.display = 'flex';
       overlay.style.display = 'none';
+      if (data.browser_guest) {
+        document.getElementById('tabFolder').hidden = true;
+        switchMode('upload');
+      }
       await initializeAuthenticatedApp();
     } else {
       controls.style.display = 'none';
-      overlay.style.display = 'flex';
+      throw new Error('Could not initialize browser history.');
     }
   } catch (error) {
-    overlay.style.display = 'flex';
-    message.textContent = error.message || 'Could not connect to the account service.';
+    overlay.style.display = 'none';
+    document.getElementById('sysTxt').textContent = error.message || 'Could not initialize browser history.';
   }
 }
 

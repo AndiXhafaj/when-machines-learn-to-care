@@ -70,7 +70,7 @@ app.config.update(
         "true" if DATABASE_URL else "false",
     ).lower() in {"1", "true", "yes"},
 )
-app.permanent_session_lifetime = timedelta(days=14)
+app.permanent_session_lifetime = timedelta(days=365)
 
 OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "").strip()
 OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "openai/gpt-4o-mini").strip()
@@ -424,6 +424,23 @@ def init_database():
 init_database()
 
 
+if not SECRET_KEY:
+    # SQLite keeps the signing key across restarts, alongside the saved history.
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("CREATE TABLE IF NOT EXISTS local_app_settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)")
+        cursor.execute(
+            "INSERT INTO local_app_settings (name, value) VALUES (?, ?) ON CONFLICT(name) DO NOTHING",
+            ("session_signing_key", secrets.token_urlsafe(32)),
+        )
+        cursor.execute("SELECT value FROM local_app_settings WHERE name = ?", ("session_signing_key",))
+        app.config["SECRET_KEY"] = cursor.fetchone()[0]
+        conn.commit()
+    finally:
+        conn.close()
+
+
 def current_user_id() -> Optional[int]:
     try:
         return int(session["user_id"])
@@ -432,22 +449,29 @@ def current_user_id() -> Optional[int]:
 
 
 @app.before_request
-def require_account_for_private_routes():
-    public_paths = {
-        "/",
-        "/disclaimer",
-        "/privacy-security",
-        "/auth/status",
-        "/auth/register",
-        "/auth/login",
-        "/auth/logout",
-        "/auth/password-reset/request",
-        "/auth/password-reset/confirm",
-    }
-    if request.path in public_paths or request.endpoint == "static":
+def ensure_browser_history_owner():
+    if request.path.startswith("/auth/") and request.path != "/auth/status":
+        return jsonify({"ok": False, "error": "Account sign-in is disabled."}), 404
+    if request.path in {"/", "/disclaimer", "/privacy-security"} or request.endpoint in {None, "static"}:
         return None
-    if current_user_id() is None:
-        return jsonify({"ok": False, "error": "Please sign in to access your saved data.", "authentication_required": True}), 401
+    if current_user_id() is not None:
+        return None
+    browser_id = uuid.uuid4().hex
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "INSERT INTO users (email, password_hash, display_name, username) VALUES (?, ?, ?, ?) RETURNING id",
+            (f"{browser_id}@browser.invalid", "!", "Browser visitor", f"guest.{browser_id[:20]}"),
+        )
+        user_id = cursor.fetchone()[0]
+        conn.commit()
+    finally:
+        conn.close()
+    session.permanent = True
+    session["user_id"] = user_id
+    session["browser_guest"] = True
+    session["display_name"] = "Browser visitor"
     return None
 
 
@@ -465,6 +489,7 @@ def auth_status():
     return jsonify({
         "ok": True,
         "authenticated": user_id is not None,
+        "browser_guest": bool(session.get("browser_guest")),
         "password_reset_enabled": password_reset_email_configured(),
         "user": {
             "id": user_id,
@@ -4452,7 +4477,7 @@ def delete_account_saved_data():
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
-        if not verify_account_password(cursor, user_id, str(data.get("password") or "")):
+        if not session.get("browser_guest") and not verify_account_password(cursor, user_id, str(data.get("password") or "")):
             conn.close()
             return jsonify({"ok": False, "error": "Password is incorrect."}), 403
         delete_account_data(cursor, user_id)
@@ -4516,6 +4541,8 @@ def ai_insights():
 @app.route("/analyze", methods=["POST"])
 def analyze():
     try:
+        if session.get("browser_guest"):
+            return jsonify({"ok": False, "error": "Use Upload to analyze recordings in browser mode."}), 403
         user_id = int(session["user_id"])
         data = request.get_json(silent=True) or {}
         folder_path = data.get("folder_path")
