@@ -1,0 +1,6 @@
+Flask
+numpy
+scipy
+scikit-learn
+reportlab
+psycopg[binary]

@@ -113,6 +113,12 @@
       background:var(--green); box-shadow:0 0 10px var(--green2);
       animation:livePulse 1.8s ease infinite;
     }
+    .validation-notice {
+      margin:0 0 18px; padding:14px 18px; border:1px solid rgba(255,184,48,.28);
+      border-radius:12px; background:rgba(255,184,48,.06); color:var(--text2);
+      font-size:.84rem; line-height:1.6;
+    }
+    .validation-notice strong { color:var(--amber); }
     @keyframes livePulse {
       0%,100%{box-shadow:0 0 6px var(--green2)}
       50%{box-shadow:0 0 16px var(--green),0 0 28px rgba(0,245,160,0.28)}
@@ -360,14 +366,14 @@
       color:var(--text3); letter-spacing:.12em;
       text-transform:uppercase; margin-bottom:9px;
     }
-    .fg input {
+    .fg input, .fg select {
       width:100%; padding:12px 15px;
       background:var(--panel2); color:var(--text);
       border:1px solid var(--border); border-radius:11px;
       font-family:var(--fm); font-size:.85rem; outline:none;
       transition:border-color .2s, box-shadow .2s;
     }
-    .fg input:focus { border-color:var(--cyan2); box-shadow:0 0 0 3px rgba(0,170,255,.11); }
+    .fg input:focus, .fg select:focus { border-color:var(--cyan2); box-shadow:0 0 0 3px rgba(0,170,255,.11); }
 
     /* Run button */
     .run-btn {
@@ -515,6 +521,9 @@
       box-shadow:0 4px 28px rgba(0,0,0,.45);
     }
     .rcard.green { border-color:rgba(0,245,160,.16); box-shadow:0 4px 36px rgba(0,0,0,.5),0 0 0 1px rgba(0,245,160,.04) inset; }
+    .rcard.cyan  { border-color:rgba(0,212,255,.2); box-shadow:0 4px 36px rgba(0,0,0,.5),0 0 0 1px rgba(0,212,255,.05) inset; }
+    .rcard.amber { border-color:rgba(255,184,48,.22); box-shadow:0 4px 36px rgba(0,0,0,.5),0 0 0 1px rgba(255,184,48,.05) inset; }
+    .rcard.gray  { border-color:rgba(160,170,185,.2); }
     .rcard.red   { border-color:rgba(255,61,90,.16);  box-shadow:0 4px 36px rgba(0,0,0,.5),0 0 0 1px rgba(255,61,90,.04) inset; }
 
     /* ── TOP BAR ── */
@@ -556,12 +565,35 @@
       background:radial-gradient(ellipse at 50% 0%,rgba(0,245,160,.11),transparent 70%);
       border:1px solid rgba(0,245,160,.2);
     }
+    .status-block.cyan {
+      background:radial-gradient(ellipse at 50% 0%,rgba(0,212,255,.11),transparent 70%);
+      border:1px solid rgba(0,212,255,.22);
+    }
+    .status-block.amber {
+      background:radial-gradient(ellipse at 50% 0%,rgba(255,184,48,.11),transparent 70%);
+      border:1px solid rgba(255,184,48,.24);
+    }
+    .status-block.gray {
+      background:radial-gradient(ellipse at 50% 0%,rgba(160,170,185,.08),transparent 70%);
+      border:1px solid rgba(160,170,185,.2);
+    }
     .status-block.red {
       background:radial-gradient(ellipse at 50% 0%,rgba(255,61,90,.11),transparent 70%);
       border:1px solid rgba(255,61,90,.2);
     }
+    .status-block.purple {
+      background:radial-gradient(ellipse at 50% 0%,rgba(155,140,255,.12),transparent 70%);
+      border:1px solid rgba(155,140,255,.25);
+    }
 
     .status-icon { font-size:2.6rem; line-height:1; margin-bottom:7px; }
+    .status-icon.green { color:var(--green); text-shadow:0 0 18px rgba(0,245,160,.55); }
+    .status-icon.cyan { color:var(--cyan); text-shadow:0 0 18px rgba(0,212,255,.55); }
+    .status-icon.amber { color:var(--amber); text-shadow:0 0 18px rgba(255,184,48,.55); }
+    .status-icon.gray { color:var(--text3); }
+    .status-icon.red { color:var(--red); text-shadow:0 0 18px rgba(255,61,90,.55); }
+    .status-icon.purple { color:#9b8cff; text-shadow:0 0 18px rgba(155,140,255,.55); }
+    .status-context { margin-top:8px; color:var(--text2); font-size:.72rem; }
 
     /* Pulsing glow ring for ACTIVE */
     .status-icon.pulse-red { animation:pulseRed 1.4s ease infinite; }
@@ -574,13 +606,27 @@
       0%,100% { filter:drop-shadow(0 0 4px rgba(0,245,160,.4)); }
       50%      { filter:drop-shadow(0 0 14px rgba(0,245,160,.8)); }
     }
+    .status-icon.pulse-cyan { animation:pulseCyan 1.8s ease infinite; }
+    @keyframes pulseCyan {
+      0%,100% { filter:drop-shadow(0 0 4px rgba(0,212,255,.4)); }
+      50%      { filter:drop-shadow(0 0 15px rgba(0,212,255,.85)); }
+    }
+    .status-icon.pulse-purple { animation:pulsePurple 2.1s ease infinite; }
+    @keyframes pulsePurple {
+      0%,100% { filter:drop-shadow(0 0 4px rgba(155,140,255,.4)); }
+      50%      { filter:drop-shadow(0 0 15px rgba(155,140,255,.85)); }
+    }
 
     .status-word {
-      font-family:var(--fd); font-size:1.8rem; font-weight:900;
-      letter-spacing:.1em; line-height:1;
+      font-family:var(--fd); font-size:1.35rem; font-weight:900;
+      letter-spacing:.07em; line-height:1.15;
     }
     .status-word.green { color:var(--green); text-shadow:0 0 28px rgba(0,245,160,.55),0 0 55px rgba(0,245,160,.25); }
+    .status-word.cyan  { color:var(--cyan); text-shadow:0 0 24px rgba(0,212,255,.4); }
+    .status-word.amber { color:var(--amber); text-shadow:0 0 24px rgba(255,184,48,.4); }
+    .status-word.gray  { color:var(--text3); }
     .status-word.red   { color:var(--red);   text-shadow:0 0 28px rgba(255,61,90,.55),0 0 55px rgba(255,61,90,.25); }
+    .status-word.purple { color:#9b8cff; text-shadow:0 0 28px rgba(155,140,255,.5),0 0 55px rgba(155,140,255,.2); }
 
     /* Clear / Borderline tag */
     .clarity-tag {
@@ -646,6 +692,16 @@
       border: 1px solid rgba(0,245,160,.3);
       box-shadow: 0 24px 80px rgba(0,0,0,.7), 0 0 60px rgba(0,245,160,.12);
     }
+    .joke-popup.cyan {
+      background: linear-gradient(160deg, #061521, #0a1e2b);
+      border: 1px solid rgba(0,212,255,.3);
+      box-shadow: 0 24px 80px rgba(0,0,0,.7), 0 0 60px rgba(0,212,255,.12);
+    }
+    .joke-popup.amber {
+      background: linear-gradient(160deg, #1b1508, #251c0a);
+      border: 1px solid rgba(255,184,48,.3);
+      box-shadow: 0 24px 80px rgba(0,0,0,.7), 0 0 60px rgba(255,184,48,.12);
+    }
     .joke-popup.red {
       background: linear-gradient(160deg, #1a0609, #220a10);
       border: 1px solid rgba(255,61,90,.3);
@@ -660,6 +716,8 @@
     }
     .joke-status-word.green { color: var(--green); text-shadow: 0 0 24px rgba(0,245,160,.5); }
     .joke-status-word.red   { color: var(--red);   text-shadow: 0 0 24px rgba(255,61,90,.5); }
+    .joke-status-word.cyan  { color: var(--cyan);  text-shadow: 0 0 24px rgba(0,212,255,.35); }
+    .joke-status-word.amber { color: var(--amber); text-shadow: 0 0 24px rgba(255,184,48,.35); }
 
     .joke-text {
       font-size: 1.15rem; color: var(--text);
@@ -810,6 +868,35 @@
     .history-card .history-row span { display:block; }
     .history-card .history-status { font-weight:700; color:var(--text); }
     .history-empty { padding:18px 14px; background:var(--panel); border:1px dashed var(--border2); border-radius:14px; color:var(--text3); font-family:var(--fm); }
+
+    .trends-panel {
+      margin:0 0 20px; padding:20px;
+      background:var(--panel); border:1px solid var(--border); border-radius:18px;
+      box-shadow:0 4px 40px rgba(0,0,0,.28);
+    }
+    .trends-header { display:flex; justify-content:space-between; gap:14px; align-items:flex-start; flex-wrap:wrap; margin-bottom:14px; }
+    .trends-title { font-family:var(--fd); color:var(--cyan); font-size:1rem; letter-spacing:.06em; }
+    .trends-sub { color:var(--text3); font-size:.78rem; line-height:1.5; margin-top:5px; max-width:760px; }
+    .trends-controls { display:grid; grid-template-columns:repeat(6,minmax(120px,1fr)); gap:9px; margin-bottom:14px; }
+    .trends-controls input, .trends-controls select {
+      width:100%; padding:11px 12px; border-radius:10px; border:1px solid var(--border);
+      background:var(--panel2); color:var(--text); font-family:var(--fm); font-size:.78rem; outline:none;
+    }
+    .trends-controls input:focus, .trends-controls select:focus { border-color:var(--cyan2); box-shadow:0 0 0 3px rgba(0,170,255,.1); }
+    .trends-status-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:14px; }
+    .trends-status-card { padding:12px 14px; border-radius:12px; border:1px solid var(--border); background:var(--panel2); }
+    .trends-status-label { color:var(--text3); font-family:var(--fm); font-size:.65rem; text-transform:uppercase; letter-spacing:.09em; }
+    .trends-status-value { color:var(--text); font-size:.86rem; margin-top:5px; line-height:1.45; }
+    .trend-chart-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .trend-chart-card { min-width:0; padding:14px; border-radius:14px; border:1px solid var(--border); background:var(--panel2); }
+    .trend-chart-title { font-family:var(--fm); color:var(--cyan); font-size:.78rem; margin-bottom:9px; }
+    .trend-chart-wrap { position:relative; height:250px; }
+    .trend-empty { display:none; height:100%; align-items:center; justify-content:center; text-align:center; color:var(--text3); font-size:.78rem; line-height:1.5; padding:18px; }
+    .trend-comparison { margin-top:14px; padding:14px; border-radius:13px; border:1px solid rgba(0,245,160,.18); background:rgba(0,245,160,.04); }
+    .trend-comparison-title { color:var(--green); font-family:var(--fm); font-size:.75rem; margin-bottom:9px; }
+    .trend-comparison-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px; }
+    .trend-comparison-item { padding:10px 11px; border-radius:10px; background:rgba(255,255,255,.025); color:var(--text2); font-size:.78rem; line-height:1.5; }
+    .trend-feedback { margin:9px 0; color:var(--text3); font-size:.78rem; line-height:1.5; }
 
     .goals-panel {
       margin: 0 0 18px;
@@ -1062,6 +1149,9 @@
       font-family:var(--fd); font-size:1.1rem; font-weight:700;
       color:var(--cyan); letter-spacing:.04em;
     }
+    .chatbot-scope {
+      margin-top:4px; color:var(--text3); font-size:.75rem; line-height:1.4;
+    }
     .chatbot-close {
       background:none; border:none; color:var(--text3);
       font-size:1.3rem; cursor:pointer; width:32px; height:32px;
@@ -1148,15 +1238,106 @@
       .status-block{flex:1;min-width:110px}
       .summary-strip{grid-template-columns:repeat(3,1fr)}
       .mgrid{grid-template-columns:repeat(2,1fr)}
+      .trends-controls{grid-template-columns:repeat(3,minmax(130px,1fr))}
+      .trend-chart-grid{grid-template-columns:1fr}
     }
     @media(max-width:600px){
       .summary-strip{grid-template-columns:repeat(2,1fr)}
       .ipanel.on{flex-direction:column}
       .mgrid{grid-template-columns:1fr}
+      .trends-controls{grid-template-columns:1fr}
+      .trends-status-grid{grid-template-columns:1fr}
+      .trend-chart-wrap{height:225px}
     }
   </style>
 </head>
 <body>
+
+<!-- ══ ACCOUNT SIGN-IN ══ -->
+<div id="authOverlay" class="disclaimer-overlay" style="z-index:2000;display:flex">
+  <form id="authForm" class="disclaimer-modal" style="max-width:460px">
+    <div class="disclaimer-icon">🔐</div>
+    <div class="disclaimer-title">Your signal journal</div>
+    <div class="disclaimer-text">Sign in to save your analyses, conversations, and goals privately to your account.</div>
+    <label id="displayNameField" style="display:none;text-align:left;margin:12px 0 6px">Name
+      <input id="authDisplayName" autocomplete="name" maxlength="80" style="width:100%;margin-top:5px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text)">
+    </label>
+    <label id="authUsernameField" style="display:none;text-align:left;margin:12px 0 6px">Username
+      <input id="authUsername" autocomplete="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,29}" style="width:100%;margin-top:5px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text)">
+    </label>
+    <label id="authIdentifierLabel" style="display:block;text-align:left;margin:12px 0 6px">Email or username
+      <input id="authIdentifier" type="text" autocomplete="username" required maxlength="254" style="width:100%;margin-top:5px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text)">
+    </label>
+    <label style="display:block;text-align:left;margin:12px 0 6px">Password
+      <input id="authPassword" type="password" autocomplete="current-password" required minlength="12" style="width:100%;margin-top:5px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text)">
+    </label>
+    <div id="authMessage" role="status" style="min-height:22px;color:var(--amber);margin:8px 0"></div>
+    <div id="databaseNotice" style="font-size:.78rem;color:var(--text3);margin-bottom:12px"></div>
+    <button id="authSubmit" type="submit" class="run-btn" style="width:100%">Sign in</button>
+    <button id="authModeToggle" type="button" class="joke-another" style="margin-top:12px">Create an account</button>
+    <button id="forgotPasswordButton" type="button" class="joke-another" style="margin-top:8px">Forgot password?</button>
+    <div id="passwordResetPanel" style="display:none;text-align:left;margin-top:12px">
+      <div id="passwordResetSetupNotice" style="font-size:.82rem;color:var(--text2);margin-bottom:10px"></div>
+      <label style="display:block;margin:10px 0">Account email
+        <input id="resetEmail" type="email" autocomplete="email" maxlength="254" style="width:100%;margin-top:5px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text)">
+      </label>
+      <button id="requestResetCode" type="button" class="run-btn" style="width:100%">Email me a code</button>
+      <div id="resetConfirmationFields" style="display:none">
+        <label style="display:block;margin:10px 0">6-digit email code
+          <input id="resetCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" style="width:100%;margin-top:5px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text)">
+        </label>
+        <label style="display:block;margin:10px 0">New password (at least 12 characters)
+          <input id="resetPassword" type="password" autocomplete="new-password" minlength="12" maxlength="256" style="width:100%;margin-top:5px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text)">
+        </label>
+        <button id="confirmPasswordReset" type="button" class="run-btn" style="width:100%">Reset password</button>
+      </div>
+      <div id="passwordResetMessage" role="status" style="min-height:22px;color:var(--amber);margin:8px 0"></div>
+      <button id="cancelPasswordReset" type="button" class="joke-another" style="margin-top:6px">Back to sign in</button>
+    </div>
+    <div style="font-size:.72rem;color:var(--text3);margin-top:12px">Use only data you have permission to submit. Your account history is kept separate from existing anonymous records.</div>
+  </form>
+</div>
+
+<div id="adminUsersOverlay" class="disclaimer-overlay" style="z-index:1900;display:none">
+  <div class="disclaimer-modal" style="max-width:760px;max-height:80vh;overflow:auto">
+    <div class="disclaimer-title">Administrator · User accounts</div>
+    <div id="adminUsersMessage" role="status" style="min-height:22px;color:var(--text2);margin:8px 0"></div>
+    <div id="adminUsersList"></div>
+    <button id="closeAdminUsers" type="button" class="joke-another" style="margin-top:12px">Close</button>
+  </div>
+</div>
+
+<div id="changePasswordOverlay" class="disclaimer-overlay" style="z-index:1900;display:none">
+  <form id="changePasswordForm" class="disclaimer-modal" style="max-width:460px">
+    <div class="disclaimer-title">Choose a new password</div>
+    <div class="disclaimer-text">Use a unique password with at least 12 characters. Your password is never shown to the administrator.</div>
+    <label style="display:block;text-align:left;margin:12px 0">Current password
+      <input id="currentAccountPassword" type="password" autocomplete="current-password" required style="width:100%;margin-top:5px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text)">
+    </label>
+    <label style="display:block;text-align:left;margin:12px 0">New password
+      <input id="newAccountPassword" type="password" autocomplete="new-password" minlength="12" maxlength="256" required style="width:100%;margin-top:5px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text)">
+    </label>
+    <label style="display:block;text-align:left;margin:12px 0">Confirm new password
+      <input id="confirmAccountPassword" type="password" autocomplete="new-password" minlength="12" maxlength="256" required style="width:100%;margin-top:5px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text)">
+    </label>
+    <div id="changePasswordMessage" role="status" style="min-height:22px;color:var(--amber);margin:8px 0"></div>
+    <button id="saveAccountPassword" type="submit" class="run-btn" style="width:100%">Change password</button>
+    <button id="cancelAccountPassword" type="button" class="joke-another" style="margin-top:10px">Cancel</button>
+  </form>
+</div>
+
+<dialog id="privacySecurityDialog" aria-labelledby="privacyDialogTitle" style="width:min(980px,94vw);height:min(88vh,900px);padding:0;border:1px solid var(--border2);border-radius:16px;background:var(--panel);color:var(--text);box-shadow:0 24px 80px rgba(0,0,0,.75)">
+  <div style="height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--border);background:var(--panel)">
+    <strong id="privacyDialogTitle" style="font-family:var(--fd);font-size:.9rem;color:var(--cyan)">Privacy &amp; Security</strong>
+    <button id="closePrivacyDialog" type="button" class="joke-another" aria-label="Close Privacy &amp; Security">Close ✕</button>
+  </div>
+  <iframe
+    title="Privacy &amp; Security information"
+    src="{{ url_for('privacy_security', embed='1') }}"
+    style="display:block;width:100%;height:calc(100% - 54px);border:0;background:#07111c"
+    loading="lazy"
+  ></iframe>
+</dialog>
 
 <!-- ══ DISCLAIMER MODAL ══ -->
 <div class="disclaimer-overlay" id="disclaimerOverlay">
@@ -1164,7 +1345,7 @@
     <div class="disclaimer-icon">⚠️</div>
     <div class="disclaimer-title">Terms & Data Policy</div>
     <div class="disclaimer-text">
-      This analysis tool is for <strong>educational and research purposes only</strong>. Results are based on physiological signal processing and should not be used for medical diagnosis or clinical decision-making. Always consult qualified healthcare professionals for any health concerns.
+      This is an <strong>unvalidated research prototype</strong>, not a diagnostic or clinical tool. It can compare measured signals with a selected reference, but it cannot infer stress, fatigue, overtraining, or health risk. Do not use its output for health decisions.
     </div>
 
     <!-- EXPANDABLE TERMS & POLICY -->
@@ -1172,32 +1353,32 @@
       <div class="terms-content">
         <div class="terms-section">
           <div class="terms-section-title">📋 Acceptable Use</div>
-          <div class="terms-rule">Analysis for personal health tracking and educational purposes only</div>
+          <div class="terms-rule">Exploratory signal comparison for educational or research purposes only</div>
           <div class="terms-rule">Cannot be used for clinical diagnosis, medical treatment, or professional medical advice</div>
           <div class="terms-rule">Results should not replace consultation with healthcare professionals</div>
           <div class="terms-rule">Not intended for use in emergency medical situations</div>
         </div>
         <div class="terms-section">
           <div class="terms-section-title">📊 Data & Privacy</div>
-          <div class="terms-rule">Uploaded OpenSignals (.txt) files are processed locally in your browser</div>
-          <div class="terms-rule">Data is not stored on servers or shared with third parties</div>
-          <div class="terms-rule">Folder-based analysis reads local files only — no data transmission</div>
-          <div class="terms-rule">You retain full control and ownership of your physiological data</div>
+          <div class="terms-rule">Uploaded files are sent to the configured app server; temporary upload copies are deleted after processing</div>
+          <div class="terms-rule">Derived measurements, filenames/person identifiers, chat history, and goals are stored in the configured app database and associated with your account</div>
+          <div class="terms-rule">Chat prompts are sent to OpenRouter for AI processing; do not include sensitive or identifying information</div>
+          <div class="terms-rule">If the server is shared or remotely hosted, its operators may be able to access submitted data</div>
+          <div class="terms-rule">Do not upload another person's data without their informed permission</div>
         </div>
         <div class="terms-section">
           <div class="terms-section-title">⚠️ Limitations & Disclaimers</div>
-          <div class="terms-rule">Results are based on Isolation Forest ML algorithm — not medically validated</div>
-          <div class="terms-rule">Stress/calm classifications are probabilistic estimates, not definitive diagnoses</div>
-          <div class="terms-rule">Heart rate variability calculations may vary based on signal quality</div>
-          <div class="terms-rule">No liability for decisions made based on tool results</div>
-          <div class="terms-rule">Tool developers are not responsible for any health-related consequences</div>
+          <div class="terms-rule">Outputs describe signal differences only; there is no independent held-out validation or false-alarm/missed-detection rate</div>
+          <div class="terms-rule">A filename containing "calm" only marks a user-designated reference recording; it is not verified ground truth</div>
+          <div class="terms-rule">No output should be interpreted as stress, fatigue, overtraining, or health risk</div>
+          <div class="terms-rule">No clinical or health decisions should be made from these results</div>
         </div>
         <div class="terms-section">
           <div class="terms-section-title">🔬 Technical Scope</div>
           <div class="terms-rule">Analyzes BITalino sensor data via OpenSignals format only</div>
-          <div class="terms-rule">Processes ECG and other physiological signals using dual-mode baseline detection</div>
-          <div class="terms-rule">Supports high-stress vs calm state classification (binary classification)</div>
-          <div class="terms-rule">Results reflect analysis of specific session data only — not long-term health tracking</div>
+          <div class="terms-rule">Basic ECG/EDA suitability checks may exclude noisy or incomplete channels</div>
+          <div class="terms-rule">Comparisons are exploratory and may use recordings from the same upload to fit the reference</div>
+          <div class="terms-rule">The app does not currently collect defined ground-truth labels or perform held-out evaluation</div>
         </div>
         <div class="terms-section">
           <div class="terms-section-title">👤 User Responsibilities</div>
@@ -1213,7 +1394,7 @@
     <div class="disclaimer-checkbox-group">
       <input type="checkbox" id="disclaimerCheckbox" class="disclaimer-checkbox">
       <label for="disclaimerCheckbox" class="disclaimer-checkbox-label">
-        I understand and agree to the terms and data policy
+        I have permission to submit this data and understand that derived results and chat history are stored by this app; chat prompts are sent to OpenRouter
       </label>
     </div>
     <div class="disclaimer-buttons">
@@ -1231,22 +1412,22 @@
     <div class="data-usage-subtitle">How your information is processed</div>
     
     <div class="data-usage-list">
-      <div class="data-usage-item">All data processing happens locally on your device</div>
-      <div class="data-usage-item">Your files are never sent to external servers</div>
-      <div class="data-usage-item">No data is stored, cached, or logged after analysis</div>
-      <div class="data-usage-item">No tracking cookies or analytics on your data</div>
-      <div class="data-usage-item">Results are generated locally and not transmitted anywhere</div>
-      <div class="data-usage-item">You maintain complete ownership of all your health data</div>
+      <div class="data-usage-item">Files are submitted to the configured app server; temporary upload copies are deleted after analysis</div>
+      <div class="data-usage-item">Derived measurements, filenames/person identifiers, chat history, and goals are retained in the configured app database and associated with your account</div>
+      <div class="data-usage-item">Chat prompts are sent to OpenRouter for AI processing; avoid including sensitive or identifying information</div>
+      <div class="data-usage-item">Use only data you have permission to process; obtain informed consent before research use</div>
+      <div class="data-usage-item">A filename tag such as "calm" marks a comparison reference, not a verified label</div>
+      <div class="data-usage-item">Signal comparisons are exploratory and have not been independently validated</div>
     </div>
 
     <div class="data-usage-warning">
-      <strong>⚠️ Important:</strong> By using this tool, you acknowledge that you have read and understood how your data is used. You agree that your physiological data will be processed locally for analysis purposes only.
+      <strong>⚠️ Important:</strong> Do not upload data without permission. The app does not currently define ground-truth labels, validate on held-out people/sessions, or measure false alarms and missed detections.
     </div>
 
     <div class="data-usage-checkbox-group">
       <input type="checkbox" id="dataUsageCheckbox" class="data-usage-checkbox">
       <label for="dataUsageCheckbox" class="data-usage-checkbox-label">
-        I understand and consent to local data processing as described above
+        I have permission to submit this data and understand that derived data and chat history are stored in the app database; chat prompts are sent to OpenRouter
       </label>
     </div>
     <div class="data-usage-buttons">
@@ -1260,14 +1441,17 @@
 <div class="chatbot-overlay" id="chatbotOverlay">
   <div class="chatbot-modal">
     <div class="chatbot-header">
-      <div class="chatbot-title">🤖 Intelligent Health Assistant</div>
+      <div>
+        <div class="chatbot-title">🤖 General AI Assistant</div>
+        <div class="chatbot-scope">Everyday information only—not for diseases, symptoms, diagnosis, or treatment.</div>
+      </div>
       <button class="chatbot-close" onclick="closeChatbot()">✕</button>
     </div>
     <div class="chatbot-messages" id="chatbotMessages"></div>
     <div class="chatbot-input-area">
       <div class="chatbot-input-wrap">
         <input type="text" class="chatbot-input" id="chatbotInput" 
-               placeholder="Ask me about your patterns..." 
+               placeholder="Ask a general question..." 
                onkeypress="if(event.key==='Enter') sendChatMessage()"/>
       </div>
       <button class="chatbot-send" id="chatbotSendBtn" onclick="sendChatMessage()">Send</button>
@@ -1311,7 +1495,18 @@
         <div class="sys-dot" id="sysDot"></div>
         <span id="sysTxt">System ready</span>
       </div>
+      <div id="accountControls" style="display:none;align-items:center;gap:8px">
+        <span id="accountName" class="sys-pill"></span>
+        <button id="changePasswordButton" type="button" class="joke-another">Change password</button>
+        <button id="adminUsersButton" type="button" class="joke-another" style="display:none">Manage users</button>
+        <button id="authLogout" type="button" class="joke-another">Sign out</button>
+      </div>
+      <a id="privacySecurityLink" href="{{ url_for('privacy_security') }}" aria-haspopup="dialog" aria-controls="privacySecurityDialog" style="color:var(--cyan);font-size:.85rem;white-space:nowrap">Privacy &amp; Security</a>
     </div>
+  </div>
+
+  <div class="validation-notice" role="note">
+    <strong>Exploratory comparison only.</strong> Results describe differences from a selected signal reference, not stress, fatigue, overtraining, or risk. This prototype has no independent holdout validation or false-alarm/missed-detection rates.
   </div>
 
   <!-- ══ MAIN MENU ══ -->
@@ -1327,14 +1522,14 @@
       <span class="section-icon">🏃</span>
       <span>
         <span class="section-label">Sports Patterns</span>
-        <span class="section-desc">Pattern trends with sport &amp; recovery context</span>
+        <span class="section-desc">Signal comparisons with sport context</span>
       </span>
     </button>
     <button type="button" class="section-btn" id="sectionPatterns" onclick="switchSection('patterns')">
       <span class="section-icon">🔍</span>
       <span>
         <span class="section-label">Pattern Analysis</span>
-        <span class="section-desc">General health signal patterns over time</span>
+        <span class="section-desc">Recent personal signal comparisons</span>
       </span>
     </button>
   </nav>
@@ -1360,6 +1555,33 @@
       <div class="fg" style="max-width:170px">
         <label>Calm file tag</label>
         <input id="baselineKw" type="text" value="{{ baseline_keyword }}"/>
+      </div>
+      <div class="fg" style="max-width:190px">
+        <label for="folderActivity">Activity (optional)</label>
+        <select id="folderActivity">
+          <option value="">Not provided</option>
+          <option value="sleep">Sleeping</option>
+          <option value="rest">Resting</option>
+          <option value="sitting">Sitting / desk work</option>
+          <option value="walking">Walking</option>
+          <option value="training">Training / exercise</option>
+          <option value="competition">Competition / match</option>
+        </select>
+      </div>
+      <div class="fg" style="max-width:190px">
+        <label for="folderSport">Sport (optional)</label>
+        <select id="folderSport">
+          <option value="">Not provided</option>
+          <option value="basketball">Basketball</option>
+          <option value="soccer">Soccer</option>
+          <option value="running">Running</option>
+          <option value="cycling">Cycling</option>
+          <option value="swimming">Swimming</option>
+          <option value="tennis">Tennis</option>
+          <option value="volleyball">Volleyball</option>
+          <option value="weightlifting">Weightlifting</option>
+          <option value="yoga">Yoga</option>
+        </select>
       </div>
       <button class="run-btn" id="analyzeBtn">▶ RUN ANALYSIS</button>
     </div>
@@ -1431,7 +1653,7 @@
     <div id="goalsList"></div>
   </div>
   <div style="display:flex;justify-content:flex-end;margin:10px 0 18px;">
-    <button class="run-btn" id="downloadReportBtn" disabled>⬇ Download Medical Report</button>
+    <button class="run-btn" id="downloadReportBtn" disabled>⬇ Download Comparison Report</button>
   </div>
   <div id="summaryStrip"></div>
   <div id="peopleStrip"></div>
@@ -1443,6 +1665,68 @@
     </div>
     <div class="history-meta" id="historyMeta">Showing recent history from archive.</div>
   </div>
+  <section class="trends-panel" id="personalTrendsPanel">
+    <div class="trends-header">
+      <div>
+        <div class="trends-title">Personal Physiological Trends</div>
+        <div class="trends-sub">Review valid timestamped measurements for one person and activity context. Different activity contexts remain visible as separate muted points and are not included in the selected baseline comparison.</div>
+      </div>
+    </div>
+    <div class="trends-controls">
+      <input id="trendsPerson" type="text" list="trendsPersonList" placeholder="Person name" autocomplete="off" />
+      <datalist id="trendsPersonList"></datalist>
+      <select id="trendsActivity" aria-label="Trend activity context">
+        <option value="">Activity not provided</option>
+        <option value="sleep">Sleeping</option>
+        <option value="rest">Resting</option>
+        <option value="sitting">Sitting / desk work</option>
+        <option value="walking">Walking</option>
+        <option value="training">Training / exercise</option>
+        <option value="competition">Competition / match</option>
+      </select>
+      <select id="trendsSport" aria-label="Trend sport context">
+        <option value="">No sport selected</option>
+        <option value="basketball">Basketball</option>
+        <option value="soccer">Soccer</option>
+        <option value="running">Running</option>
+        <option value="cycling">Cycling</option>
+        <option value="swimming">Swimming</option>
+        <option value="tennis">Tennis</option>
+        <option value="volleyball">Volleyball</option>
+        <option value="weightlifting">Weightlifting</option>
+        <option value="yoga">Yoga</option>
+      </select>
+      <select id="trendsRange" aria-label="Trend date range">
+        <option value="7">Last 7 days</option>
+        <option value="30" selected>Last 30 days</option>
+        <option value="90">Last 90 days</option>
+        <option value="all">All available recordings</option>
+      </select>
+      <button class="run-btn" id="trendsLoadBtn" type="button">Load trends</button>
+      <button class="run-btn" id="baselineActionBtn" type="button">Create baseline</button>
+    </div>
+    <div class="trends-status-grid">
+      <div class="trends-status-card"><div class="trends-status-label">Selected person</div><div class="trends-status-value" id="trendsSelectedPerson">Not selected</div></div>
+      <div class="trends-status-card"><div class="trends-status-label">Baseline status</div><div class="trends-status-value" id="trendsBaselineStatus">Load a person to check baseline availability.</div></div>
+      <div class="trends-status-card"><div class="trends-status-label">Baseline recordings</div><div class="trends-status-value" id="trendsBaselineCount">0</div></div>
+    </div>
+    <div class="trend-feedback" id="trendsFeedback">Select a person and matching activity context to load measurements.</div>
+    <div class="trend-chart-grid">
+      <div class="trend-chart-card">
+        <div class="trend-chart-title">Heart Rate Trend · bpm</div>
+        <div class="trend-chart-wrap"><canvas id="heartRateTrendChart"></canvas><div class="trend-empty" id="heartRateTrendEmpty"></div></div>
+      </div>
+      <div class="trend-chart-card">
+        <div class="trend-chart-title">RMSSD Trend · ms</div>
+        <div class="trend-chart-wrap"><canvas id="rmssdTrendChart"></canvas><div class="trend-empty" id="rmssdTrendEmpty"></div></div>
+      </div>
+      <div class="trend-chart-card">
+        <div class="trend-chart-title">Mean EDA Trend · recorded units</div>
+        <div class="trend-chart-wrap"><canvas id="edaTrendChart"></canvas><div class="trend-empty" id="edaTrendEmpty"></div></div>
+      </div>
+    </div>
+    <div class="trend-comparison" id="trendBaselineComparison" style="display:none"></div>
+  </section>
   <div id="historySection"></div>
   <div id="results"></div>
   <div id="skippedSection"></div>
@@ -1526,6 +1810,301 @@
 // ═══ UTILS ════════════════════════════════════════════════
 function esc(t){ return String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
 
+// ═══ ACCOUNT SESSION ═════════════════════════════════════
+let authMode = 'login';
+let authenticatedAppStarted = false;
+let passwordResetEnabled = false;
+
+const privacySecurityDialog = document.getElementById('privacySecurityDialog');
+document.getElementById('privacySecurityLink').addEventListener('click', event => {
+  if (typeof privacySecurityDialog.showModal !== 'function') return;
+  event.preventDefault();
+  privacySecurityDialog.showModal();
+});
+document.getElementById('closePrivacyDialog').addEventListener('click', () => {
+  privacySecurityDialog.close();
+});
+privacySecurityDialog.addEventListener('click', event => {
+  if (event.target === privacySecurityDialog) privacySecurityDialog.close();
+});
+
+function updateAuthMode() {
+  const registering = authMode === 'register';
+  document.getElementById('displayNameField').style.display = registering ? 'block' : 'none';
+  document.getElementById('authUsernameField').style.display = registering ? 'block' : 'none';
+  document.getElementById('authUsername').required = registering;
+  document.getElementById('authIdentifierLabel').firstChild.textContent = registering ? 'Email' : 'Email or username';
+  document.getElementById('authIdentifier').type = registering ? 'email' : 'text';
+  document.getElementById('authIdentifier').autocomplete = registering ? 'email' : 'username';
+  document.getElementById('authIdentifier').placeholder = registering ? 'you@example.com' : 'Email address or username';
+  document.getElementById('authSubmit').textContent = registering ? 'Create account' : 'Sign in';
+  document.getElementById('authModeToggle').textContent = registering ? 'I already have an account' : 'Create an account';
+  document.getElementById('authPassword').autocomplete = registering ? 'new-password' : 'current-password';
+  document.getElementById('authMessage').textContent = registering ? 'Use a unique password with at least 12 characters.' : '';
+  document.getElementById('forgotPasswordButton').style.display = registering ? 'none' : 'block';
+  document.getElementById('passwordResetPanel').style.display = 'none';
+}
+
+async function initializeAuthenticatedApp() {
+  if (authenticatedAppStarted) return;
+  authenticatedAppStarted = true;
+  bindPatternNameAgeFields();
+  refreshPatternNameLists();
+  loadHistory();
+  loadDailyGoals();
+}
+
+async function checkAccountSession() {
+  const overlay = document.getElementById('authOverlay');
+  const controls = document.getElementById('accountControls');
+  const message = document.getElementById('authMessage');
+  try {
+    const response = await fetch('/auth/status');
+    const data = await response.json();
+    if (!data.ok) throw new Error(data.error || 'Could not check account session.');
+    passwordResetEnabled = Boolean(data.password_reset_enabled);
+    const resetButton = document.getElementById('forgotPasswordButton');
+    resetButton.disabled = false;
+    resetButton.title = '';
+    document.getElementById('adminUsersButton').style.display =
+      data.authenticated && data.user.is_admin ? 'inline-flex' : 'none';
+    document.getElementById('databaseNotice').textContent = data.database === 'PostgreSQL'
+      ? 'Connected to the shared PostgreSQL database.'
+      : 'Development storage: local SQLite. Configure DATABASE_URL to use shared PostgreSQL.';
+    if (data.authenticated) {
+      document.getElementById('accountName').textContent = data.user.display_name;
+      controls.style.display = 'flex';
+      overlay.style.display = 'none';
+      await initializeAuthenticatedApp();
+    } else {
+      controls.style.display = 'none';
+      overlay.style.display = 'flex';
+    }
+  } catch (error) {
+    overlay.style.display = 'flex';
+    message.textContent = error.message || 'Could not connect to the account service.';
+  }
+}
+
+document.getElementById('authModeToggle').addEventListener('click', () => {
+  authMode = authMode === 'login' ? 'register' : 'login';
+  updateAuthMode();
+});
+
+document.getElementById('forgotPasswordButton').addEventListener('click', () => {
+  document.getElementById('authSubmit').style.display = 'none';
+  document.getElementById('authModeToggle').style.display = 'none';
+  document.getElementById('forgotPasswordButton').style.display = 'none';
+  document.getElementById('authPassword').closest('label').style.display = 'none';
+  document.getElementById('passwordResetPanel').style.display = 'block';
+  const identifier = document.getElementById('authIdentifier').value.trim();
+  document.getElementById('resetEmail').value = identifier.includes('@') ? identifier : '';
+  document.getElementById('passwordResetSetupNotice').textContent = passwordResetEnabled
+    ? 'We’ll email you a one-time code. It expires in 10 minutes.'
+    : 'Password reset email is not configured yet. Ask the app administrator to configure SMTP_HOST, SMTP_FROM, and the SMTP credentials on the server.';
+  document.getElementById('requestResetCode').style.display = passwordResetEnabled ? 'block' : 'none';
+  document.getElementById('resetEmail').focus();
+});
+
+document.getElementById('cancelPasswordReset').addEventListener('click', () => {
+  document.getElementById('passwordResetPanel').style.display = 'none';
+  document.getElementById('authSubmit').style.display = 'block';
+  document.getElementById('authModeToggle').style.display = 'block';
+  document.getElementById('forgotPasswordButton').style.display = 'block';
+  document.getElementById('authPassword').closest('label').style.display = 'block';
+  document.getElementById('passwordResetMessage').textContent = '';
+  document.getElementById('resetConfirmationFields').style.display = 'none';
+  document.getElementById('resetCode').value = '';
+  document.getElementById('resetPassword').value = '';
+});
+
+document.getElementById('requestResetCode').addEventListener('click', async () => {
+  const button = document.getElementById('requestResetCode');
+  const message = document.getElementById('passwordResetMessage');
+  button.disabled = true;
+  message.textContent = '';
+  try {
+    const response = await fetch('/auth/password-reset/request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: document.getElementById('resetEmail').value.trim() }),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || 'Could not request a reset code.');
+    message.textContent = `${data.message} Check your inbox and spam folder.`;
+    document.getElementById('resetConfirmationFields').style.display = 'block';
+    document.getElementById('resetCode').focus();
+  } catch (error) {
+    message.textContent = error.message || 'Could not request a reset code.';
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.getElementById('confirmPasswordReset').addEventListener('click', async () => {
+  const button = document.getElementById('confirmPasswordReset');
+  const message = document.getElementById('passwordResetMessage');
+  button.disabled = true;
+  message.textContent = '';
+  try {
+    const response = await fetch('/auth/password-reset/confirm', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: document.getElementById('resetEmail').value.trim(),
+        code: document.getElementById('resetCode').value.trim(),
+        password: document.getElementById('resetPassword').value,
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || 'Could not reset the password.');
+    document.getElementById('authIdentifier').value = document.getElementById('resetEmail').value.trim();
+    document.getElementById('authPassword').value = '';
+    document.getElementById('resetPassword').value = '';
+    document.getElementById('passwordResetPanel').style.display = 'none';
+    document.getElementById('authSubmit').style.display = 'block';
+    document.getElementById('authModeToggle').style.display = 'block';
+    document.getElementById('forgotPasswordButton').style.display = 'block';
+    document.getElementById('authPassword').closest('label').style.display = 'block';
+    document.getElementById('resetConfirmationFields').style.display = 'none';
+    authMode = 'login';
+    updateAuthMode();
+    message.textContent = data.message;
+    document.getElementById('authMessage').textContent = data.message;
+  } catch (error) {
+    message.textContent = error.message || 'Could not reset the password.';
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.getElementById('adminUsersButton').addEventListener('click', async () => {
+  const overlay = document.getElementById('adminUsersOverlay');
+  const message = document.getElementById('adminUsersMessage');
+  const list = document.getElementById('adminUsersList');
+  overlay.style.display = 'flex';
+  message.textContent = 'Loading accounts…';
+  list.replaceChildren();
+  try {
+    const response = await fetch('/admin/users');
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || 'Could not load user accounts.');
+    const rows = data.users.map(user => `
+      <tr>
+        <td style="padding:8px;border-bottom:1px solid var(--border)">${esc(user.display_name)}</td>
+        <td style="padding:8px;border-bottom:1px solid var(--border)">${esc(user.username)}</td>
+        <td style="padding:8px;border-bottom:1px solid var(--border)">${esc(user.email)}</td>
+        <td style="padding:8px;border-bottom:1px solid var(--border)">${user.is_admin ? 'Administrator' : 'User'}</td>
+        <td style="padding:8px;border-bottom:1px solid var(--border)">${esc(user.created_at)}</td>
+      </tr>
+    `).join('');
+    list.innerHTML = `
+      <div style="overflow:auto">
+        <table style="width:100%;border-collapse:collapse;text-align:left;font-size:.85rem">
+          <thead><tr>
+            <th style="padding:8px">Name</th><th style="padding:8px">Username</th>
+            <th style="padding:8px">Email</th><th style="padding:8px">Role</th><th style="padding:8px">Created</th>
+          </tr></thead>
+          <tbody>${rows || '<tr><td colspan="5" style="padding:8px">No accounts found.</td></tr>'}</tbody>
+        </table>
+      </div>`;
+    message.textContent = `${data.users.length} account${data.users.length === 1 ? '' : 's'}. Passwords are never displayed.`;
+  } catch (error) {
+    message.textContent = error.message || 'Could not load user accounts.';
+  }
+});
+
+document.getElementById('closeAdminUsers').addEventListener('click', () => {
+  document.getElementById('adminUsersOverlay').style.display = 'none';
+});
+
+document.getElementById('changePasswordButton').addEventListener('click', () => {
+  document.getElementById('changePasswordMessage').textContent = '';
+  document.getElementById('changePasswordForm').reset();
+  document.getElementById('changePasswordOverlay').style.display = 'flex';
+  document.getElementById('currentAccountPassword').focus();
+});
+
+document.getElementById('cancelAccountPassword').addEventListener('click', () => {
+  document.getElementById('changePasswordOverlay').style.display = 'none';
+  document.getElementById('changePasswordForm').reset();
+});
+
+document.getElementById('changePasswordForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const message = document.getElementById('changePasswordMessage');
+  const submit = document.getElementById('saveAccountPassword');
+  const newPassword = document.getElementById('newAccountPassword').value;
+  if (newPassword !== document.getElementById('confirmAccountPassword').value) {
+    message.textContent = 'The new passwords do not match.';
+    return;
+  }
+
+  submit.disabled = true;
+  message.textContent = '';
+  try {
+    const response = await fetch('/auth/password/change', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        current_password: document.getElementById('currentAccountPassword').value,
+        new_password: newPassword,
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || 'Could not change your password.');
+    message.textContent = data.message;
+    document.getElementById('changePasswordForm').reset();
+  } catch (error) {
+    message.textContent = error.message || 'Could not change your password.';
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+document.getElementById('authForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (document.getElementById('passwordResetPanel').style.display !== 'none') return;
+  const submit = document.getElementById('authSubmit');
+  const message = document.getElementById('authMessage');
+  submit.disabled = true;
+  message.textContent = '';
+  const payload = {
+    identifier: document.getElementById('authIdentifier').value.trim(),
+    password: document.getElementById('authPassword').value,
+  };
+  if (authMode === 'register') {
+    payload.email = document.getElementById('authIdentifier').value.trim();
+    payload.username = document.getElementById('authUsername').value.trim();
+    payload.display_name = document.getElementById('authDisplayName').value.trim();
+  }
+  try {
+    const response = await fetch(`/auth/${authMode}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || 'Account request failed.');
+    document.getElementById('authPassword').value = '';
+    await checkAccountSession();
+  } catch (error) {
+    message.textContent = error.message || 'Could not complete the account request.';
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+document.getElementById('authLogout').addEventListener('click', async () => {
+  try {
+    const response = await fetch('/auth/logout', { method: 'POST' });
+    if (!response.ok) throw new Error('Could not sign out.');
+    window.location.reload();
+  } catch (error) {
+    document.getElementById('authMessage').textContent = error.message;
+  }
+});
+
 // ═══ CHATBOT FUNCTIONS ═════════════════════════════════════
 let chatbotContext = {};
 let chatbotMessages = [];
@@ -1542,7 +2121,7 @@ function openChatbotWithContext(person, age, gender, sport, activity) {
   // Clear messages and show welcome
   chatbotMessages = [];
   displayChatMessages();
-  const welcomeMsg = person ? `Hi ${person}! I see you're analyzing your ${sport ? 'sports' : 'health'} patterns. What would you like to know?` : 'Hi there! What would you like to know about your patterns?';
+  const welcomeMsg = 'Hi! I can help with general questions and everyday wellbeing. I cannot provide medical or disease-related advice.';
   addBotMessage(welcomeMsg);
 }
 
@@ -1615,7 +2194,7 @@ async function sendChatMessage() {
     if (data.ok) {
       addBotMessage(data.bot_response);
     } else {
-      addBotMessage('Sorry, I encountered an error. Please try again.');
+      addBotMessage(data.error || 'Sorry, I encountered an error. Please try again.');
     }
   } catch (err) {
     if (chatbotMessages.length > 0 && chatbotMessages[chatbotMessages.length - 1].text === 'Thinking...') {
@@ -1664,6 +2243,8 @@ function renderTrainingLoadHTML(load, recoveryInfo) {
 let charts={};
 window._rm={};
 let latestAnalysisData = null;
+let personalTrendCharts = {};
+let currentPersonalBaseline = null;
 
 async function loadDailyGoals() {
   const person = document.getElementById('goalsPerson').value.trim();
@@ -1879,58 +2460,66 @@ function clarityTag(confidence) {
   return `<span class="clarity-tag borderline"><span class="clarity-dot"></span>Borderline</span>`;
 }
 
-// ═══ JOKES ════════════════════════════════════════════════
-const JOKES_ACTIVE = [
-  "Or maybe you just need to get married to calm down 💍",
-  "Looks like someone had too much coffee ☕",
-  "Your body called — it says it needs a break 😅",
-  "The machine knows you're nervous. It's okay, we all are 🫠",
-  "Did you run here or are you just excited? 🏃",
-  "Sweating more than a student before an exam 📚",
-  "Relax... the machine is judging you 🤖",
-  "Plot twist: the stressed one was you all along 😂",
-    "Your heart is typing nervously rn 💓",
-  "Even your skin knows something is going on 😬",
-];
+// ═══ PLAYFUL SIGNAL QUOTES ═══════════════════════════════
+const SIGNAL_QUOTES = {
+  different: {
+    label: 'Some measurements differ from reference',
+    color: 'cyan',
+    icon: '🎛️',
+    lines: [
+      'Your signals brought a remix today. The measurements show what changed; the sensors don’t know why.',
+      'Plot twist: a few numbers took a different route. Context is still the co-author.',
+      'The charts have entered their remix era. Check the measurements for the actual details.',
+    ],
+  },
+  similar: {
+    label: 'No broad model deviation flagged',
+    color: 'green',
+    icon: '🔁',
+    lines: [
+      'No big plot twist in the overall model summary. Check the measurements below for the specifics.',
+      'The overall comparison stayed close to its reference; individual measurements can still differ.',
+      'No broad model deviation was flagged. The numbers below show where this recording changed.',
+    ],
+  },
+  unavailable: {
+    label: 'Could not compare this recording',
+    color: 'amber',
+    icon: '🕵️',
+    lines: [
+      'The signal is playing hide-and-seek. Check sensor contact and recording length, then try again.',
+      'Not enough usable signal for a story yet. The sensors may need a better encore.',
+      'The comparison is missing a few puzzle pieces. Check the quality notes before retrying.',
+    ],
+  },
+};
 
-const JOKES_CALM = [
-  "Calm detected. Are you even human? 👽",
-  "Zen mode activated 🧘",
-  "Cool as a cucumber 🥒",
-  "Nothing to see here. Just a very chill human 😎",
-  "Your body is basically on vacation right now 🏖️",
-  "Heart rate: smooth jazz 🎷",
-  "The machine approves. You may proceed 🤖✅",
-  
-];
-
-function jokeFor(status) {
-  const normalized = String(status || '').toUpperCase();
-  const pool = ['ACTIVE', 'HIGH STRESS', 'OVERTRAINED', 'POSSIBLE RISK'].includes(normalized)
-    ? JOKES_ACTIVE
-    : JOKES_CALM;
+function jokeFor(state, previousLine = '') {
+  const quoteState = SIGNAL_QUOTES[state] || SIGNAL_QUOTES.unavailable;
+  const choices = quoteState.lines.filter(line => line !== previousLine);
+  const pool = choices.length ? choices : quoteState.lines;
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-function showJoke(status, col) {
-  // Remove any existing popup
+function showJoke(state, previousLine = '') {
   const existing = document.getElementById('jokeOverlay');
   if (existing) existing.remove();
 
-  const joke = jokeFor(status);
-  const icon = col === 'green' ? '🟢' : '🔴';
+  const quoteState = SIGNAL_QUOTES[state] || SIGNAL_QUOTES.unavailable;
+  const joke = jokeFor(state, previousLine);
 
   const overlay = document.createElement('div');
   overlay.className = 'joke-overlay';
   overlay.id = 'jokeOverlay';
   overlay.innerHTML = `
-    <div class="joke-popup ${col}">
-      <div class="joke-big-icon">${icon}</div>
-      <div class="joke-status-word ${col}">${status}</div>
+    <div class="joke-popup ${quoteState.color}" role="dialog" aria-modal="true" aria-labelledby="jokeTitle">
+      <div class="joke-big-icon">${quoteState.icon}</div>
+      <div class="joke-status-word ${quoteState.color}" id="jokeTitle">${quoteState.label}</div>
       <div class="joke-text" id="jokeText">${joke}</div>
+      <div style="font-size:.78rem;color:var(--text3);margin-bottom:18px">Just for fun — this comparison can’t explain why signals changed or describe a health state.</div>
       <div>
         <button class="joke-close" onclick="document.getElementById('jokeOverlay').remove()">Close</button>
-        <button class="joke-another" onclick="document.getElementById('jokeText').textContent=jokeFor('${status}')">another one 🎲</button>
+        <button class="joke-another" onclick="document.getElementById('jokeText').textContent=jokeFor('${state}', document.getElementById('jokeText').textContent)">another one 🎲</button>
       </div>
     </div>`;
 
@@ -1942,31 +2531,19 @@ function showJoke(status, col) {
   document.body.appendChild(overlay);
 }
 
-// ═══ REAL LIFE TEXT ═══════════════════════════════════════
-function rlText(status, hasEcg, hasEda) {
-  const s = [hasEcg&&'ECG (heart activity)', hasEda&&'EDA (skin conductance)'].filter(Boolean).join(' and ');
-  if (['Recovery','Normal','Focused'].includes(status))
-    return `The ${s} signals sit within a steady wellness range. A wearable device running this AI system would show a calm or balanced indicator — no urgent concern is present.`;
-  if (status === 'Fatigued')
-    return `The ${s} signals suggest reduced recovery and a body that may need more rest. In practice, this points to fatigue, lower resilience, or an under-recovered state.`;
-  if (status === 'High Stress')
-    return `The ${s} signals suggest elevated stress or activation. An intelligent medical device could flag this as a meaningful shift that deserves rest, monitoring, and recovery attention.`;
-  if (status === 'Overtrained')
-    return `The ${s} signals point to sustained overload or strain. This pattern is more serious than ordinary activation and may require reduced workload and more recovery time.`;
-  return `The ${s} signals are concerning and may indicate a risk state. An intelligent system should escalate this pattern for closer monitoring, rest, and professional review.`;
+// ═══ SIGNAL COMPARISON TEXT ════════════════════════════════
+function rlText() {
+  return 'This exploratory result compares measured signals with the selected reference; it does not infer a health or emotional state.';
 }
 
 // ═══ RENDER SUMMARY ═══════════════════════════════════════
 function renderSummary(s) {
-  const wellnessCounts = s.wellness_counts || {};
-  const wellnessCards = [
-    { label: 'Recovery', count: wellnessCounts.Recovery ?? 0, cls: 'recovery-c' },
-    { label: 'Normal', count: wellnessCounts.Normal ?? 0, cls: 'normal-c' },
-    { label: 'Focused', count: wellnessCounts.Focused ?? 0, cls: 'focused-c' },
-    { label: 'Fatigued', count: wellnessCounts.Fatigued ?? 0, cls: 'fatigued-c' },
-    { label: 'High Stress', count: wellnessCounts['High Stress'] ?? 0, cls: 'high-stress-c' },
-    { label: 'Overtrained', count: wellnessCounts.Overtrained ?? 0, cls: 'overtrained-c' },
-    { label: 'Possible Risk', count: wellnessCounts['Possible Risk'] ?? 0, cls: 'possible-risk-c' },
+  const counts = s.signal_comparison_counts || {};
+  const comparisonCards = [
+    { label: 'Differ from reference', count: counts['Signals differ from the comparison baseline'] ?? 0 },
+    { label: 'Similar to reference', count: counts['No notable difference from the comparison baseline'] ?? 0 },
+    { label: 'Not compared', count: counts['Insufficient data for comparison'] ?? 0 },
+    { label: 'Quality excluded', count: s.unsuitable_files ?? 0 },
   ];
 
   document.getElementById('summaryStrip').innerHTML = `
@@ -1974,7 +2551,8 @@ function renderSummary(s) {
       <div class="sc" style="animation-delay:.04s"><div class="sc-val">${s.total_txt_files}</div><div class="sc-label">TXT Files</div></div>
       <div class="sc" style="animation-delay:.08s"><div class="sc-val">${s.analyzed_files}</div><div class="sc-label">Analyzed</div></div>
       <div class="sc" style="animation-delay:.12s"><div class="sc-val">${s.baseline_files}</div><div class="sc-label">Baseline</div></div>
-      ${wellnessCards.map((card, idx) => `<div class="sc ${card.cls}" style="animation-delay:${0.16 + idx * 0.03}s"><div class="sc-val">${card.count}</div><div class="sc-label">${esc(card.label)}</div></div>`).join('')}
+      ${comparisonCards.map((card, idx) => `<div class="sc" style="animation-delay:${0.16 + idx * 0.03}s"><div class="sc-val">${card.count}</div><div class="sc-label">${esc(card.label)}</div></div>`).join('')}
+      <div class="sc" style="animation-delay:.3s"><div class="sc-val">${esc(s.baseline_reference?.sample_count ?? 0)}</div><div class="sc-label">Reference recordings</div></div>
     </div>`;
 
   const people = s.people || [];
@@ -1985,7 +2563,7 @@ function renderSummary(s) {
           <div class="p-avatar">👤</div>
           <div>
             <div class="p-name">${esc(p.name)}</div>
-            <div class="p-meta">${p.files} file${p.files>1?'s':''} · ${p.active} active · ${p.calm} calm</div>
+            <div class="p-meta">${p.files} file${p.files>1?'s':''} · ${p.different} differ · ${p.similar} similar</div>
             <span class="p-tag ${p.has_personal_baseline?'personal':'population'}">
               ${p.has_personal_baseline?'🎯 personal':'👥 population'}
             </span>
@@ -1996,9 +2574,7 @@ function renderSummary(s) {
   const uploadRecovery = s.demographic_context?.recovery_info || s.recovery_info;
   const uploadTrainingLoad = s.training_load || s.demographic_context?.training_load;
   const hasSports = Boolean(uploadRecovery?.recovery_hours || uploadTrainingLoad?.is_training_session);
-  const hasHealth = Boolean(s.context_message || s.demographic_context?.context_message || s.model_intelligence_note || (Array.isArray(s.reason_summary) && s.reason_summary.length));
-  if(hasSports || hasHealth){
-    const contextMsg = s.context_message || s.demographic_context?.context_message || '';
+  if(hasSports){
     const sportsHtml = `
       <div style="padding:14px 16px;background:rgba(0,180,255,0.06);border:1px solid rgba(0,180,255,0.2);border-radius:12px;font-family:var(--fm);font-size:.85rem;line-height:1.6;color:var(--text2);">
         <div style="font-weight:700;color:var(--cyan);margin-bottom:8px;">🏃 Sports & recovery</div>
@@ -2010,18 +2586,9 @@ function renderSummary(s) {
         ` : `<div style="color:var(--text3);">No sport recovery guidance was provided for this upload.</div>`}
       </div>`;
 
-    const healthHtml = `
-      <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;font-family:var(--fm);font-size:.85rem;line-height:1.6;color:var(--text2);">
-        <div style="font-weight:700;color:var(--cyan);margin-bottom:8px;">🧬 Health pattern</div>
-        ${contextMsg ? `<div>${esc(contextMsg)}</div>` : `<div style="color:var(--text3);">No health context message was generated.</div>`}
-        ${s.model_intelligence_note?`<div style="margin-top:10px;color:var(--text3);">💡 ${esc(s.model_intelligence_note)}</div>`:''}
-        ${Array.isArray(s.reason_summary) && s.reason_summary.length ? `<div style="margin-top:10px;color:var(--text2);font-size:.84rem;line-height:1.6;">${s.reason_summary.map(item => `<div>• ${esc(item)}</div>`).join('')}</div>` : ''}
-      </div>`;
-
     document.getElementById('peopleStrip').insertAdjacentHTML('afterend', `
       <div style="margin-top:16px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
         ${sportsHtml}
-        ${healthHtml}
       </div>`);
   }
 
@@ -2047,7 +2614,7 @@ function renderAiInsights(s) {
     : '<li>No recommendations available.</li>';
 
   const topStates = Array.isArray(ai.top_states) && ai.top_states.length
-    ? ai.top_states.map(item => `<span class="tag">${esc(item.state)}: ${esc(item.count)}</span>`).join(' ')
+    ? ai.top_states.map(item => `<span class="tag">${esc(friendlyComparisonStatus(item.state))}: ${esc(item.count)}</span>`).join(' ')
     : '<span class="tag">No state summary</span>';
 
   const topDrivers = Array.isArray(ai.top_drivers) && ai.top_drivers.length
@@ -2055,26 +2622,30 @@ function renderAiInsights(s) {
     : '<span class="tag">No drivers</span>';
 
   const topPeople = Array.isArray(ai.top_people) && ai.top_people.length
-    ? ai.top_people.map(item => `<span class="tag">${esc(item.person)}: ${esc(item.active_ratio)}% active</span>`).join(' ')
+    ? ai.top_people.map(item => `<span class="tag">${esc(item.person)}: ${esc(item.difference_ratio)}% differ from reference</span>`).join(' ')
     : '<span class="tag">No person summary</span>';
 
   container.innerHTML = `
     <div style="margin-top:16px;padding:18px;border:1px solid rgba(0,212,255,0.18);border-radius:18px;background:rgba(0,212,255,0.05);font-family:var(--fm);color:var(--text);">
       <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;">
-        <div style="font-size:1rem;font-weight:700;color:var(--cyan);">🤖 AI Insights</div>
-        <div style="color:var(--text3);font-size:.88rem;">Summarized from your analysis results.</div>
+        <div style="font-size:1rem;font-weight:700;color:var(--cyan);">Signal comparison summary</div>
+        <div style="color:var(--text3);font-size:.88rem;">Exploratory measurements, not validated health interpretations.</div>
+      </div>
+      <div class="validation-notice" style="margin-bottom:14px">
+        <strong>${esc(ai.validation_status || 'Not independently validated')}.</strong>
+        ${esc(ai.label_definition || '')}
       </div>
       <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-bottom:14px;">
         <div style="padding:14px;background:rgba(255,255,255,0.06);border-radius:14px;">
-          <div style="font-weight:700;margin-bottom:8px;">Top states</div>
+          <div style="font-weight:700;margin-bottom:8px;">Comparison counts</div>
           <div>${topStates}</div>
         </div>
         <div style="padding:14px;background:rgba(255,255,255,0.06);border-radius:14px;">
-          <div style="font-weight:700;margin-bottom:8px;">Top drivers</div>
+          <div style="font-weight:700;margin-bottom:8px;">Most frequent measured deviations</div>
           <div>${topDrivers}</div>
         </div>
         <div style="padding:14px;background:rgba(255,255,255,0.06);border-radius:14px;">
-          <div style="font-weight:700;margin-bottom:8px;">Top people</div>
+          <div style="font-weight:700;margin-bottom:8px;">Per-person differences</div>
           <div>${topPeople}</div>
         </div>
       </div>
@@ -2084,7 +2655,7 @@ function renderAiInsights(s) {
           <ul style="margin:0;padding-left:18px;line-height:1.55;color:var(--text2);">${messages}</ul>
         </div>
         <div style="padding:14px;background:rgba(0,245,160,0.08);border-radius:14px;">
-          <div style="font-weight:700;margin-bottom:8px;">Recommendations</div>
+dations</div>
           <ul style="margin:0;padding-left:18px;line-height:1.55;color:var(--text2);">${recommendations}</ul>
         </div>
       </div>
@@ -2099,28 +2670,32 @@ function mt(label,val,isQ){
 }
 
 // ═══ RENDER CARD ══════════════════════════════════════════
+function friendlyComparisonStatus(status) {
+  const labels = {
+    'Signals differ from the comparison baseline': 'Some measurements differ from reference',
+    'No notable difference from the comparison baseline': 'No broad model deviation flagged',
+    'Insufficient data for comparison': 'Could not compare this recording',
+  };
+  return labels[status] || status || 'Comparison unavailable';
+}
+
 function renderCard(rep, idx) {
   const r   = rep.result;
   const sub = rep.sub_scores||{};
   const ecg = rep.analysis.ecg||null;
   const eda = rep.analysis.eda||null;
+  const quality = rep.quality_assessment || {};
   const col = r.color;
+  const quoteState = !quality.suitable || r.signal_band === 'unavailable'
+    ? 'unavailable'
+    : (r.signal_band ? r.signal_band === 'close' : !r.is_active) ? 'similar' : 'different';
   const id  = `rc-${idx}`;
   const d   = (idx*.07).toFixed(2);
-  const mlActive = Boolean(r.ml_active);
-  const clinicalActive = Boolean(r.clinical_active);
-  const isBaseline = rep.is_baseline ? 'Yes' : 'No';
+  const isBaseline = rep.is_baseline ? 'User-marked reference' : 'No';
   const tagLabel = rep.tag ? esc(rep.tag) : 'None';
   const channels = Object.keys(rep.detected_channels)
     .map(key => key + (rep.detected_channels[key]?.label ? ` (${esc(rep.detected_channels[key].label)})` : ''))
     .join(', ') || 'Unknown';
-  const triggerText = mlActive && clinicalActive
-    ? 'ML + clinical'
-    : mlActive
-      ? 'ML only'
-      : clinicalActive
-        ? 'Clinical only'
-        : 'None';
   const ecgQuality = ecg?.quality != null ? esc(ecg.quality) : 'N/A';
   const edaQuality = eda?.quality != null ? esc(eda.quality) : 'N/A';
   const hrIntel = r.hr_intelligence;
@@ -2129,48 +2704,82 @@ function renderCard(rep, idx) {
     : '';
   const hrIntelHTML = hrIntel ? `
     <div class="hr-intel ${esc(hrIntel.color || 'cyan')}">
-      <div class="hr-intel-title">🧠 Activity intelligence · ${esc(hrIntel.context_label || 'Context')}</div>
+      <div class="hr-intel-title">📊 Heart-rate comparison · ${esc(hrIntel.context_label || 'Context')}</div>
       <div style="color:var(--text)">${esc(hrIntel.message || '')}</div>
       <div class="hr-intel-range">
         <span>Your HR: <strong style="color:var(--text)">${esc(hrIntel.heart_rate_bpm)} bpm</strong></span>
-        <span>Typical: ${hrIntel.typical_min}–${hrIntel.typical_max} bpm</span>
-        <span>Verdict: ${esc(hrIntel.verdict || '')}</span>
+        <span>Configured range: ${hrIntel.typical_min}–${hrIntel.typical_max} bpm</span>
       </div>
-      ${r.hr_normal_for_activity && r.status === 'ACTIVE' ? `<div style="margin-top:10px;color:var(--amber);font-size:.78rem;">⚡ ML flagged activation, but heart rate fits this activity — skin/other signals may explain ACTIVE.</div>` : ''}
-      ${hrIntel.contrast_note ? `<div style="margin-top:10px;color:var(--text3);font-size:.78rem;">💡 ${esc(hrIntel.contrast_note)}</div>` : ''}
     </div>` : '';
   const primaryDriver = (sub.top_drivers?.[0] ? `${esc(sub.top_drivers[0].label)} (${esc(sub.top_drivers[0].deviation)})` : 'None');
   const secondaryDriver = (sub.top_drivers?.[1] ? `${esc(sub.top_drivers[1].label)} (${esc(sub.top_drivers[1].deviation)})` : 'None');
-  const statusReason = r.status === 'CALM'
-    ? 'Signals match calm baseline'
-    : mlActive && clinicalActive
-      ? 'Model and clinical thresholds triggered'
-      : mlActive
-        ? 'Model detected anomaly'
-        : clinicalActive
-          ? 'Clinical threshold exceeded'
-          : 'Active status';
+  const statusReason = r.status;
 
-  const modeLabel = r.baseline_mode==='personal' ? '🎯 Personal' : '👥 Population';
-  const modeDesc  = r.baseline_mode==='personal' ? 'Compared to own calm' : 'Compared to all calm files';
+  const modeLabel = r.baseline_mode==='personal' ? 'Personal reference' : r.baseline_mode==='population' ? 'Batch reference' : 'Unavailable';
+  const activityContextLabel = r.hr_intelligence?.context_label || String(r.activity_context || '').replace(/_/g, ' ');
+  const activityContextHTML = r.activity_context && r.activity_context !== 'unknown'
+    ? `<div class="status-context">Activity context: ${esc(activityContextLabel)}</div>`
+    : '';
 
   const tags = `
     ${rep.detected_channels.ECG?`<span class="tag cyan">ECG · ${esc(rep.detected_channels.ECG.label)}</span>`:''}
     ${rep.detected_channels.EDA?`<span class="tag cyan">EDA · ${esc(rep.detected_channels.EDA.label)}</span>`:''}
-    ${rep.is_baseline?`<span class="tag green">✓ Baseline</span>`:''}
+    ${rep.is_baseline?`<span class="tag green">User-marked reference</span>`:''}
     <span class="tag">${rep.sampling_rate_hz} Hz</span>`;
 
-  const subBars = `
-    <div class="ssection">
-      <div class="ss-title">Signal breakdown</div>
-      ${ecg?`<div class="ssrow">
-        <div class="ss-hd"><span class="ss-name">❤ Heart (ECG)</span><span class="ss-val">${sub.ecg_score??0}/100</span></div>
-        <div class="ss-bar"><div class="ss-fill ecg" style="width:${sub.ecg_score??0}%"></div></div>
-      </div>`:''}
-      ${eda?`<div class="ssrow">
-        <div class="ss-hd"><span class="ss-name">⚡ Skin (EDA)</span><span class="ss-val">${sub.eda_score??0}/100</span></div>
-        <div class="ss-bar"><div class="ss-fill eda" style="width:${sub.eda_score??0}%"></div></div>
-      </div>`:''}
+  const comparisonDetails = Array.isArray(sub.comparison_details) ? sub.comparison_details : [];
+  const exampleMeasurements = comparisonDetails.slice(0, 2);
+  const concreteExampleHTML = exampleMeasurements.length
+    ? `<div class="ib-item"><span>Concrete example from this recording</span><strong>${exampleMeasurements.map(item => {
+        const difference = Number(item.difference);
+        const signedDifference = `${difference > 0 ? '+' : ''}${difference}`;
+        const unit = item.unit ? ` ${esc(item.unit)}` : '';
+        return `${esc(item.label)}: ${esc(item.value)}${unit} vs reference ${esc(item.baseline_value)}${unit} (Δ ${esc(signedDifference)}${unit}; ${esc(item.standardized_deviation)} SD)`;
+      }).join(' · ')}</strong></div>`
+    : '<div class="ib-item"><span>Concrete example</span><strong>No individual measurements were available to compare.</strong></div>';
+  const history = rep.history_context || {};
+  const currentHeartRate = ecg?.heart_rate_bpm;
+  const priorHeartRateCount = Number(history.heart_rate_count || 0);
+  let personalHeartRateHTML = '<div class="ib-item"><span>Heart-rate comparison</span><strong>No usable ECG-derived heart rate in this recording.</strong></div>';
+  if (currentHeartRate != null && priorHeartRateCount >= 3 && history.median_heart_rate != null) {
+    const heartRateDifference = Number(currentHeartRate) - Number(history.median_heart_rate);
+    personalHeartRateHTML = `
+      <div class="ib-item"><span>Heart rate</span><strong>Current ${esc(currentHeartRate)} bpm · previous median ${esc(history.median_heart_rate)} bpm (${esc(heartRateDifference.toFixed(1))} bpm difference)</strong></div>
+      <div class="ib-item"><span>Context limit</span><strong>Past activity, recording conditions, and signal quality are not stored; this is descriptive only.</strong></div>`;
+  } else if (currentHeartRate != null) {
+    personalHeartRateHTML = `<div class="ib-item"><span>Heart-rate comparison</span><strong>${esc(priorHeartRateCount)} prior readings available; at least 3 are needed for a descriptive comparison.</strong></div>`;
+  }
+  const personalHistoryHTML = history.has_history
+    ? `<div class="info-box">
+        <div class="ib-title">Recent personal history · separate from this batch reference</div>
+        <div class="ib-item"><span>Saved recordings checked</span><strong>${esc(history.recording_count || 0)}</strong></div>
+        ${personalHeartRateHTML}
+      </div>`
+    : `<div class="info-box"><div class="ib-title">Personal history</div><div class="ib-item"><strong>No earlier saved readings were available for this person label.</strong></div></div>`;
+  const comparisonHTML = comparisonDetails.length ? `
+    <div class="info-box">
+      <div class="ib-title">All available measurements against this reference</div>
+      ${concreteExampleHTML}
+      <div class="ib-item"><strong>This color label uses the largest individual feature difference. The overall model summary appears in Interpretation and may differ because it considers the combined pattern. Neither describes a health or emotional state. Positive Δ means above the reference; negative Δ means below it.</strong></div>
+      <div class="ib-item"><span>Color-band meaning</span><strong>Largest feature difference: ${r.signal_distance_sd == null ? 'unavailable' : `${esc(r.signal_distance_sd)} SD`}. Under 1 SD = near reference; 1–2 SD = some signal differences; 2+ SD = larger signal difference. These are exploratory display cutoffs, not validated health thresholds.</strong></div>
+      <div class="history-list">${comparisonDetails.map(item => `
+        <div class="history-row">
+          <span><strong>${esc(item.label)}:</strong> ${esc(item.value)} ${esc(item.unit)}</span>
+          <span><strong>Reference:</strong> ${esc(item.baseline_value)} ${esc(item.unit)} · Δ ${esc(item.difference)} ${esc(item.unit)} · ${esc(item.standardized_deviation)} SD</span>
+        </div>`).join('')}</div>
+    </div>` : '';
+
+  const qualityChannels = Object.entries(quality.channels || {});
+  const qualityHTML = `
+    <div class="info-box">
+      <div class="ib-title">Signal quality · ${esc(quality.suitable ? 'suitable for exploratory comparison' : 'not suitable for comparison')}</div>
+      ${qualityChannels.length ? qualityChannels.map(([channel, details]) => `
+        <div class="ib-item"><span>${esc(channel)} · ${esc(details.quality || 'unavailable')} · ${details.usable ? 'included' : 'excluded'}</span>
+          <strong>${Array.isArray(details.issues) && details.issues.length ? details.issues.map(esc).join(' ') : 'No basic quality issue flagged.'}</strong>
+        </div>`).join('') : '<div class="ib-item"><span>Channels</span><strong>No signal channel was detected.</strong></div>'}
+      ${Array.isArray(quality.missing_information) && quality.missing_information.length
+        ? `<div class="ib-item"><span>Missing information</span><strong>${quality.missing_information.map(esc).join(' ')}</strong></div>`
+        : ''}
     </div>`;
 
   const drivers = sub.top_drivers||[];
@@ -2220,12 +2829,10 @@ function renderCard(rep, idx) {
 
       <div class="status-panel">
         <div class="status-block ${col}">
-          <div class="status-icon ${col==='red'?'pulse-red':'pulse-green'}" onclick="showJoke('${r.status}','${col}')">
-            ${col==='green'?'🟢':'🔴'}
-            <span class="click-hint">click me 👆</span>
-          </div>
-          <div class="status-word ${col}">${r.status}</div>
-          ${clarityTag(r.confidence)}
+          <div class="status-icon ${col}" aria-hidden="true">${quality.suitable?'◉':'!'}</div>
+          <div class="status-word ${col}">${esc(r.display_status || friendlyComparisonStatus(r.status))}</div>
+          ${activityContextHTML}
+          <button type="button" class="joke-another" style="margin-top:10px" onclick="showJoke('${quoteState}')" aria-label="Show a playful quote for this comparison">🎲 Add a little fun</button>
         </div>
         <div class="mode-badge">
           <span class="mode-icon">📊</span>
@@ -2234,9 +2841,7 @@ function renderCard(rep, idx) {
             <div class="mode-val">${modeLabel}</div>
           </div>
         </div>
-        ${subBars}
         ${drvHTML}
-        ${flagsHTML}
       </div>
 
       <div class="content-panel">
@@ -2246,30 +2851,28 @@ function renderCard(rep, idx) {
         </div>
         ${hrIntelHTML}
         ${trainingLoadHTML}
+        ${personalHistoryHTML}
+        ${comparisonHTML}
+        ${qualityHTML}
         <div class="details-panel">
           <div class="mgrid">
             <div class="mtile"><div class="mt-label">Baseline mode</div><div class="mt-val">${modeLabel}</div></div>
-            <div class="mtile"><div class="mt-label">Decision score</div><div class="mt-val">${esc(r.decision_score)}</div></div>
-            <div class="mtile"><div class="mt-label">Confidence</div><div class="mt-val">${esc(r.confidence)}%</div></div>
-            <div class="mtile"><div class="mt-label">Trigger</div><div class="mt-val">${esc(triggerText)}</div></div>
-            <div class="mtile"><div class="mt-label">ML active</div><div class="mt-val">${mlActive ? 'Yes' : 'No'}</div></div>
-            <div class="mtile"><div class="mt-label">Clinical active</div><div class="mt-val">${clinicalActive ? 'Yes' : 'No'}</div></div>
-            <div class="mtile"><div class="mt-label">Is baseline</div><div class="mt-val">${isBaseline}</div></div>
+            <div class="mtile"><div class="mt-label">Reference recordings</div><div class="mt-val">${esc(r.baseline_reference?.sample_count ?? 0)}</div></div>
+            <div class="mtile"><div class="mt-label">This file's reference tag</div><div class="mt-val">${isBaseline}</div></div>
             <div class="mtile"><div class="mt-label">Tag</div><div class="mt-val">${tagLabel}</div></div>
             <div class="mtile"><div class="mt-label">Channels</div><div class="mt-val">${channels}</div></div>
             <div class="mtile"><div class="mt-label">Sample rate</div><div class="mt-val">${esc(rep.sampling_rate_hz)} Hz</div></div>
           </div>
-          ${r.clinical_flags?.length ? `<div class="flags-box"><div class="flags-title">Clinical flags</div>${r.clinical_flags.map(f=>`<div class="flag-item">${esc(f)}</div>`).join('')}</div>` : ''}
         </div>
         <div class="info-box">
-          <div class="ib-title">Decision context</div>
+          <div class="ib-title">Comparison context</div>
           <div class="ib-grid">
             <div class="ib-item"><span>Primary driver</span><strong>${primaryDriver}</strong></div>
             <div class="ib-item"><span>Secondary driver</span><strong>${secondaryDriver}</strong></div>
             <div class="ib-item"><span>ECG quality</span><strong>${ecgQuality}</strong></div>
             <div class="ib-item"><span>EDA quality</span><strong>${edaQuality}</strong></div>
-            <div class="ib-item"><span>Status reason</span><strong>${esc(statusReason)}</strong></div>
-            <div class="ib-item"><span>Baseline used</span><strong>${modeDesc}</strong></div>
+            <div class="ib-item"><span>Comparison summary</span><strong>${esc(r.display_status || friendlyComparisonStatus(statusReason))}</strong></div>
+            <div class="ib-item"><span>Reference source</span><strong>${esc(r.baseline_reference?.source || 'Unavailable')}</strong></div>
           </div>
         </div>
         <div class="tab-bar" id="tb-${id}">
@@ -2291,8 +2894,8 @@ function renderCard(rep, idx) {
         <div class="tp" id="met-${id}">${ecgM}${edaM}</div>
         <div class="tp" id="rl-${id}">
           <div class="rl-box">
-            <div class="rl-title">What this means in real life</div>
-            <div class="rl-text">${rlText(r.status,!!ecg,!!eda)}</div>
+            <div class="rl-title">Interpretation limits</div>
+            <div class="rl-text">This is an exploratory signal comparison, not a validated inference about stress, fatigue, overtraining, or health risk. Activity, sensor placement, and other context may affect the measurements.</div>
           </div>
         </div>
       </div>
@@ -2317,7 +2920,7 @@ function edaChart(cid,eda){
 function radarChart(cid,sub){
   const c=document.getElementById(cid); if(!c||!sub?.radar_data?.length) return;
   if(charts[cid]) charts[cid].destroy();
-  charts[cid]=new Chart(c,{type:'radar',data:{labels:sub.radar_data.map(d=>d.label),datasets:[{label:'This recording',data:sub.radar_data.map(d=>Math.round(d.deviation*100)),borderColor:'#00d4ff',backgroundColor:'rgba(0,212,255,.08)',borderWidth:2,pointBackgroundColor:'#00d4ff',pointRadius:3},{label:'Calm baseline',data:sub.radar_data.map(()=>4),borderColor:'rgba(0,245,160,.42)',backgroundColor:'rgba(0,245,160,.04)',borderWidth:1.5,borderDash:[4,3],pointRadius:2,pointBackgroundColor:'#00f5a0'}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:700},plugins:{legend:{display:true,labels:{color:'#3d6480',font:{size:10},boxWidth:10}}},scales:{r:{min:0,max:100,grid:{color:'rgba(255,255,255,0.05)'},angleLines:{color:'rgba(255,255,255,0.05)'},ticks:{display:false},pointLabels:{color:'#5a8aaa',font:{size:10}}}}}});
+  charts[cid]=new Chart(c,{type:'radar',data:{labels:sub.radar_data.map(d=>d.label),datasets:[{label:'Standardized difference from reference',data:sub.radar_data.map(d=>Math.round(d.deviation*100)),borderColor:'#00d4ff',backgroundColor:'rgba(0,212,255,.08)',borderWidth:2,pointBackgroundColor:'#00d4ff',pointRadius:3},{label:'No difference',data:sub.radar_data.map(()=>0),borderColor:'rgba(0,245,160,.42)',backgroundColor:'rgba(0,245,160,.04)',borderWidth:1.5,borderDash:[4,3],pointRadius:2,pointBackgroundColor:'#00f5a0'}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:700},plugins:{legend:{display:true,labels:{color:'#3d6480',font:{size:10},boxWidth:10}}},scales:{r:{min:0,max:100,grid:{color:'rgba(255,255,255,0.05)'},angleLines:{color:'rgba(255,255,255,0.05)'},ticks:{display:false},pointLabels:{color:'#5a8aaa',font:{size:10}}}}}});
 }
 
 // ═══ TABS ══════════════════════════════════════════════════
@@ -2348,6 +2951,242 @@ function renderSkipped(items){
   el.innerHTML=`<div class="skip-sec"><div class="skip-hd">Skipped files</div>${items.map(i=>`<div class="skip-item"><strong>${esc(i.file)}</strong>${esc(i.error)}</div>`).join('')}</div>`;
 }
 
+function personalTrendSelection(){
+  return {
+    person: document.getElementById('trendsPerson').value.trim().toLowerCase(),
+    activity: document.getElementById('trendsActivity').value,
+    sport: document.getElementById('trendsSport').value,
+    range: document.getElementById('trendsRange').value
+  };
+}
+
+function buildTrendPoints(records, metric, comparableContext){
+  return (records || [])
+    .filter(record => record.comparable_context === comparableContext && record[metric] != null && Number.isFinite(Number(record[metric])))
+    .map(record => ({
+      x: Number(record.timestamp_ms),
+      y: Number(record[metric]),
+      recording_timestamp: record.recording_timestamp,
+      activity: record.activity,
+      sport: record.sport,
+      context_key: record.context_key,
+      file_name: record.file_name,
+      record
+    }))
+    .filter(point => Number.isFinite(point.x) && Number.isFinite(point.y));
+}
+
+function formatStoredTimestamp(value){
+  if (!value) return 'Timestamp unavailable';
+  return String(value).replace('T', ' ').replace(/\.\d+$/, '');
+}
+
+function destroyPersonalTrendChart(canvasId){
+  if(personalTrendCharts[canvasId]){
+    personalTrendCharts[canvasId].destroy();
+    delete personalTrendCharts[canvasId];
+  }
+}
+
+function renderPersonalTrendChart({canvasId, emptyId, metric, label, unit, records, baseline}){
+  destroyPersonalTrendChart(canvasId);
+  const canvas = document.getElementById(canvasId);
+  const empty = document.getElementById(emptyId);
+  const comparablePoints = buildTrendPoints(records, metric, true);
+  const otherContextPoints = buildTrendPoints(records, metric, false);
+  const allPoints = [...comparablePoints, ...otherContextPoints].sort((a,b) => a.x-b.x);
+  if(!allPoints.length){
+    canvas.style.display='none';
+    empty.style.display='flex';
+    empty.textContent=`No valid ${label.toLowerCase()} measurements are available for this range.`;
+    return;
+  }
+  canvas.style.display='block';
+  empty.style.display='none';
+  const rawBaselineValue = baseline?.values?.[metric];
+  const baselineValue = Number(rawBaselineValue);
+  const hasBaseline = rawBaselineValue != null && Number.isFinite(baselineValue);
+  const datasets=[];
+  if(comparablePoints.length){
+    datasets.push({
+      label:`${label} · selected context`, data:comparablePoints, parsing:false,
+      borderColor:'#00d4ff', backgroundColor:'rgba(0,212,255,.16)',
+      pointBackgroundColor:'#00f5a0', pointBorderColor:'#00d4ff', pointRadius:4,
+      pointHoverRadius:6, borderWidth:2, tension:.2, spanGaps:false
+    });
+  }
+  if(otherContextPoints.length){
+    datasets.push({
+      label:`${label} · other context`, data:otherContextPoints, parsing:false,
+      borderColor:'rgba(127,168,196,.35)', backgroundColor:'rgba(127,168,196,.16)',
+      pointBackgroundColor:'#7fa8c4', pointBorderColor:'#7fa8c4', pointStyle:'triangle',
+      pointRadius:5, pointHoverRadius:7, borderWidth:0, showLine:false
+    });
+  }
+  if(hasBaseline){
+    let minX=allPoints[0].x, maxX=allPoints[allPoints.length-1].x;
+    if(minX===maxX){ minX-=43200000; maxX+=43200000; }
+    const baselineLabel=baselineValue.toFixed(3).replace(/\.?0+$/,'');
+    datasets.push({
+      label:`Personal baseline · ${baselineLabel} ${unit}`,
+      data:[{x:minX,y:baselineValue,is_baseline:true},{x:maxX,y:baselineValue,is_baseline:true}],
+      parsing:false, borderColor:'#00f5a0', backgroundColor:'transparent',
+      borderDash:[7,5], borderWidth:1.5, pointRadius:0, tension:0
+    });
+  }
+  personalTrendCharts[canvasId]=new Chart(canvas.getContext('2d'),{
+    type:'line',
+    data:{datasets},
+    options:{
+      responsive:true, maintainAspectRatio:false, animation:{duration:450},
+      interaction:{mode:'nearest',intersect:false},
+      onClick(_event,elements,chart){
+        const selected=elements.find(element=>{
+          const raw=chart.data.datasets[element.datasetIndex]?.data?.[element.index];
+          return raw && !raw.is_baseline;
+        });
+        if(!selected) return;
+        const raw=chart.data.datasets[selected.datasetIndex].data[selected.index];
+        renderSelectedTrendRecord(raw.record,baseline);
+      },
+      plugins:{
+        legend:{display:true,labels:{color:'#7fa8c4',boxWidth:10,font:{size:10}}},
+        tooltip:{callbacks:{
+          title(items){
+            const raw=items?.[0]?.raw;
+            return raw?.is_baseline ? 'Personal baseline' : formatStoredTimestamp(raw?.recording_timestamp);
+          },
+          label(context){
+            const raw=context.raw || {};
+            if(raw.is_baseline) return `Baseline: ${Number(raw.y).toFixed(3).replace(/\.?0+$/,'')} ${unit}`;
+            return `${label}: ${Number(raw.y).toFixed(3).replace(/\.?0+$/,'')} ${unit}`;
+          },
+          afterLabel(context){
+            const raw=context.raw || {};
+            if(raw.is_baseline) return '';
+            const contextText=[raw.activity,raw.sport].filter(Boolean).join(' · ') || 'Activity unavailable';
+            const baselineText=hasBaseline ? `Baseline: ${baselineValue.toFixed(3).replace(/\.?0+$/,'')} ${unit}` : 'Personal baseline unavailable';
+            return `${contextText}\n${baselineText}`;
+          }
+        }}
+      },
+      scales:{
+        x:{type:'linear',grid:{color:'rgba(255,255,255,.035)'},ticks:{color:'#5a8aaa',maxTicksLimit:5,callback:value=>new Date(Number(value)).toLocaleDateString()}},
+        y:{title:{display:true,text:unit,color:'#5a8aaa'},grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5a8aaa'}}
+      }
+    }
+  });
+}
+
+function renderSelectedTrendRecord(record,baseline){
+  const panel=document.getElementById('trendBaselineComparison');
+  if(!record?.comparable_context){
+    panel.style.display='block';
+    panel.innerHTML=`<div class="trend-comparison-title">Selected recording versus personal baseline</div><div class="trend-feedback">The selected recording uses a different activity context (${esc(record?.context_key || 'unknown')}) and is not compared with the ${esc(baseline?.context_key || 'selected')} personal baseline.</div>`;
+    return;
+  }
+  const comparison=record?.baseline_comparison
+    ? {...record.baseline_comparison,recording_timestamp:record.recording_timestamp,file_name:record.file_name}
+    : null;
+  renderTrendBaselineComparison({baseline,latest_comparison:comparison});
+}
+
+function renderTrendBaselineComparison(data){
+  const panel=document.getElementById('trendBaselineComparison');
+  const comparison=data.latest_comparison;
+  if(!data.baseline){
+    panel.style.display='block';
+    panel.innerHTML=`<div class="trend-comparison-title">Selected recording versus personal baseline</div><div class="trend-feedback">No personal baseline is available for this person and activity context. Historical measurements are shown without a baseline reference.</div>`;
+    return;
+  }
+  if(!comparison || !Array.isArray(comparison.measurements) || !comparison.measurements.length){
+    panel.style.display='block';
+    panel.innerHTML=`<div class="trend-comparison-title">Selected recording versus personal baseline</div><div class="trend-feedback">A baseline exists, but no matching valid recording is available in this date range.</div>`;
+    return;
+  }
+  panel.style.display='block';
+  const items=comparison.measurements.map(item=>{
+    const difference=Number(item.difference);
+    const signed=`${difference>0?'+':''}${difference}`;
+    const percent=item.percentage_difference==null?'':` (${Number(item.percentage_difference)>0?'+':''}${item.percentage_difference}%)`;
+    return `<div class="trend-comparison-item"><strong>${esc(item.label)}</strong><br>Current: ${esc(item.current)} ${esc(item.unit)}<br>Personal median: ${esc(item.baseline)} ${esc(item.unit)}<br>Difference: ${esc(signed)} ${esc(item.unit)}${esc(percent)}</div>`;
+  }).join('');
+  panel.innerHTML=`<div class="trend-comparison-title">Selected recording versus personal baseline · ${esc(formatStoredTimestamp(comparison.recording_timestamp))}</div><div class="trend-comparison-grid">${items}</div>`;
+}
+
+function renderPersonalTrendData(baselineStatus,data){
+  currentPersonalBaseline=baselineStatus.baseline || null;
+  document.getElementById('trendsSelectedPerson').textContent=data.person || 'Not selected';
+  document.getElementById('trendsBaselineStatus').textContent=baselineStatus.available
+    ? `Available for ${baselineStatus.context_key}. Last calibrated ${formatStoredTimestamp(baselineStatus.baseline.updated_at)}.`
+    : baselineStatus.message;
+  document.getElementById('trendsBaselineCount').textContent=baselineStatus.available
+    ? `${baselineStatus.baseline.sample_count} independent sessions`
+    : `${baselineStatus.eligible_session_count}/${baselineStatus.minimum_session_count} eligible sessions`;
+  document.getElementById('baselineActionBtn').textContent=baselineStatus.available ? 'Recalibrate baseline' : 'Create baseline';
+  const otherContextCount=(data.records||[]).filter(record=>!record.comparable_context).length;
+  const feedback=[];
+  if(data.message) feedback.push(data.message);
+  if(otherContextCount) feedback.push(`${otherContextCount} recording(s) from other activity contexts are shown as muted triangle points and are excluded from the selected-context line.`);
+  if(data.skipped_missing_timestamp) feedback.push(`${data.skipped_missing_timestamp} recording(s) were omitted because their original recording timestamp is unavailable.`);
+  if(data.skipped_invalid_quality) feedback.push(`${data.skipped_invalid_quality} recording(s) were omitted because validity was unavailable or signal-quality checks did not pass.`);
+  feedback.push('Select any chart point to compare that recording with the saved baseline.');
+  document.getElementById('trendsFeedback').textContent=feedback.join(' ');
+  renderPersonalTrendChart({canvasId:'heartRateTrendChart',emptyId:'heartRateTrendEmpty',metric:'heart_rate',label:'Heart rate',unit:'bpm',records:data.records,baseline:data.baseline});
+  renderPersonalTrendChart({canvasId:'rmssdTrendChart',emptyId:'rmssdTrendEmpty',metric:'rmssd',label:'RMSSD',unit:'ms',records:data.records,baseline:data.baseline});
+  renderPersonalTrendChart({canvasId:'edaTrendChart',emptyId:'edaTrendEmpty',metric:'mean_eda',label:'Mean EDA',unit:'recorded units',records:data.records,baseline:data.baseline});
+  renderTrendBaselineComparison(data);
+}
+
+async function loadPersonalTrends(){
+  const selection=personalTrendSelection();
+  if(!selection.person){
+    document.getElementById('trendsFeedback').textContent='Select a person before loading physiological trends.';
+    return;
+  }
+  document.getElementById('trendsFeedback').textContent='Loading valid historical measurements…';
+  const params=new URLSearchParams(selection);
+  try{
+    const [baselineResponse,trendsResponse]=await Promise.all([
+      fetch(`/personal-baseline?${params.toString()}`),
+      fetch(`/physiological-trends?${params.toString()}`)
+    ]);
+    const baselineStatus=await baselineResponse.json();
+    const trends=await trendsResponse.json();
+    if(!baselineStatus.ok) throw new Error(baselineStatus.error || 'Could not load personal baseline status.');
+    if(!trends.ok) throw new Error(trends.error || 'Could not load physiological trends.');
+    renderPersonalTrendData(baselineStatus,trends);
+  }catch(err){
+    document.getElementById('trendsFeedback').textContent=`Trend loading failed: ${err.message}`;
+  }
+}
+
+async function createOrRecalibrateBaseline(){
+  const selection=personalTrendSelection();
+  if(!selection.person){
+    document.getElementById('trendsFeedback').textContent='Select a person before creating a personal baseline.';
+    return;
+  }
+  const recalibrate=Boolean(currentPersonalBaseline);
+  if(recalibrate && !window.confirm('Recalibrate this personal baseline from the currently eligible comparable sessions?')) return;
+  const button=document.getElementById('baselineActionBtn');
+  button.disabled=true;
+  document.getElementById('trendsFeedback').textContent=recalibrate?'Recalibrating personal baseline…':'Creating personal baseline…';
+  try{
+    const response=await fetch('/personal-baseline',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({person:selection.person,activity:selection.activity,sport:selection.sport,recalibrate})
+    });
+    const data=await response.json();
+    if(!data.ok) throw new Error(data.error || 'Could not save the personal baseline.');
+    await loadPersonalTrends();
+  }catch(err){
+    document.getElementById('trendsFeedback').textContent=err.message;
+  }finally{
+    button.disabled=false;
+  }
+}
+
 // ═══ RENDER RESULTS ═══════════════════════════════════════
 function renderHistory(history, person){
   const section = document.getElementById('historySection');
@@ -2364,24 +3203,36 @@ function renderHistory(history, person){
 
   section.innerHTML = `<div class="history-list">${history.map(item => `
     <article class="history-card">
-      <h4>${esc(item.file_name)} <span class="history-status">${esc(item.status)}</span></h4>
+      <h4>${esc(item.file_name)} <span class="history-status">${esc(item.display_status || friendlyComparisonStatus(item.status))}</span></h4>
       <div class="history-row">
         <span><strong>Person:</strong> ${esc(item.person)}</span>
         <span><strong>Session:</strong> ${esc(item.session_id)}</span>
       </div>
       <div class="history-row">
         <span><strong>Tag:</strong> ${esc(item.tag || 'N/A')}</span>
-        <span><strong>Confidence:</strong> ${item.confidence != null ? esc(item.confidence + '%') : 'N/A'}</span>
+        <span><strong>Result:</strong> ${esc(item.display_status || friendlyComparisonStatus(item.status))}</span>
       </div>
       <div class="history-row">
-        <span><strong>Decision score:</strong> ${item.decision_score != null ? esc(item.decision_score) : 'N/A'}</span>
         <span><strong>Heart rate:</strong> ${item.heart_rate != null ? esc(item.heart_rate + ' bpm') : 'N/A'}</span>
+        <span><strong>RMSSD:</strong> ${item.rmssd != null ? esc(item.rmssd + ' ms') : 'N/A'}</span>
+        <span><strong>SDNN:</strong> ${item.sdnn != null ? esc(item.sdnn + ' ms') : 'N/A'}</span>
       </div>
       <div class="history-row">
+        <span><strong>Mean EDA:</strong> ${item.mean_eda != null ? esc(item.mean_eda) : 'N/A'}</span>
+        <span><strong>SCR frequency:</strong> ${item.scr_per_min != null ? esc(item.scr_per_min + ' responses/minute') : 'N/A'}</span>
+        <span><strong>Duration:</strong> ${item.recording_duration_seconds != null ? esc(item.recording_duration_seconds + ' seconds') : 'N/A'}</span>
+      </div>
+      <div class="history-row">
+        <span><strong>Activity:</strong> ${esc(item.activity || 'N/A')}</span>
+        <span><strong>Sport:</strong> ${esc(item.sport || 'N/A')}</span>
+        <span><strong>Recording timestamp:</strong> ${esc(item.recording_timestamp || 'N/A')}</span>
+      </div>
+      <div class="history-row">
+        <span><strong>Saved timestamp:</strong> ${esc(item.timestamp)}</span>
         <span><strong>ECG score:</strong> ${item.ecg_score != null ? esc(item.ecg_score) : 'N/A'}</span>
         <span><strong>EDA score:</strong> ${item.eda_score != null ? esc(item.eda_score) : 'N/A'}</span>
       </div>
-      <div class="history-row"><span><strong>Timestamp:</strong> ${esc(item.timestamp)}</span><span><strong>Interpretation:</strong> ${esc(item.interpretation)}</span></div>
+      <div class="history-row"><span><strong>Interpretation:</strong> ${esc(item.interpretation)}</span></div>
     </article>`).join('')}</div>`;
 }
 
@@ -2419,20 +3270,22 @@ function renderResults(data){
     else if(rep.analysis.eda) edaChart(`eda-cv-${id}`,rep.analysis.eda);
   });
   renderSkipped(data.skipped||[]);
-  const wellnessCounts = data.summary.wellness_counts || {};
-  const wellnessSummary = [
-    ['Recovery', wellnessCounts.Recovery ?? 0],
-    ['Normal', wellnessCounts.Normal ?? 0],
-    ['Focused', wellnessCounts.Focused ?? 0],
-    ['Fatigued', wellnessCounts.Fatigued ?? 0],
-    ['High Stress', wellnessCounts['High Stress'] ?? 0],
-    ['Overtrained', wellnessCounts.Overtrained ?? 0],
-    ['Possible Risk', wellnessCounts['Possible Risk'] ?? 0],
-  ].filter(([, count]) => count > 0).map(([label, count]) => `${count} ${label}`).join(' · ');
   document.getElementById('sysDot').className='sys-dot live';
-  document.getElementById('sysTxt').textContent=`${data.summary.analyzed_files} analyzed · ${wellnessSummary || `${data.summary.active_count} active · ${data.summary.calm_count} calm`}`;
+  document.getElementById('sysTxt').textContent=`${data.summary.analyzed_files} analyzed · ${data.summary.signal_comparison_counts?.['Signals differ from the comparison baseline'] || 0} differ from reference · ${data.summary.unsuitable_files || 0} quality-excluded`;
   loadHistory();
   refreshPatternNameLists();
+  const firstPerson=data.reports?.[0]?.person;
+  if(firstPerson){
+    document.getElementById('trendsPerson').value=firstPerson;
+    const uploaded=data.summary?.folder==='uploaded files';
+    document.getElementById('trendsActivity').value=uploaded
+      ? document.getElementById('uploadActivity').value
+      : document.getElementById('folderActivity').value;
+    document.getElementById('trendsSport').value=uploaded
+      ? document.getElementById('uploadSport').value
+      : document.getElementById('folderSport').value;
+    loadPersonalTrends();
+  }
 }
 
 async function downloadMedicalReport(){
@@ -2455,7 +3308,7 @@ async function downloadMedicalReport(){
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'medical_wellness_report.pdf';
+    link.download = 'signal_comparison_report.pdf';
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -2464,7 +3317,7 @@ async function downloadMedicalReport(){
     document.getElementById('feedback').innerHTML = `<div class="fb error">⚠ ${esc(err.message || 'Could not download PDF report')}</div>`;
   } finally {
     btn.disabled = false;
-    btn.textContent = '⬇ Download Medical Report';
+    btn.textContent = '⬇ Download Comparison Report';
   }
 }
 
@@ -2486,10 +3339,12 @@ document.getElementById('downloadReportBtn').addEventListener('click', downloadM
 
 document.getElementById('analyzeBtn').addEventListener('click', async()=>{
   const folder=document.getElementById('folderPath').value.trim();
+  const activity=document.getElementById('folderActivity').value;
+  const sport=document.getElementById('folderSport').value;
   setLoading(true);
   document.getElementById('analyzeBtn').disabled=true;
   try{
-    const res=await fetch('/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({folder_path:folder})});
+    const res=await fetch('/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({folder_path:folder,activity,sport})});
     const data=await res.json();
     if(!data.ok){
       document.getElementById('feedback').innerHTML=`<div class="fb error">⚠ ${esc(data.error||'Unknown error')}</div>`;
@@ -2584,7 +3439,7 @@ async function refreshPatternNameLists() {
     if (!data.ok || !Array.isArray(data.history)) return;
 
     const names = [...new Set(data.history.map(h => (h.person || '').trim().toLowerCase()).filter(Boolean))].sort();
-    ['patternsPersonList', 'sportsPersonList'].forEach(listId => {
+    ['patternsPersonList', 'sportsPersonList', 'trendsPersonList'].forEach(listId => {
       const list = document.getElementById(listId);
       if (!list) return;
       list.innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join('');
@@ -2735,7 +3590,7 @@ async function refreshHrContextPreview(exampleHr) {
   const activity = document.getElementById('uploadActivity').value;
   const sport = document.getElementById('uploadSport').value;
   if (!activity && !sport) {
-    preview.innerHTML = '🧠 <strong>Activity intelligence:</strong> select what you were doing — 130 bpm is normal in basketball but not while sleeping.';
+    preview.innerHTML = '📊 <strong>Activity context:</strong> optional, self-reported context can help explain measurement differences. Any configured ranges are illustrative, not validated health thresholds.';
     return;
   }
   const hr = exampleHr || 130;
@@ -2791,7 +3646,7 @@ async function analyzePatterns(mode) {
     return;
   }
 
-  feedbackEl.innerHTML = `<div class="fb loading"><div class="spin"></div>Analyzing ${isSports ? 'sports' : 'health'} patterns…</div>`;
+  feedbackEl.innerHTML = `<div class="fb loading"><div class="spin"></div>Comparing recent ${isSports ? 'sports-context' : 'signal'} readings…</div>`;
   resultEl.innerHTML = '';
 
   try {
@@ -2815,7 +3670,78 @@ async function analyzePatterns(mode) {
 }
 
 function renderPatternResult(data, mode, containerId){
-  const isSports = mode === 'sports';
+  const container = document.getElementById(containerId);
+  const s = data.summary || {};
+  const state = s.pattern_state || {};
+  const stateColors = {
+    calm: '#00f5a0',
+    active: '#00d4ff',
+    recovery: '#9b8cff',
+    mixed: '#ffb830',
+    possible_risk: '#ff647c',
+    insufficient: '#7fa8c4'
+  };
+  const stateThemes = {
+    calm: { tone: 'green', icon: '&#9673;', pulse: 'pulse-green' },
+    active: { tone: 'cyan', icon: '&#9650;', pulse: 'pulse-cyan' },
+    recovery: { tone: 'purple', icon: '&#8635;', pulse: 'pulse-purple' },
+    mixed: { tone: 'amber', icon: '&#8644;', pulse: '' },
+    possible_risk: { tone: 'red', icon: '!', pulse: 'pulse-red' },
+    insufficient: { tone: 'gray', icon: '?', pulse: '' }
+  };
+  const stateOptions = [
+    ['calm', 'Calm / stable'],
+    ['active', 'Active / elevated'],
+    ['recovery', 'Recovery / settling'],
+    ['mixed', 'Mixed / changing'],
+    ['possible_risk', 'Possible risk'],
+    ['insufficient', 'Insufficient data']
+  ];
+  const stateColor = stateColors[state.key] || stateColors.insufficient;
+  const stateTheme = stateThemes[state.key] || stateThemes.insufficient;
+  const stateReasons = Array.isArray(state.reasons) ? state.reasons : [];
+  const comparisons = Array.isArray(s.comparisons) ? s.comparisons : [];
+  const rows = comparisons.map(item => `
+    <div class="history-row">
+      <span><strong>${esc(item.label)}:</strong> ${esc(item.current)} ${esc(item.unit || '')}</span>
+      <span><strong>Reference mean:</strong> ${esc(item.reference)} ${esc(item.unit || '')} · Δ ${esc(item.difference)} ${esc(item.unit || '')} (${esc(item.reference_session_count)} sessions)</span>
+    </div>`).join('');
+  const missing = Array.isArray(s.missing_information) ? s.missing_information : [];
+  container.innerHTML = `
+    <div class="pattern-card">
+      <div class="status-block ${stateTheme.tone}" style="padding:28px 18px 22px;box-shadow:0 0 28px ${stateColor}12;">
+        <div style="font-family:var(--fm);font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--text3);margin-bottom:12px;">Longitudinal pattern state</div>
+        <div class="status-icon ${stateTheme.tone} ${stateTheme.pulse}" aria-hidden="true" style="font-size:3.2rem;">${stateTheme.icon}</div>
+        <div class="status-word ${stateTheme.tone}" style="font-size:1.75rem;">${esc(state.label || 'Insufficient data')}</div>
+        <div class="status-context" style="font-size:.86rem;line-height:1.55;max-width:620px;margin:10px auto 0;">${esc(state.summary || 'No longitudinal summary is available.')}</div>
+        <div style="margin-top:13px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;">
+          <span style="padding:4px 9px;border-radius:999px;border:1px solid ${stateColor}55;color:${stateColor};font-family:var(--fm);font-size:.72rem;">${esc(state.confidence || 'low')} confidence</span>
+          <span style="color:var(--text3);font-family:var(--fm);font-size:.72rem;">${esc(state.comparable_measurements || 0)} comparable measurements</span>
+        </div>
+        ${stateReasons.length ? `<div style="margin:14px auto 0;display:grid;gap:6px;max-width:720px;text-align:left;">${stateReasons.map(reason => `<div style="color:var(--text2);font-size:.82rem;line-height:1.45;">• ${esc(reason)}</div>`).join('')}</div>` : ''}
+        <div style="margin-top:11px;color:var(--text3);font-size:.74rem;line-height:1.45;">${esc(state.disclaimer || 'This state is descriptive only and is not a diagnosis.')}</div>
+      </div>
+      <div style="margin:12px 2px 0;display:flex;gap:7px;flex-wrap:wrap;justify-content:center;">${stateOptions.map(([key,label]) => `<span style="padding:5px 9px;border-radius:999px;border:1px solid ${stateColors[key]}${key === state.key ? '88' : '33'};background:${stateColors[key]}${key === state.key ? '18' : '08'};color:${stateColors[key]};font-family:var(--fm);font-size:.68rem;opacity:${key === state.key ? '1' : '.62'};">${esc(label)}</span>`).join('')}</div>
+      <div class="fb" style="display:block">
+        <strong>${esc(s.person || '')} · ${esc(s.status || 'Recent session comparison')}</strong>
+        <div style="margin-top:8px;color:var(--text2)">${esc(s.comparison_message || '')}</div>
+        <div style="margin-top:8px;color:var(--text2)">${esc(s.comparison_method || '')}</div>
+        <div style="margin-top:8px;color:var(--text2)">${esc(s.context_note || '')}</div>
+      </div>
+      <div class="info-box" style="margin-top:12px">
+        <div class="ib-title">Measurements and reference</div>
+        ${rows || '<div class="ib-item"><span>Measurements</span><strong>No comparable values were available.</strong></div>'}
+      </div>
+      <div class="validation-notice" style="margin-top:12px">
+        <strong>${esc(s.validation_status || 'Not independently validated')}</strong>
+        <div style="margin-top:6px">${esc(s.label_definition || '')}</div>
+      </div>
+      ${missing.length ? `<div class="info-box"><div class="ib-title">Missing information</div>${missing.map(item => `<div class="ib-item"><strong>${esc(item)}</strong></div>`).join('')}</div>` : ''}
+    </div>`;
+  return;
+
+    {
+    const isSports = mode === 'sports';
   const container = document.getElementById(containerId);
   const s = data.summary || {};
   let html = '';
@@ -3000,9 +3926,18 @@ function renderPatternResult(data, mode, containerId){
       }
     });
   }catch(err){ console.warn('pattern chart error', err); }
+  }
 }
 
 document.getElementById('historyBtn').addEventListener('click', loadHistory);
+document.getElementById('trendsLoadBtn').addEventListener('click', loadPersonalTrends);
+document.getElementById('baselineActionBtn').addEventListener('click', createOrRecalibrateBaseline);
+document.getElementById('trendsRange').addEventListener('change', () => {
+  if(document.getElementById('trendsPerson').value.trim()) loadPersonalTrends();
+});
+document.getElementById('trendsPerson').addEventListener('keydown', event => {
+  if(event.key==='Enter') loadPersonalTrends();
+});
 document.getElementById('goalsAddBtn').addEventListener('click', addDailyGoal);
 document.getElementById('goalsPerson').addEventListener('keydown', (event) => {
   if (event.key === 'Enter') addDailyGoal();
@@ -3011,10 +3946,7 @@ document.getElementById('goalsInput').addEventListener('keydown', (event) => {
   if (event.key === 'Enter') addDailyGoal();
 });
 window.addEventListener('DOMContentLoaded', () => {
-  bindPatternNameAgeFields();
-  refreshPatternNameLists();
-  loadHistory();
-  loadDailyGoals();
+  checkAccountSession();
 });
 </script>
 </body>
