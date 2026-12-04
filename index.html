@@ -888,9 +888,10 @@
     .trends-status-label { color:var(--text3); font-family:var(--fm); font-size:.65rem; text-transform:uppercase; letter-spacing:.09em; }
     .trends-status-value { color:var(--text); font-size:.86rem; margin-top:5px; line-height:1.45; }
     .trend-chart-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
-    .trend-chart-card { min-width:0; padding:14px; border-radius:14px; border:1px solid var(--border); background:var(--panel2); }
-    .trend-chart-title { font-family:var(--fm); color:var(--cyan); font-size:.78rem; margin-bottom:9px; }
-    .trend-chart-wrap { position:relative; height:250px; }
+    .trend-chart-card { min-width:0; padding:16px; border-radius:16px; border:1px solid var(--border); background:linear-gradient(155deg,var(--panel2),var(--panel)); }
+    .trend-chart-title { color:var(--text2); font-size:.82rem; font-weight:600; }
+    .trend-chart-value { color:var(--text); font:700 1.35rem var(--fm); margin:5px 0 10px; min-height:1.6em; }
+    .trend-chart-wrap { position:relative; height:206px; }
     .trend-empty { display:none; height:100%; align-items:center; justify-content:center; text-align:center; color:var(--text3); font-size:.78rem; line-height:1.5; padding:18px; }
     .trend-comparison { margin-top:14px; padding:14px; border-radius:13px; border:1px solid rgba(0,245,160,.18); background:rgba(0,245,160,.04); }
     .trend-comparison-title { color:var(--green); font-family:var(--fm); font-size:.75rem; margin-bottom:9px; }
@@ -1713,15 +1714,18 @@
     <div class="trend-feedback" id="trendsFeedback">Select a person and matching activity context to load measurements.</div>
     <div class="trend-chart-grid">
       <div class="trend-chart-card">
-        <div class="trend-chart-title">Heart Rate Trend · bpm</div>
+        <div class="trend-chart-title">Heart rate</div>
+        <div class="trend-chart-value" aria-label="Latest heart rate in selected activity" id="heartRateTrendChartValue">—</div>
         <div class="trend-chart-wrap"><canvas id="heartRateTrendChart"></canvas><div class="trend-empty" id="heartRateTrendEmpty"></div></div>
       </div>
       <div class="trend-chart-card">
-        <div class="trend-chart-title">RMSSD Trend · ms</div>
+        <div class="trend-chart-title">Heart rate variability · RMSSD</div>
+        <div class="trend-chart-value" aria-label="Latest RMSSD in selected activity" id="rmssdTrendChartValue">—</div>
         <div class="trend-chart-wrap"><canvas id="rmssdTrendChart"></canvas><div class="trend-empty" id="rmssdTrendEmpty"></div></div>
       </div>
       <div class="trend-chart-card">
-        <div class="trend-chart-title">Mean EDA Trend · recorded units</div>
+        <div class="trend-chart-title">Skin conductance · Mean EDA</div>
+        <div class="trend-chart-value" aria-label="Latest mean EDA in selected activity" id="edaTrendChartValue">—</div>
         <div class="trend-chart-wrap"><canvas id="edaTrendChart"></canvas><div class="trend-empty" id="edaTrendEmpty"></div></div>
       </div>
     </div>
@@ -1801,6 +1805,21 @@
       </div>
     </div>
     <div id="patternsFeedback"></div>
+    <div class="trend-chart-card" style="margin:14px 0">
+      <div class="trend-chart-title">Heart rate pattern vs. personal baseline</div>
+      <p class="trend-feedback">Enter a person above and select the activity used to create their baseline. Each dot is one recording.</p>
+      <div class="trends-controls">
+        <select id="patternBaselineActivity" aria-label="Baseline activity"></select>
+        <select id="patternBaselineSport" aria-label="Baseline sport"></select>
+        <button id="patternBaselineLoad" type="button" class="run-btn">Show baseline chart</button>
+      </div>
+      <div id="patternBaselineChartValue" class="trend-chart-value" aria-label="Latest heart rate">—</div>
+      <div class="trend-chart-wrap" id="patternBaselinePlot" hidden>
+        <canvas id="patternBaselineChart" aria-label="Heart rate recordings and personal baseline"></canvas>
+        <div class="trend-empty" id="patternBaselineEmpty"></div>
+      </div>
+      <div id="patternBaselineFeedback" class="trend-feedback" role="status">Use Personal Physiological Trends in Analyze to create a baseline.</div>
+    </div>
     <div id="patternsPatternResult" style="margin:14px 0 20px"></div>
   </section>
 
@@ -2987,13 +3006,17 @@ function destroyPersonalTrendChart(canvasId){
   }
 }
 
-function renderPersonalTrendChart({canvasId, emptyId, metric, label, unit, records, baseline}){
+function renderPersonalTrendChart({canvasId, emptyId, metric, label, unit, records, baseline, dotsOnly=false, onSelect=renderSelectedTrendRecord}){
   destroyPersonalTrendChart(canvasId);
   const canvas = document.getElementById(canvasId);
   const empty = document.getElementById(emptyId);
   const comparablePoints = buildTrendPoints(records, metric, true);
   const otherContextPoints = buildTrendPoints(records, metric, false);
   const allPoints = [...comparablePoints, ...otherContextPoints].sort((a,b) => a.x-b.x);
+  const latest = comparablePoints[comparablePoints.length - 1];
+  const latestValue = document.getElementById(`${canvasId}Value`);
+  latestValue.textContent = latest ? `${Number(latest.y.toFixed(3))} ${unit}` : '—';
+  latestValue.title = latest ? 'Latest reading in the selected activity and date range' : 'No reading for the selected activity and date range';
   if(!allPoints.length){
     canvas.style.display='none';
     empty.style.display='flex';
@@ -3008,15 +3031,15 @@ function renderPersonalTrendChart({canvasId, emptyId, metric, label, unit, recor
   const datasets=[];
   if(comparablePoints.length){
     datasets.push({
-      label:`${label} · selected context`, data:comparablePoints, parsing:false,
-      borderColor:'#00d4ff', backgroundColor:'rgba(0,212,255,.16)',
-      pointBackgroundColor:'#00f5a0', pointBorderColor:'#00d4ff', pointRadius:4,
-      pointHoverRadius:6, borderWidth:2, tension:.2, spanGaps:false
+      label:'Selected activity', data:comparablePoints, parsing:false,
+      borderColor:'#40d6fa', backgroundColor:'rgba(64,214,250,.08)',
+      pointBackgroundColor:'#40d6fa', pointRadius:3, pointHitRadius:12,
+      pointHoverRadius:6, borderWidth:2, showLine:!dotsOnly, fill:dotsOnly ? false : 'start', spanGaps:false
     });
   }
   if(otherContextPoints.length){
     datasets.push({
-      label:`${label} · other context`, data:otherContextPoints, parsing:false,
+      label:'Other activity', data:otherContextPoints, parsing:false,
       borderColor:'rgba(127,168,196,.35)', backgroundColor:'rgba(127,168,196,.16)',
       pointBackgroundColor:'#7fa8c4', pointBorderColor:'#7fa8c4', pointStyle:'triangle',
       pointRadius:5, pointHoverRadius:7, borderWidth:0, showLine:false
@@ -3025,9 +3048,8 @@ function renderPersonalTrendChart({canvasId, emptyId, metric, label, unit, recor
   if(hasBaseline){
     let minX=allPoints[0].x, maxX=allPoints[allPoints.length-1].x;
     if(minX===maxX){ minX-=43200000; maxX+=43200000; }
-    const baselineLabel=baselineValue.toFixed(3).replace(/\.?0+$/,'');
     datasets.push({
-      label:`Personal baseline · ${baselineLabel} ${unit}`,
+      label:'Baseline',
       data:[{x:minX,y:baselineValue,is_baseline:true},{x:maxX,y:baselineValue,is_baseline:true}],
       parsing:false, borderColor:'#00f5a0', backgroundColor:'transparent',
       borderDash:[7,5], borderWidth:1.5, pointRadius:0, tension:0
@@ -3046,10 +3068,10 @@ function renderPersonalTrendChart({canvasId, emptyId, metric, label, unit, recor
         });
         if(!selected) return;
         const raw=chart.data.datasets[selected.datasetIndex].data[selected.index];
-        renderSelectedTrendRecord(raw.record,baseline);
+        onSelect(raw.record,baseline);
       },
       plugins:{
-        legend:{display:true,labels:{color:'#7fa8c4',boxWidth:10,font:{size:10}}},
+        legend:{position:'bottom',labels:{color:'#91acc1',boxWidth:14,boxHeight:2,padding:10,font:{size:10}}},
         tooltip:{callbacks:{
           title(items){
             const raw=items?.[0]?.raw;
@@ -3070,8 +3092,8 @@ function renderPersonalTrendChart({canvasId, emptyId, metric, label, unit, recor
         }}
       },
       scales:{
-        x:{type:'linear',grid:{color:'rgba(255,255,255,.035)'},ticks:{color:'#5a8aaa',maxTicksLimit:5,callback:value=>new Date(Number(value)).toLocaleDateString()}},
-        y:{title:{display:true,text:unit,color:'#5a8aaa'},grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5a8aaa'}}
+        x:{type:'linear',grid:{display:false},border:{display:false},ticks:{color:'#91acc1',maxTicksLimit:4,maxRotation:0,callback:value=>new Date(Number(value)).toLocaleDateString(undefined,{month:'short',day:'numeric'})}},
+        y:{border:{display:false},grid:{color:'rgba(145,172,193,.12)'},ticks:{color:'#91acc1',maxTicksLimit:4}}
       }
     }
   });
@@ -3616,6 +3638,67 @@ document.getElementById('sportsAge').addEventListener('input', validateSportsAge
 
 document.getElementById('sportsPatternBtn').addEventListener('click', () => analyzePatterns('sports'));
 document.getElementById('patternsBtn').addEventListener('click', () => analyzePatterns('patterns'));
+
+for (const [source, target] of [['trendsActivity', 'patternBaselineActivity'], ['trendsSport', 'patternBaselineSport']]) {
+  const options = document.getElementById(source).options;
+  document.getElementById(target).append(...Array.from(options, option => option.cloneNode(true)));
+}
+document.getElementById('patternBaselineLoad').addEventListener('click', loadPatternBaselineChart);
+
+async function loadPatternBaselineChart() {
+  const { person, personOk } = validatePatternName('patterns');
+  const feedback = document.getElementById('patternBaselineFeedback');
+  const plot = document.getElementById('patternBaselinePlot');
+  const button = document.getElementById('patternBaselineLoad');
+  plot.hidden = true;
+  document.getElementById('patternBaselineChartValue').textContent = '—';
+  destroyPersonalTrendChart('patternBaselineChart');
+  if (!personOk) {
+    feedback.textContent = 'Enter a person name above to see their recordings.';
+    return;
+  }
+
+  const params = new URLSearchParams({
+    person,
+    activity: document.getElementById('patternBaselineActivity').value,
+    sport: document.getElementById('patternBaselineSport').value,
+    range: 'all'
+  });
+  button.disabled = true;
+  feedback.textContent = 'Loading recordings…';
+  try {
+    const response = await fetch(`/physiological-trends?${params}`);
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || 'Could not load recordings.');
+    const records = data.records.filter(record => record.comparable_context && Number.isFinite(record.heart_rate));
+    const reference = data.baseline?.values?.heart_rate;
+    if (!records.length) {
+      feedback.textContent = 'No valid heart rate recordings with timestamps for this activity.';
+      return;
+    }
+    plot.hidden = false;
+    renderPersonalTrendChart({
+      canvasId: 'patternBaselineChart', emptyId: 'patternBaselineEmpty', metric: 'heart_rate',
+      label: 'Heart rate', unit: 'bpm', records, baseline: data.baseline, dotsOnly: true,
+      onSelect(record) {
+        const reading = `${formatStoredTimestamp(record.recording_timestamp)} · ${record.heart_rate} bpm`;
+        if (!Number.isFinite(reference)) {
+          feedback.textContent = `${reading} · No heart rate baseline saved for this activity.`;
+          return;
+        }
+        const difference = Number((record.heart_rate - reference).toFixed(3));
+        feedback.textContent = `${reading} · Baseline ${reference} bpm · Difference ${difference > 0 ? '+' : ''}${difference} bpm`;
+      }
+    });
+    feedback.textContent = Number.isFinite(reference)
+      ? `Dashed line: ${reference} bpm baseline. Select a dot to see the difference.`
+      : 'No heart rate baseline saved for this activity. Create one in Personal Physiological Trends.';
+  } catch (error) {
+    feedback.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
 
 async function analyzePatterns(mode) {
   const isSports = mode === 'sports';
