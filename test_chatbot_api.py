@@ -58,6 +58,19 @@ class ChatbotApiTest(unittest.TestCase):
                     module.generate_chatbot_response("Tell me a joke")
         urlopen.assert_not_called()
 
+    def test_chat_requires_explicit_consent_and_private_responses_are_not_cached(self):
+        module = self.app_module
+        with module.app.test_client() as client, patch.object(module, "generate_chatbot_response", return_value="Hello") as provider:
+            payload = {"person": "test", "message": "Say hello"}
+            rejected = client.post("/chat", json=payload)
+            self.assertEqual(rejected.status_code, 400)
+            self.assertEqual(rejected.headers["Cache-Control"], "no-store")
+            self.assertEqual(client.post("/clear-history", headers={"Sec-Fetch-Site": "cross-site"}).status_code, 403)
+            provider.assert_not_called()
+            allowed = client.post("/chat", json={**payload, "consent_to_external_processing": True})
+            self.assertEqual(allowed.status_code, 200)
+            provider.assert_called_once_with("Say hello")
+
 
 if __name__ == "__main__":
     unittest.main()

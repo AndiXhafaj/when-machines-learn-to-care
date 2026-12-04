@@ -450,6 +450,8 @@ def current_user_id() -> Optional[int]:
 
 @app.before_request
 def ensure_browser_history_owner():
+    if request.method not in {"GET", "HEAD", "OPTIONS"} and request.headers.get("Sec-Fetch-Site") in {"cross-site", "same-site"}:
+        return jsonify({"ok": False, "error": "Submit this request from the app."}), 403
     if request.path.startswith("/auth/") and request.path != "/auth/status":
         return jsonify({"ok": False, "error": "Account sign-in is disabled."}), 404
     if request.path in {"/", "/disclaimer", "/privacy-security"} or request.endpoint in {None, "static"}:
@@ -473,6 +475,16 @@ def ensure_browser_history_owner():
     session["browser_guest"] = True
     session["display_name"] = "Browser visitor"
     return None
+
+
+@app.after_request
+def protect_private_responses(response):
+    if request.endpoint != "static":
+        response.headers["Cache-Control"] = "no-store"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN" if request.endpoint == "privacy_security" else "DENY"
+    return response
 
 
 @app.route("/auth/status", methods=["GET"])
@@ -4365,6 +4377,8 @@ def chat():
     """OpenRouter chatbot for general, non-clinical conversations."""
     try:
         data = request.get_json(silent=True) or {}
+        if data.get("consent_to_external_processing") is not True:
+            return jsonify({"ok": False, "error": "Confirm OpenRouter processing before sending a message."}), 400
         person = str(data.get("person") or "").strip()
         user_message = str(data.get("message") or "").strip()
         
@@ -4384,7 +4398,7 @@ def chat():
         context = build_chatbot_context(person, user_id, age, gender, sport, activity)
         bot_response = generate_chatbot_response(user_message)
         
-        save_chat_message(person, user_message, bot_response, user_id, context_data={"age": age, "sport": sport, "activity": activity})
+        save_chat_message(person, user_message, bot_response, user_id)
         
         return jsonify({
             "ok": True,
@@ -4487,7 +4501,7 @@ def delete_account_saved_data():
         conn.close()
         raise
     conn.close()
-    return jsonify({"ok": True, "message": "Your saved analyses, chats, and goals have been deleted. Your account remains active."})
+    return jsonify({"ok": True, "message": "Your saved analyses, baselines, chats, and goals have been deleted."})
 
 
 @app.route("/account/delete", methods=["POST"])
@@ -5651,6 +5665,7 @@ def clear_history_route():
         user_id = int(session["user_id"])
         cursor.execute("DELETE FROM analysis_result WHERE user_id = ?", (user_id,))
         cursor.execute("DELETE FROM analysis_session WHERE user_id = ?", (user_id,))
+        cursor.execute("DELETE FROM personal_baseline WHERE user_id = ?", (user_id,))
         conn.commit()
         conn.close()
         

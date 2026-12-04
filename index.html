@@ -2164,6 +2164,7 @@ async function sendChatMessage() {
     return;
   }
   
+  if (!window.confirm('Send this message to OpenRouter for AI processing? The app saves the message and reply in your chat history. Leave out names, recordings, and other private information.')) return;
   addUserMessage(msg);
   input.value = '';
   sendBtn.disabled = true;
@@ -2178,10 +2179,7 @@ async function sendChatMessage() {
       body: JSON.stringify({
         person: chatbotContext.person,
         message: msg,
-        age: chatbotContext.age || 0,
-        gender: chatbotContext.gender || '',
-        sport: chatbotContext.sport || '',
-        activity: chatbotContext.activity || '',
+        consent_to_external_processing: true,
       }),
     });
     
