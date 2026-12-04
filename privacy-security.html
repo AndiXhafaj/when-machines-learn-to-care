@@ -92,7 +92,7 @@
     <h2>Privacy, in brief</h2>
     <ul>
       <li>Your saved history is linked to this browser by a cookie. Clearing the cookie or switching browsers starts a new history.</li>
-      <li>Your password is stored as a one-way hash, not as readable text.</li>
+      <li>Browser history works without an email or password.</li>
       <li>Share only recordings and details needed for your use; remove names or other identifiers when they are not needed.</li>
       <li>You can delete saved account data or delete your account below. Server operators may control backups and infrastructure logs.</li>
     </ul>
@@ -103,7 +103,7 @@
     <div class="grid">
       <div><strong>Account details</strong><p>Email, username, display name, account role, creation time, and a one-way password hash. The app does not store your readable password.</p></div>
       <div><strong>Analysis history</strong><p>Derived ECG/EDA measurements and scores, signal comparison results and explanations, timestamps, file names, person labels, selected folder paths, and session summaries. Uploaded source files are not retained as analysis history.</p></div>
-      <div><strong>Chat and goals</strong><p>Your chat messages, generated replies, limited context such as age/sport/activity when provided, and saved daily goals.</p></div>
+      <div><strong>Chat and goals</strong><p>Your chat messages, generated replies, and saved daily goals. Older chats may still have saved age, sport, or activity context. Pattern profiles are stored in this browser.</p></div>
       <div><strong>Password-reset data</strong><p>A hash of a one-time reset code and its expiry/attempt metadata, when email reset is configured. A code is valid for 10 minutes; expired metadata may remain until it is replaced or deleted.</p></div>
     </div>
     <p>Existing anonymous records are left unassigned; they are not automatically attached to a new account.</p>
@@ -114,7 +114,7 @@
     <p><strong>Current database:</strong> {{ database_location }}</p>
     <p>With local development storage, the database is a SQLite file on the app server. With PostgreSQL, the server operator chooses the hosting provider and region. This page cannot identify the operator's provider, region, access policies, or backup schedule. Ask the operator for those details before submitting sensitive data.</p>
     <p>When you upload a text recording, the server makes a temporary working copy and attempts to remove that copy after processing. If cleanup fails, the server logs the failure and the operator may need to remove the temporary files. Analysis results and derived measurements are saved to the database. Folder-based analysis reads files accessible to the app server and saves derived results; it does not copy those source files into the database.</p>
-    <p>Chat prompts are sent over HTTPS to OpenRouter for processing by the configured AI model and are also saved in your chat history. The app sends the prompt and its instructions, not physiological measurements or profile context, to OpenRouter. OpenRouter's own processing and retention terms apply. Avoid including sensitive or identifying information in prompts.</p>
+    <p>The chat asks for permission before each message. After you confirm, the app may send the message text and chatbot instructions to OpenRouter over HTTPS. Any private information you type into the message is part of that text. The app saves successful messages and replies in your chat history. OpenRouter's processing and retention terms apply to messages it receives.</p>
     <p>Account sessions use a signed, HTTP-only, SameSite cookie. Secure-cookie behavior depends on the server's <code>SESSION_COOKIE_SECURE</code> configuration. Database transport encryption and protection of backups depend on the server/database operator's configuration.</p>
     <p>Server and hosting logs may also contain operational request or error metadata; their contents and retention are controlled by the operator.</p>
   </section>
@@ -208,6 +208,7 @@ async function submitDeletion(form, endpoint) {
     });
     const data = await response.json();
     if (!response.ok || !data.ok) throw new Error(data.error || 'Deletion failed.');
+    localStorage.removeItem('physioPatternProfiles');
     message.textContent = data.message;
     form.reset();
     if (endpoint === "{{ url_for('delete_account') }}") {
