@@ -1,0 +1,94 @@
+:root{--text3:#97afc9;--text2:#afc6dc;--text:#eaf6ff;--fd:system-ui,sans-serif;--fb:system-ui,sans-serif;--fm:ui-monospace,monospace;--cyan:#73dfff;--green:#52efc5;--panel:#0a1526;--border:#22384e}
+[hidden],#printArea{display:none!important}
+body{font-size:16px;background:radial-gradient(ellipse 100% 620px at 38% 0,#0c283f,transparent),#050d18}
+body::after{display:none}
+.page{max-width:1240px}
+.hero{padding:24px 0 21px;margin-bottom:20px}
+.hero-inner{gap:15px;position:relative}
+.hero-title{font-size:clamp(21px,2.6vw,30px);color:#f0faff;font-weight:700;letter-spacing:-.04em;text-shadow:none}
+.hero-sub,.sys-pill{font-size:13px}
+.hero-left{margin-right:auto;gap:14px}
+.hero-sub{margin-top:8px}
+.section-menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.section-btn{padding:17px 14px;min-width:0;min-height:78px;max-width:none;border-radius:14px;font-family:var(--fb)}
+.section-btn .section-label{font-size:16px;text-transform:none;letter-spacing:-.02em}
+.section-btn .section-desc{font-size:13px}
+.section-btn.on{background:linear-gradient(115deg,#10405a,#0e263d);box-shadow:inset 0 -2px #62e4f9}
+.section-icon{font-size:24px}
+.dash-start{gap:18px;padding:19px 20px}
+.dash-start strong{font-size:22px;letter-spacing:-.025em}
+.dash-start small{font-size:15px}
+.examples{display:flex;gap:9px;flex-wrap:wrap}
+.examples button,.privacyLink,.folderpick{font-size:14px;font-weight:600;cursor:pointer}
+#dashboardExample,.folderpick{color:#c6f5ff;border:1px solid #39748b;border-radius:9px;background:#102f45;padding:10px 15px}
+#trainSample{background:var(--green)}
+.privacyLine,.notice{margin:8px 0;color:var(--text2);font-size:14px}
+.privacyLink{border:none;color:var(--cyan);background:none}
+.privacyLink:hover{text-decoration:underline}
+.notice{margin-bottom:14px}
+.upload-actions{flex-wrap:wrap;gap:10px}
+.upload-hint{margin-right:auto}
+.ipanel.on{padding:20px}
+#biContext>div:first-of-type{display:grid!important;grid-template-columns:1fr 1fr 1.5fr 1.2fr}
+#biContext>div:first-of-type>*{width:100%;min-width:0!important;font:15px var(--fb)}
+.drop-zone{padding:21px}
+.drop-zone p{max-width:770px;margin:10px auto;font-size:15px}
+.drop-icon{font-size:30px}
+.drop-title{font-family:var(--fb);font-size:18px}
+.run-btn{font:600 14px var(--fb);letter-spacing:0;text-transform:none;white-space:normal}
+select,.lab-field select,.lab-replay select,#sessionDashboard select{appearance:none;padding-right:34px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='m2 2 5 5 5-5' fill='none' stroke='%2393c2de' stroke-width='2'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important}
+.lab-replay select{width:72px}
+#engineState{position:fixed;z-index:900;bottom:16px;left:50%;transform:translateX(-50%);width:max-content;max-width:84vw;background:#0e3044;color:#c7f4ff;border:1px solid #258dbe;border-radius:14px;padding:12px 18px;font-size:15px;box-shadow:0 10px 28px #010914cb}
+.infoPanel{margin:auto;width:min(92%,620px);padding:24px;border:1px solid #375472;border-radius:20px;background:#0a1526;color:var(--text);line-height:1.55}
+.infoPanel p{margin:15px 0;overflow-wrap:anywhere}
+.infoPanel::backdrop{background:#030a16bb;backdrop-filter:blur(5px)}
+#chatLog{max-height:40vh;overflow:auto}
+#ask{display:flex;gap:8px}
+#ask input{flex:1;min-width:0;padding:12px;background:#172d48;border:1px solid #426685;color:#fff;border-radius:10px}
+.chatbot-button{bottom:10px;right:10px;width:42px;height:42px;font-size:21px}
+@media(max-width:930px){.section-menu{grid-template-columns:1fr 1fr}.hero-left{width:100%}.hero{padding:16px 0}.section-btn{max-width:none}.hero-left img{width:50px;height:50px}#biContext>div:first-of-type{grid-template-columns:1fr 1fr}}
+@media(max-width:580px){.page{padding-inline:13px}.section-menu{gap:7px}.section-btn{padding:10px;min-height:54px;gap:6px}.section-btn .section-label{font-size:14px}.section-btn .section-desc{display:none}.hero-sub{font-size:12px;letter-spacing:0}.hero-inner{gap:10px}.hero-title{font-size:20px}.sys-pill{font-size:12px;padding:6px 10px}.examples{width:100%}.examples button{flex:1;padding:10px 6px}.dash-start,.ipanel.on,.drop-zone{padding:14px}.upload-actions>*{flex:auto;text-align:center}.upload-hint{width:100%}.section-btn .section-icon{font-size:17px}.lab-title h2{font-size:26px}.chatbot-button{width:36px;height:36px;right:5px;bottom:5px;animation:none}.hero{overflow:visible;clear:both}.page,.hero,.hero-inner{overflow-wrap:anywhere}.history-controls,.goals-form{flex-wrap:wrap}.history-controls>*{max-width:100%}}
+@media print{body>*:not(#printArea),body::before,body::after{display:none!important}body,#printArea{display:block!important;color:black!important;background:white!important;font:12pt/1.5 system-ui}#printArea section{break-inside:avoid;margin-top:20px;border-top:1px solid #999;padding-top:10px}#printArea h2{font-size:16pt}}
+#chatbotFab{padding:0;color:#e8feff;cursor:pointer}
+#chatWindow{max-height:88dvh;overflow:auto}
+#chatWindow h2{font:650 24px/1.25 var(--fb);margin:5px 0}
+#chatWindow small{color:#abc2dc;font:14px/1.55 var(--fb)}
+#chatWindow .careLabel{color:#70dfed;font:600 11px var(--fm);letter-spacing:.08em}
+.careTips{display:grid;gap:6px}
+.careTips details{background:#10253b;border:1px solid #23425e;border-radius:11px}
+.careTips summary{color:#c5edf7;cursor:pointer;padding:11px 14px;font:600 15px/1.4 var(--fb)}
+#chatWindow .careTips p{margin:0;padding:0 14px 14px;color:#bbd1e8}
+#chatWindow{width:min(94%,610px);padding:clamp(16px,4vw,26px);font:16px/1.55 var(--fb);background:linear-gradient(150deg,#10263f,#091422 44%);border-color:#305570}
+#chatWindow[open]{display:flex;flex-direction:column;gap:10px}
+#chatWindow>.joke-another{position:absolute;top:15px;right:15px}
+#chatWindow .careLabel{padding-right:68px}
+#chatWindow h2,#chatWindow #chatIntro p,#chatWindow #chatState{margin:0}
+#chatTopics{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#chatTopics button{color:#e4f6ff;background:#132d47;border:1px solid #335773;border-radius:22px;font:500 14px var(--fb);padding:9px 12px;cursor:pointer}
+#chatTopics button:hover,#chatTopics button:focus-visible{background:#164252;border-color:#66ddda}
+#careHelp{flex-shrink:0;color:#acc7de;font-size:14px}
+#careHelp>summary{cursor:pointer;padding:5px 0}
+#careHelp[open]{max-height:30dvh;overflow:auto}
+#chatState{font-size:14px;color:#8ee9eb}
+#chatState:empty,#chatLog:empty{display:none}
+#chatLog{position:relative;max-height:46dvh;min-height:110px;overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin;scrollbar-color:#40617b transparent;overflow-wrap:anywhere}
+#chatLog section+section{margin-top:20px}
+.careQuestion{width:fit-content;max-width:90%;margin:0 0 12px auto;border-radius:17px 17px 4px 17px;padding:10px 15px;background:#174465;color:#edf9ff}
+.careAnswer{padding:15px 18px;border-radius:4px 18px 18px;background:#102338;color:#d6e7fa;line-height:1.65}
+#chatWindow .careAnswer small,.careAnswer strong{color:#80efe2;font-weight:650}
+#chatWindow .careAnswer p,.careAnswer ul,.careAnswer ol{margin:8px 0 0}
+.careAnswer ul,.careAnswer ol{padding-left:23px}
+.careAnswer li+li{margin-top:6px}
+.careAnswer li::marker{color:#76dcd1}
+#ask input{font:16px var(--fb)}
+#ask button{background:#69e2cf;color:#041c28;padding:10px 17px}
+#chatWindow #chatNote{font-size:12px}
+#chatbotFab{width:54px;height:54px;background:transparent;border:0;border-radius:50%;box-shadow:0 4px 14px #0006}
+#chatbotFab img{display:block;width:100%;height:100%}
+#chatbotFab:hover,#chatbotFab:focus-visible{box-shadow:0 0 18px #31decf66;outline:2px solid #80efe2;outline-offset:2px}
+.kreshnikHeader{display:flex;align-items:center;gap:13px;padding-right:56px}
+#chatWindow .kreshnikHeader .careLabel{padding:0}
+#chatWindow .kreshnikHeader h2{margin:0;font-size:26px}
+#chatWindow .careAnswer small{display:flex;align-items:center;gap:7px}
+#chatWindow .careAnswer small::before{content:"";width:29px;height:29px;background:url('/static/kreshnik.svg') center/contain no-repeat}
+@media(max-width:580px){#chatbotFab{width:44px;height:44px}.kreshnikHeader img{width:48px;height:48px}}

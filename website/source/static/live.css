@@ -1,0 +1,54 @@
+#sectionLivePanel{--line:#27405b;--ink:#ebf6ff;--muted:#a6bed6;color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+#sectionLivePanel [hidden]{display:none!important}
+#sectionLivePanel :is(h2,h3,p){margin:0}
+#sectionLivePanel h2{font:700 clamp(24px,3vw,33px)/1.24 system-ui;letter-spacing:-.04em}
+#sectionLivePanel h3{font:650 17px/1.4 system-ui}
+#sectionLivePanel p,#sectionLivePanel small,#sectionLivePanel li,.lv-foot{color:var(--muted);font-size:14px}
+#sectionLivePanel p{margin-top:9px}
+.lv-head,.lv-line,.lv-row,.lv-foot,.lv-actions,.lv-readout{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lv-head{margin:22px 0 16px}
+.lv-readout{font:600 21px var(--fm);font-variant-numeric:tabular-nums}
+#lvBadge{border-radius:24px;padding:6px 12px;font:600 13px system-ui;background:#182b41;color:#b9cfe6}
+#lvBadge[data-state=live]{background:#0a392f;color:#65ffd6}
+#lvBadge[data-state=demo]{background:#302149;color:#e0c5ff}
+#lvBadge[data-state=error],#sectionLivePanel p.lv-error{color:#ffb3a8}
+.lv-box{border:1px solid var(--line);border-radius:17px;padding:16px 18px;min-width:0;background:#09172a}
+.lv-control{background:linear-gradient(125deg,#0c2636,#0b162a 70%)}
+.lv-row,.lv-actions{justify-content:flex-start;align-items:flex-end}
+.lv-row label{color:var(--muted);font-size:13px;font-weight:550;display:grid;gap:5px;min-width:0}
+#lvMap{display:contents}
+#lvCode,#lvAlias{width:150px}
+#sectionLivePanel :is(input,select),#sectionLivePanel :where(.lv-actions) button{height:40px;border-radius:9px;padding:0 12px;border:1px solid #34526f;background:#101f35;color:var(--ink);font:550 14px system-ui;max-width:100%;width:auto}
+#sectionLivePanel input:is(#lvCode,#lvAlias){width:155px}
+#sectionLivePanel button,#sectionLivePanel select,#sectionLivePanel summary{cursor:pointer}
+#sectionLivePanel button.lv-main{color:#04232e;background:#61dfef;border-color:#61dfef;font-weight:700}
+#sectionLivePanel #lvStop{background:#522537;color:#ffc1c8;border-color:#a0475c}
+.lv-actions{margin-left:auto;gap:8px}
+#sectionLivePanel :disabled{opacity:.65;cursor:default}
+#sectionLivePanel button:hover:enabled{filter:brightness(1.18)}
+#sectionLivePanel :focus-visible{outline:2px solid #78edff;outline-offset:3px}
+#sectionLivePanel summary,#sectionLivePanel a{color:#79e5ff;font-size:14px}
+#lvHelp{margin-top:7px}
+#lvHelp ol{margin:10px 0;padding-left:22px;max-width:86ch}
+#lvHelp li+li{margin-top:6px}
+.lv-layout{display:grid;grid-template-columns:minmax(290px, .8fr) minmax(0,1.7fr);gap:14px;margin:14px 0}
+.lv-body{display:flex;flex-direction:column}
+.lv-body .lab-stage{flex:1;margin:12px 0 0;height:auto;min-height:382px}
+.lv-body canvas{position:absolute;inset:0}
+.lv-body .lab-pin{pointer-events:none}
+.lv-body .lab-pin::before{transition:transform .1s linear}
+.lv-traces{display:grid;gap:12px;grid-auto-rows:1fr}
+.lv-trace{display:flex;flex-direction:column;gap:8px;padding:13px 16px;overflow:hidden}
+.lv-trace .lv-line{gap:8px;justify-content:flex-start}
+.lv-trace b{font:700 15px var(--fm);color:var(--signal)}
+.lv-trace output{margin-left:auto;font:600 16px var(--fm);color:var(--signal)}
+.lv-trace canvas{width:100%;height:clamp(80px,11vh,112px);flex:none;contain:size;min-height:74px;display:block;background:linear-gradient(#2b435e55 1px,transparent 1px),linear-gradient(90deg,#2b435e55 1px,transparent 1px),#061122;background-size:10% 25%;border-radius:6px}
+.lv-trace[data-off=true]{opacity:.58}
+#sectionLivePanel .lv-trace small{font-size:13px}
+#sectionLivePanel .lv-trace .lv-warn{color:#ffcc89}
+.lv-foot{margin-top:14px}
+.lv-save{border-color:#3c777f;background:#0a202e}
+.lv-save .lv-row{margin-top:10px}
+@media(min-width:931px){.page .section-menu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.page .section-menu .section-btn{min-width:0;padding:12px;gap:9px;max-width:none}}
+@media(max-width:930px){.page .section-menu .section-btn:last-child:nth-child(odd){grid-column:span 2}.lv-actions{margin-left:0}}
+@media(max-width:760px){.lv-layout{grid-template-columns:1fr}.lv-traces{grid-row:1}.lv-box{padding:13px}.lv-row{gap:8px}.lv-trace canvas{height:68px}.lv-readout{font-size:17px}.lv-body .lab-stage{min-height:360px}.lv-row label{flex:1 1 auto}.lv-actions{width:100%}.lv-actions button{flex:auto}.lv-foot{gap:5px}}

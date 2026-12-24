@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import io
+import fingerprint
+from coordinator import recording_summary, capture_windows, references, summarize
+from eeg_agent import analyze_eeg, compare_eeg
 import hashlib
 import hmac
 import argparse
@@ -72,9 +75,8 @@ app.config.update(
 )
 app.permanent_session_lifetime = timedelta(days=365)
 
-OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "").strip()
-OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "openai/gpt-4o-mini").strip()
-OPENROUTER_TIMEOUT_SECONDS = int(os.environ.get("OPENROUTER_TIMEOUT_SECONDS", "60"))
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
+GROQ_TIMEOUT_SECONDS = int(os.environ.get("GROQ_TIMEOUT_SECONDS", "60"))
 SMTP_HOST = os.environ.get("SMTP_HOST", "").strip()
 SMTP_PORT = int(os.environ.get("SMTP_PORT", "587"))
 SMTP_USERNAME = os.environ.get("SMTP_USERNAME", "").strip()
@@ -258,6 +260,7 @@ def init_database():
             ("recording_duration_seconds", "REAL"),
             ("activity", "TEXT"),
             ("sport", "TEXT"),
+            ("fingerprint_json", "TEXT"),
             ("quality_valid", "BOOLEAN"),
         ):
             cursor.execute(f"ALTER TABLE analysis_result ADD COLUMN IF NOT EXISTS {column} {column_type}")
@@ -408,6 +411,7 @@ def init_database():
             ("recording_duration_seconds", "REAL"),
             ("activity", "TEXT"),
             ("sport", "TEXT"),
+            ("fingerprint_json", "TEXT"),
             ("quality_valid", "INTEGER"),
         ):
             if column not in result_columns:
@@ -987,6 +991,21 @@ def save_analysis_session(session_id: str, summary: Dict[str, Any], user_id: int
     conn.close()
 
 
+def fingerprint_history(user_id, person):
+    """Pre-migration results have no reliable sensor identity, so skip them."""
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT fingerprint_json FROM analysis_result
+            WHERE user_id = ? AND person = ? AND fingerprint_json IS NOT NULL
+            ORDER BY id DESC
+        """, (user_id, person))
+        return [json.loads(row[0]) for row in cursor.fetchall()]
+    finally:
+        conn.close()
+
+
 def save_analysis_results(
     session_id: str,
     reports: List[Dict[str, Any]],
@@ -1008,8 +1027,8 @@ def save_analysis_results(
             (session_id, person, file_name, tag, status, confidence, decision_score,
              heart_rate, rmssd, sdnn, mean_eda, scr_per_min, recording_timestamp,
              recording_duration_seconds, activity, sport, quality_valid, ecg_score, eda_score,
-             interpretation, user_id)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             interpretation, user_id, fingerprint_json)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             session_id,
             r.get("person", "unknown"),
@@ -1017,7 +1036,7 @@ def save_analysis_results(
             r.get("tag", ""),
             r.get("result", {}).get("status", "UNKNOWN"),
             r.get("result", {}).get("confidence", 0.0),
-            r.get("result", {}).get("decision_score", 0.0),
+            (r.get("body_result") or r.get("result", {})).get("decision_score", 0.0),
             ecg_data.get("heart_rate_bpm"),
             ecg_data.get("rmssd_ms"),
             ecg_data.get("sdnn_ms"),
@@ -1036,6 +1055,7 @@ def save_analysis_results(
             sub_scores.get("eda_score", 0.0),
             r.get("interpretation", ""),
             user_id,
+            json.dumps(r["_profile"]) if r.get("_profile") else None,
         ))
     
     conn.commit()
@@ -1092,7 +1112,7 @@ def get_history(limit: int = 50, person: Optional[str] = None, user_id: Optional
             "display_status": {
                 "Signals differ from the comparison baseline": "Some measurements differ from reference",
                 "No notable difference from the comparison baseline": "No broad model deviation flagged",
-                "Insufficient data for comparison": "Could not compare this recording",
+                "Insufficient data for comparison": "Recording only · No model score",
             }.get(row[4], "Legacy unvalidated label suppressed" if legacy_label else row[4]),
             "confidence": row[5],
             "heart_rate": row[6],
@@ -1407,7 +1427,7 @@ SIGNAL_INTERPRETATION_PATTERN = re.compile(
 
 
 def generate_chatbot_response(user_message: str) -> str:
-    """Generate general, non-clinical answers with the configured OpenRouter model."""
+    """Generate general, non-clinical answers with the configured Groq model."""
     if EMERGENCY_REQUEST_PATTERN.search(user_message):
         return (
             "If you or someone else may be in immediate danger, contact your local emergency "
@@ -1425,13 +1445,16 @@ def generate_chatbot_response(user_message: str) -> str:
             "I can still help with general, non-medical questions."
         )
 
-    if not OPENROUTER_API_KEY:
-        raise ChatbotProviderError("Set OPENROUTER_API_KEY on the app server to enable chat.")
+    api_key = os.environ.get("GROQ_API_KEY", "").strip()
+    if not api_key:
+        raise ChatbotProviderError("Chat is not configured on this server.")
 
+    if api_key in user_message or api_key in GROQ_MODEL or not api_key.isascii() or any(c.isspace() for c in api_key):
+        raise ChatbotProviderError("Unable to send this message.")
     payload = {
-        "model": OPENROUTER_MODEL,
+        "model": GROQ_MODEL,
         "temperature": 0.4,
-        "max_tokens": 180,
+        "max_completion_tokens": 180,
         "messages": [
             {
                 "role": "system",
@@ -1455,36 +1478,36 @@ def generate_chatbot_response(user_message: str) -> str:
     }
     try:
         request_data = urllib.request.Request(
-            "https://openrouter.ai/api/v1/chat/completions",
+            "https://api.groq.com/openai/v1/chat/completions",
             data=json.dumps(payload).encode("utf-8"),
             headers={
-                "Authorization": f"Bearer {OPENROUTER_API_KEY}",
                 "Content-Type": "application/json",
             },
             method="POST",
         )
-        with urllib.request.urlopen(request_data, timeout=OPENROUTER_TIMEOUT_SECONDS) as response:
+        request_data.add_unredirected_header("Authorization", f"Bearer {api_key}")
+        with urllib.request.urlopen(request_data, timeout=GROQ_TIMEOUT_SECONDS) as response:
             result = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         raise ChatbotProviderError(
-            f"OpenRouter returned HTTP {exc.code}; check the API key, account limits, and configured model."
+            f"Groq returned HTTP {exc.code}; check the API key, account limits, and configured model."
         ) from exc
     except urllib.error.URLError as exc:
-        raise ChatbotProviderError("Cannot connect to OpenRouter. Check the app server's network connection.") from exc
+        raise ChatbotProviderError("Cannot connect to Groq. Check the app server's network connection.") from exc
     except TimeoutError as exc:
         raise ChatbotProviderError(
-            f"OpenRouter took longer than {OPENROUTER_TIMEOUT_SECONDS} seconds. Please try again."
+            f"Groq took longer than {GROQ_TIMEOUT_SECONDS} seconds. Please try again."
         ) from exc
-    except json.JSONDecodeError as exc:
-        raise ChatbotProviderError("OpenRouter returned an invalid response.") from exc
+    except (ValueError, UnicodeError) as exc:
+        raise ChatbotProviderError("Groq returned an invalid response.") from exc
 
     try:
-        answer = str(result["choices"][0]["message"]["content"] or "").strip()
+        answer = result["choices"][0]["message"]["content"]
     except (KeyError, IndexError, TypeError) as exc:
-        raise ChatbotProviderError("OpenRouter returned an unexpected response.") from exc
-    if not answer:
-        raise ChatbotProviderError("OpenRouter returned an empty response.")
-    return answer
+        raise ChatbotProviderError("Groq returned an unexpected response.") from exc
+    if not isinstance(answer, str) or not answer.strip() or api_key in answer:
+        raise ChatbotProviderError("Groq returned an unusable response.")
+    return answer.strip()
 
 
 def build_adaptive_feedback(
@@ -2796,6 +2819,7 @@ class SignalData:
     label: str
     column_index: int
     raw: np.ndarray
+    bits: Optional[int] = None
 
 
 @dataclass
@@ -2808,45 +2832,94 @@ class OpenSignalsData:
     signal_map: Dict[str, SignalData]
     matrix: np.ndarray
     recording_timestamp: Optional[str]
+    source_format: str = "OpenSignals TXT"
 
 
-# ============================================================
-# FILE PARSING
-# ============================================================
+def bitalino_row_layout(width, rate, layout):
+    """Headerless BITalino counts, with an explicit sample rate from the user."""
+    if str(rate) not in ("1", "10", "100", "1000"):
+        raise ValueError("Choose the BITalino sample rate for rows without an OpenSignals header.")
+    digital = ["nSeq", "I1", "I2", "O1", "O2"]
+    if width in (8, 11, 3):
+        pins = list(range(1, 7 if width == 11 else 4))
+        prefix = digital if width != 3 else []
+    elif width == 1 and layout in ("ecg1", "eda2", "eeg3"):
+        pins = [int(layout[-1])]
+        prefix = []
+    else:
+        raise ValueError("Use the full BITalino TXT header, 11 or 8 board columns, A1 A2 A3, or choose a single input for one column.")
+    labels = [f"A{i}" for i in pins]
+    sensors = {1:"ECGBIT", 2:"EDABITREV", 3:"EEGBITREV"}
+    return {"sampling rate":int(rate), "device":"bitalino", "column":prefix+labels,
+            "channels":pins, "label":labels, "sensor":[sensors.get(i,"RAW") for i in pins],
+            "resolution":([4,1,1,1,1] if prefix else []) + [10 if i<=4 else 6 for i in pins]}
 
-def parse_opensignals_file(file_path: str) -> OpenSignalsData:
-    if not os.path.exists(file_path):
-        raise FileNotFoundError(f"File not found: {file_path}")
 
-    header_json = None
-    data_lines: List[str] = []
-
-    with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
-        in_data = False
-        for line in f:
+def parse_opensignals_file(file_path: str, *, raw_rate=None, layout="auto") -> OpenSignalsData:
+    """Read BITalino OpenSignals v1 or explicitly configured raw board rows."""
+    header = None
+    data_lines = []
+    ended = False
+    commented = False
+    with open(file_path, "r", encoding="utf-8-sig", errors="replace") as f:
+        for line_no, line in enumerate(f,1):
             stripped = line.strip()
-            if stripped.startswith("# {") or stripped.startswith("#{"):
-                try:
-                    header_json = json.loads(stripped[2:].strip())
-                except json.JSONDecodeError as exc:
-                    raise ValueError(f"Could not parse OpenSignals JSON header: {exc}") from exc
-            elif stripped == "# EndOfHeader":
-                in_data = True
-            elif in_data and stripped:
-                data_lines.append(stripped)
+            if not stripped:
+                continue
+            if stripped.startswith("#"):
+                commented = True
+                comment = stripped[1:].strip()
+                if comment.startswith("{"):
+                    if header is not None or data_lines:
+                        raise ValueError("Use one BITalino recording per TXT file.")
+                    try:
+                        header = json.loads(comment)
+                    except json.JSONDecodeError as exc:
+                        raise ValueError("The OpenSignals JSON header is incomplete. Copy all header lines.") from exc
+                elif comment.lower() == "endofheader":
+                    ended = True
+                continue
+            data_lines.append((line_no,stripped))
 
-    if header_json is None:
-        raise ValueError("OpenSignals metadata header not found.")
     if not data_lines:
-        raise ValueError("No signal data found after # EndOfHeader.")
-
-    device_id = list(header_json.keys())[0]
-    meta      = header_json[device_id]
-
-    sampling_rate = int(meta["sampling rate"])
-    columns       = list(meta["column"])
-    labels        = list(meta["label"])
-    sensors       = list(meta["sensor"])
+        raise ValueError("No BITalino samples found. Include the numeric rows after # EndOfHeader.")
+    bare = header is None
+    if bare:
+        if commented:
+            raise ValueError("Missing OpenSignals device metadata. Include the complete header or only the numeric rows.")
+        width = len(data_lines[0][1].split())
+        meta = bitalino_row_layout(width,raw_rate,layout)
+    else:
+        if not ended or not isinstance(header,dict) or len(header)!=1:
+            raise ValueError("Include one OpenSignals device and the # EndOfHeader line.")
+        meta = next(iter(header.values()))
+        if not isinstance(meta,dict):
+            raise ValueError("Invalid OpenSignals device header.")
+    model = str(meta.get("device") or "").strip().lower()
+    if model and not model.startswith("bitalino"):
+        raise ValueError("This importer expects a BITalino board. Export the board's raw TXT in OpenSignals.")
+    source_format = ("BITalino raw rows" if bare else
+                     "BITalino Revolution" if model=="bitalino_rev" else
+                     "BITalino" if model else "OpenSignals TXT")
+    try:
+        sampling_rate = int(meta["sampling rate"])
+    except (KeyError, TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("Missing BITalino sample rate. Check the OpenSignals header.") from exc
+    if sampling_rate <= 0:
+        raise ValueError("Sampling rate must be greater than zero.")
+    columns = meta.get("column")
+    if not isinstance(columns,list) or not columns or not all(isinstance(c,str) for c in columns):
+        raise ValueError("The OpenSignals header needs a list of column names.")
+    columns = [c.strip() for c in columns]
+    if len(columns)!=len(set(columns)):
+        raise ValueError("Duplicate column names in the OpenSignals header.")
+    analog = [c for c in columns if re.fullmatch(r"A[1-6]",c)]
+    labels = list(meta.get("label") or analog)
+    sensors = list(meta.get("sensor") or [])
+    pins = meta.get("channels") or []
+    resolution = meta.get("resolution") or []
+    if not isinstance(resolution,list):
+        resolution = []
     recording_timestamp = None
     recording_date = str(meta.get("date") or "").strip()
     recording_time = str(meta.get("time") or "").strip()
@@ -2857,46 +2930,48 @@ def parse_opensignals_file(file_path: str) -> OpenSignalsData:
                 "%Y-%m-%d %H:%M:%S.%f" if "." in recording_time else "%Y-%m-%d %H:%M:%S",
             ).isoformat()
         except ValueError:
-            recording_timestamp = None
-
-    rows: List[List[float]] = []
-    expected_len = len(columns)
-    for line in data_lines:
+            pass
+    rows = []
+    for line_no,line in data_lines:
         parts = line.split()
-        if len(parts) < expected_len:
-            continue
+        if len(parts)!=len(columns):
+            raise ValueError(f"Row {line_no} has {len(parts)} columns. Expected {len(columns)}. Copy complete BITalino rows.")
         try:
-            rows.append([float(x) for x in parts[:expected_len]])
-        except ValueError:
+            rows.append([float(x) for x in parts])
+        except ValueError as exc:
+            raise ValueError(f"Row {line_no} is not numeric. Use space or tab separated BITalino TXT.") from exc
+    matrix = np.asarray(rows,dtype=np.float64)
+    if bare:
+        limits = np.exp2(meta["resolution"])-1
+        if not np.all(np.isfinite(matrix) & (matrix==np.floor(matrix)) & (matrix>=0) & (matrix<=limits)):
+            raise ValueError("Check BITalino raw counts. Use nSeq 0–15, digital pins 0 or 1, A1–A4 0–1023 and A5–A6 0–63.")
+
+    # OpenSignals can use a custom display label while the hardware pin stays A1–A6.
+    # Match by physical pin before using the header's sensor order.
+    signal_map = {}
+    for i,label in enumerate(labels):
+        label = str(label).strip()
+        pin = f"A{pins[i]}" if i<len(pins) and str(pins[i]) in ('1','2','3','4','5','6') else None
+        column = next((v for v in (pin,label) if v in columns and v not in ("nSeq","I1","I2","O1","O2")),None)
+        if column is None and len(analog)==len(labels):
+            column = analog[i]
+        if column is None:
             continue
-
-    if not rows:
-        raise ValueError("No valid numeric rows found.")
-
-    matrix = np.asarray(rows, dtype=np.float64)
-
-    signal_map: Dict[str, SignalData] = {}
-    for label, sensor_name in zip(labels, sensors):
-        if label not in columns:
-            continue
-        col_idx = columns.index(label)
-        signal_map[label] = SignalData(
-            sensor_name=str(sensor_name),
-            label=label,
-            column_index=col_idx,
-            raw=matrix[:, col_idx].copy(),
-        )
-
-    return OpenSignalsData(
-        file_path=file_path,
-        sampling_rate=sampling_rate,
-        columns=columns,
-        labels=labels,
-        sensors=sensors,
-        signal_map=signal_map,
-        matrix=matrix,
-        recording_timestamp=recording_timestamp,
-    )
+        physical = pin or column
+        col_idx = columns.index(column)
+        sensor = str(sensors[i] if i<len(sensors) else "RAW")
+        if sensor.upper() in ("RAW","") and label.upper() in ("EEG","ECG","EDA","GSR"):
+            sensor = label.upper()
+        index = col_idx if len(resolution)==len(columns) else i
+        bits = resolution[index] if len(resolution) in (len(columns),len(labels)) else None
+        bits = int(bits) if str(bits) in {"6","8","10","12","14","16"} else None
+        if model and not bits and physical in ("A1","A2","A3","A4","A5","A6"):
+            bits = 6 if physical in ("A5","A6") else 10
+        signal_map[physical] = SignalData(sensor_name=sensor,label=physical,column_index=col_idx,
+                                          bits=bits,raw=matrix[:,col_idx].copy())
+    return OpenSignalsData(file_path=file_path,sampling_rate=sampling_rate,columns=columns,
+        labels=list(signal_map),sensors=[s.sensor_name for s in signal_map.values()],
+        signal_map=signal_map,matrix=matrix,recording_timestamp=recording_timestamp,source_format=source_format)
 
 
 # ============================================================
@@ -2923,42 +2998,32 @@ def normalize_sensor_name(name: str) -> str:
     return name.strip().upper().replace(" ", "").replace("-", "").replace("_", "")
 
 
-def first_available_signal(parsed: OpenSignalsData, exclude: set) -> Optional[SignalData]:
-    for label in ["A1", "A2", "A3", "A4", "A5", "A6"]:
-        if label in exclude:
-            continue
-        if label in parsed.signal_map:
-            return parsed.signal_map[label]
-    return None
-
-
 def detect_sensors(parsed: OpenSignalsData) -> Dict[str, SignalData]:
     detected: Dict[str, SignalData] = {}
 
-    if CHANNEL_ECG and CHANNEL_ECG in parsed.signal_map:
-        detected["ECG"] = parsed.signal_map[CHANNEL_ECG]
-    if CHANNEL_EDA and CHANNEL_EDA in parsed.signal_map:
-        detected["EDA"] = parsed.signal_map[CHANNEL_EDA]
+    for sig in parsed.signal_map.values():
+        name = normalize_sensor_name(sig.sensor_name)
+        for kind in ("EEG", "ECG", "EDA"):
+            if kind in name or (kind == "EDA" and "GSR" in name):
+                detected.setdefault(kind, sig)
+                break
+    if detected:
+        return detected
+    if any(normalize_sensor_name(sig.sensor_name) != "RAW" for sig in parsed.signal_map.values()):
+        return detected
 
-    if "ECG" not in detected or "EDA" not in detected:
-        for sig in parsed.signal_map.values():
-            s = normalize_sensor_name(sig.sensor_name)
-            if "ECG" not in detected and "ECG" in s:
-                detected["ECG"] = sig
-            elif "EDA" not in detected and ("EDA" in s or "GSR" in s):
-                detected["EDA"] = sig
-
+    # Legacy files with only RAW channels. Never infer a mixed EEG montage.
     fname = os.path.basename(parsed.file_path).lower()
-    if "ECG" not in detected and "ecg" in fname:
-        candidate = first_available_signal(parsed, exclude=set())
-        if candidate is not None:
-            detected["ECG"] = candidate
-    if "EDA" not in detected and ("eda" in fname or "gsr" in fname):
-        exclude = {detected["ECG"].label} if "ECG" in detected else set()
-        candidate = first_available_signal(parsed, exclude=exclude)
-        if candidate is not None:
-            detected["EDA"] = candidate
-
+    if re.search(r"(^|[^a-z])eeg", fname):
+        if len(parsed.signal_map) != 1:
+            raise ValueError("Label the EEG channel in OpenSignals for multi-channel files.")
+        detected["EEG"] = next(iter(parsed.signal_map.values()))
+    elif len(parsed.signal_map) == 1 and any(k in fname for k in ("ecg", "eda", "gsr")):
+        detected["ECG" if "ecg" in fname else "EDA"] = next(iter(parsed.signal_map.values()))
+    else:
+        for kind, label in (("ECG", CHANNEL_ECG), ("EDA", CHANNEL_EDA)):
+            if label in parsed.signal_map and normalize_sensor_name(parsed.signal_map[label].sensor_name) == "RAW":
+                detected[kind] = parsed.signal_map[label]
     return detected
 
 
@@ -3060,6 +3125,7 @@ def process_ecg(raw: np.ndarray, fs: int) -> Dict[str, Any]:
         "ecg_std":         round(signal_std, 3),
         "rpeaks_per_min":  round(peaks_per_min, 3),
         "quality":         estimate_ecg_quality(norm, peaks, fs),
+        "_samples": peaks,
         "waveform":        downsample_signal(filtered, 500),
         "peak_indices":    [int(round(i / len(filtered) * 500)) for i in peaks.tolist()],
     }
@@ -3077,7 +3143,7 @@ def estimate_eda_quality(raw: np.ndarray, phasic: np.ndarray) -> str:
     return "good"
 
 
-def inspect_signal_input(raw: np.ndarray, fs: int, channel: str) -> Dict[str, Any]:
+def inspect_signal_input(raw: np.ndarray, fs: int, channel: str, bits=None) -> Dict[str, Any]:
     minimum_seconds = 5 if channel == "ECG" else 10
     duration_seconds = raw.size / fs if fs > 0 else 0.0
     issues: List[str] = []
@@ -3093,6 +3159,9 @@ def inspect_signal_input(raw: np.ndarray, fs: int, channel: str) -> Dict[str, An
     if raw.size and np.all(np.isfinite(raw)) and np.ptp(raw) <= 1e-12:
         issues.append("Signal is flat and contains no measurable variation.")
 
+    elif raw.size and channel == "ECG" and np.all(np.isfinite(raw)):
+        if np.mean((raw <= 0) | (raw >= (2**(bits or 10)-1)*.995)) >= 0.1:
+            issues.append("ECG spends too much time near the ADC limits. Check leads and electrode contact.")
     return {
         "duration_seconds": round(float(duration_seconds), 2),
         "input_usable": not issues,
@@ -3135,6 +3204,7 @@ def process_eda(raw: np.ndarray, fs: int) -> Dict[str, Any]:
         "scr_mean_amplitude": round(float(np.mean(scr_amps)), 3) if scr_amps.size else 0.0,
         "eda_range":          round(robust_range(smooth), 3),
         "quality":            estimate_eda_quality(raw, phasic),
+        "_samples": peaks,
         "waveform_raw":       downsample_signal(smooth, 400),
         "waveform_tonic":     downsample_signal(tonic, 400),
         "waveform_phasic":    downsample_signal(phasic, 400),
@@ -3169,11 +3239,41 @@ def build_feature_vector(
 # CORE FILE ANALYSIS
 # ============================================================
 
-def analyze_file(file_path: str) -> Dict[str, Any]:
-    parsed   = parse_opensignals_file(file_path)
+def analyze_file(file_path: str, *, experiment_offset=None, layout="auto", raw_rate=None) -> Dict[str, Any]:
+    parsed   = parse_opensignals_file(file_path, raw_rate=raw_rate, layout=layout)
     if parsed.sampling_rate <= 0:
         raise ValueError("Sampling rate must be greater than zero.")
-    detected = detect_sensors(parsed)
+    if experiment_offset is not None:
+        fs = parsed.sampling_rate
+        start = round(experiment_offset * fs)
+        end = start + 60 * fs
+        if end > len(parsed.matrix):
+            raise ValueError(f"Need 60 seconds after the delay. The file contains {len(parsed.matrix)/fs:.2f} seconds.")
+        parsed.matrix = parsed.matrix[start:end]
+        for sig in parsed.signal_map.values():
+            sig.raw = sig.raw[start:end]
+    continuous = True
+    if "nSeq" in parsed.columns:
+        seq = parsed.matrix[:, parsed.columns.index("nSeq")]
+        prev, curr = seq[:-1], seq[1:]
+        wrap = (curr == 0) & np.isin(prev, [15, 255, 65535, 4294967295])
+        continuous = bool(np.all(np.isfinite(seq)) and np.all((curr == prev + 1) | wrap))
+        if experiment_offset is not None and not continuous:
+            raise ValueError("The recording has sample gaps. Use an uninterrupted minute for phase comparison.")
+    # Respect explicit OpenSignals labels by default. An optional layout handles
+    # exports whose RAW headers don't identify the connected sensors.
+    layouts = {"a123":{"ECG":"A1","EDA":"A2","EEG":"A3"},
+               "eeg3":{"EEG":"A3"}, "ecg1":{"ECG":"A1"}, "eda2":{"EDA":"A2"}}
+    if layout in layouts:
+        detected = {k:parsed.signal_map[label] for k,label in layouts[layout].items() if label in parsed.signal_map}
+        if not detected:
+            raise ValueError("Selected inputs are missing. Try the automatic layout or check the file header.")
+    elif (experiment_offset is None and parsed.signal_map
+          and all(normalize_sensor_name(v.sensor_name) in ("RAW","") for v in parsed.signal_map.values())
+          and (len(parsed.signal_map)>1 or not re.search(r"(?i)(eeg|ecg|eda|gsr)",os.path.basename(file_path)))):
+        detected = {label:sig for label,sig in parsed.signal_map.items() if re.fullmatch(r"A[1-6]",str(label))}
+    else:
+        detected = detect_sensors(parsed)
 
     if not detected:
         raise ValueError("No supported sensors detected.")
@@ -3195,6 +3295,7 @@ def analyze_file(file_path: str) -> Dict[str, Any]:
         "feature_dict":      None,
         "is_baseline":       is_baseline,
         "recording_timestamp": parsed.recording_timestamp,
+        "_continuous": continuous,
     }
 
     for key, sig in detected.items():
@@ -3204,11 +3305,18 @@ def analyze_file(file_path: str) -> Dict[str, Any]:
             "column_index": sig.column_index,
         }
 
+    for key in detected.keys()-{"ECG","EDA","EEG"}:
+        result["quality_assessment"]["channels"][key] = dict(usable=False, quality="raw",
+            issues=["Sensor type is unknown. Choose a channel layout to interpret the input."])
+
+    if "EEG" in detected:
+        analyze_eeg(result, detected["EEG"].raw, parsed.sampling_rate)
+
     ecg_features = None
     eda_features = None
 
     if "ECG" in detected:
-        input_quality = inspect_signal_input(detected["ECG"].raw, parsed.sampling_rate, "ECG")
+        input_quality = inspect_signal_input(detected["ECG"].raw, parsed.sampling_rate, "ECG", detected["ECG"].bits)
         channel_quality = {**input_quality, "usable": False, "quality": "low"}
         if input_quality["input_usable"]:
             try:
@@ -3254,7 +3362,7 @@ def analyze_file(file_path: str) -> Dict[str, Any]:
             result["quality_assessment"]["missing_information"].append(
                 f"{channel} measurements were excluded because signal-quality checks failed."
             )
-    result["quality_assessment"]["suitable"] = bool(ecg_features is not None or eda_features is not None)
+    result["quality_assessment"]["suitable"] = bool(result["analysis"])
     if not result["quality_assessment"]["suitable"]:
         result["quality_assessment"]["summary"] = "Unsuitable for comparison: no usable signal channel passed the checks."
     else:
@@ -3264,6 +3372,12 @@ def analyze_file(file_path: str) -> Dict[str, Any]:
     result["feature_vector"]   = vector
     result["feature_dict"]     = feature_dict
 
+    if experiment_offset is None:
+        result["recording_summary"] = recording_summary(result, detected)
+        result["recording_summary"]["format"] = parsed.source_format
+        for kind, sig in detected.items():
+            result["recording_summary"]["channels"][kind]["bits"] = sig.bits
+    capture_windows(result, detected, len(parsed.matrix), parsed.sampling_rate)
     duration_seconds = float(parsed.matrix.shape[0]) / float(parsed.sampling_rate)
     result["duration_seconds"] = round(duration_seconds, 1)
     result["duration_minutes"] = round(duration_seconds / 60.0, 2)
@@ -3752,15 +3866,8 @@ def fit_model(
     scaler.fit(X)
     baseline_mean = np.mean(X, axis=0)
 
-    if X.shape[0] == 1:
-        class DummyIsolationForest:
-            def decision_function(self, X_input: np.ndarray) -> np.ndarray:
-                return np.zeros((X_input.shape[0],), dtype=float)
-
-            def predict(self, X_input: np.ndarray) -> np.ndarray:
-                return np.ones((X_input.shape[0],), dtype=int)
-
-        return scaler, DummyIsolationForest(), baseline_mean
+    if X.shape[0] < 2:
+        raise ValueError("Two independent reference files are required.")
 
     Xs = scaler.transform(X)
     model = IsolationForest(
@@ -3772,51 +3879,26 @@ def fit_model(
     return scaler, model, baseline_mean
 
 
-def build_dual_baselines(reports: List[Dict[str, Any]]) -> Dict[str, Any]:
-    suitable_reports = [
-        r for r in reports
-        if r.get("quality_assessment", {}).get("suitable", True)
-    ]
-    if not suitable_reports:
-        raise ValueError("No recordings passed signal-quality checks, so a comparison baseline cannot be built.")
+def has_body(report):
+    return bool({"ecg", "eda"}.intersection(report["analysis"]))
 
-    calm_reports = [r for r in suitable_reports if r["is_baseline"]]
 
-    has_user_designated_reference = len(calm_reports) >= MIN_POPULATION_BASELINE
-    if len(calm_reports) < MIN_POPULATION_BASELINE:
-        calm_reports = suitable_reports
-
-    X_pop = np.vstack([r["feature_vector"] for r in calm_reports])
-    pop_scaler, pop_model, pop_mean = fit_model(X_pop)
-
-    personal: Dict[str, Any] = {}
-    calm_by_person: Dict[str, List] = {}
-    for r in calm_reports:
-        calm_by_person.setdefault(r["person"], []).append(r)
-
-    for person, person_calm in calm_by_person.items():
-        X_p = np.vstack([r["feature_vector"] for r in person_calm])
-        contamination = 0.05 if X_p.shape[0] == 1 else 0.08
-        try:
-            p_scaler, p_model, p_mean = fit_model(X_p, contamination=contamination)
-        except Exception:
+def build_dual_baselines(reports):
+    """Group reference files before fitting. Never learn from a test recording."""
+    groups = {}
+    for r in reports:
+        if not has_body(r):
             continue
-        personal[person] = {
-            "scaler": p_scaler,
-            "model":  p_model,
-            "mean":   p_mean,
-            "n_calm": X_p.shape[0],
-        }
-
+        channels = tuple(sorted(set(r["analysis"]) - {"eeg"}))
+        group = (r["person"], r["sampling_rate_hz"], channels)
+        r["_body_group"] = group
+        if group not in groups:
+            groups[group] = references(reports, r, channels)
     return {
-        "population": {"scaler": pop_scaler, "model": pop_model, "mean": pop_mean},
-        "personal":   personal,
-        "reference_count": len(calm_reports),
-        "reference_source": (
-            "user-designated reference recordings (filename tag contains 'calm'; labels are not verified)"
-            if has_user_designated_reference
-            else "all suitable recordings in this analysis batch (exploratory; not an independent reference set)"
-        ),
+        "groups": groups,
+        "personal": {group[0] for group, refs in groups.items() if len(refs) >= MIN_POPULATION_BASELINE},
+        "reference_count": sum(map(len, groups.values())),
+        "reference_source": "Distinct calm recordings matched by person, sampling rate and usable body channels",
     }
 
 
@@ -4055,7 +4137,7 @@ def mark_unscored_report(report: Dict[str, Any], reason: str) -> None:
     signal_quality_passed = report.get("quality_assessment", {}).get("suitable", False)
     report["result"] = {
         "status": "Insufficient data for comparison",
-        "display_status": "Comparison unavailable" if signal_quality_passed else "Signal quality too low",
+        "display_status": "Recording measurements" if signal_quality_passed else "Raw signal summary",
         "color": "gray",
         "signal_band": "unavailable",
         "signal_distance_sd": None,
@@ -4082,30 +4164,59 @@ def score_all(
     sport: str = "",
     user_id: Optional[int] = None,
 ) -> None:
-    if baselines is None:
-        for report in reports:
-            mark_unscored_report(
-                report,
-                "No recordings passed signal-quality checks, so no baseline comparison was made.",
-            )
-        return
-
-    pop  = baselines["population"]
-    pers = baselines["personal"]
-
+    compare_eeg(reports)
+    models = {}
     for r in reports:
-        if not r.get("quality_assessment", {}).get("suitable", True):
-            mark_unscored_report(
-                r,
-                "This recording was not interpreted because no signal channel passed the basic suitability checks.",
-            )
-            continue
-        person = r["person"]
-        if person in pers:
-            b = pers[person]
-            score_single(r, b["scaler"], b["model"], b["mean"], "personal", b["n_calm"], baselines["reference_source"], activity, sport, user_id)
+        group = r.get("_body_group")
+        refs = baselines["groups"].get(group, {}) if baselines else {}
+        key = tuple(r["_ids"][k] for k in group[2]) if group else ()
+        if not has_body(r):
+            mark_unscored_report(r, "No usable ECG or EDA in this recording.")
+        elif r["is_baseline"] or key in refs:
+            mark_unscored_report(r, "Body reference recording. No independent score.")
+        elif len(refs) < MIN_POPULATION_BASELINE:
+            mark_unscored_report(r, "Include two distinct calm recordings with the same person, body channels and sample rate.")
         else:
-            score_single(r, pop["scaler"], pop["model"], pop["mean"], "population", baselines["reference_count"], baselines["reference_source"], activity, sport, user_id)
+            if group not in models:
+                models[group] = fit_model(np.vstack([f["feature_vector"] for f in refs.values()]))
+            score_single(r, *models[group], "personal", len(refs),
+                         baselines["reference_source"], activity, sport, user_id)
+        if has_body(r):
+            r["body_result"] = r["result"].copy()
+        if "eeg_result" in r:
+            coordinate(r)
+        eeg_refs = references(reports, r, ("eeg",)) if "_eeg" in r else {}
+        panel = summarize(r, list(eeg_refs.values()), list(refs.values()))
+        r["dashboard"] = panel
+        simple = r.get("recording_summary")
+        lines = [f"{k} {v['title']}" for k,v in simple["channels"].items()] if simple else []
+        r["interpretation"] = (" · ".join(lines) + ". " if lines else "") + panel["title"] + ". " + panel["explanation"]
+    people = {r['person'] for r in reports if r['person']}
+    prior = {name:fingerprint_history(user_id,name) for name in people} if user_id is not None else {}
+    fingerprint.compare_batch(reports, prior, personal_baseline_context_key(activity, sport))
+
+
+def coordinate(report):
+    """Summarize only channels in the same file. Preserve each model's own result."""
+    result = report["result"]
+    eeg = report["eeg_result"]
+    body = report.get("body_result")
+    body_scored = body is not None and body["decision_score"] is not None
+    if eeg["flagged"] is None:
+        if body_scored:
+            result["display_status"] = "Body only · " + result["display_status"]
+        return
+    active = eeg["flagged"] or (body_scored and body["is_active"])
+    result.update(is_active=active, ml_active=active,
+                  status="Signals differ from the comparison baseline" if active else
+                         "No notable difference from the comparison baseline",
+                  display_status=("Combined" if body_scored else "EEG only") +
+                                 (" · deviation flagged" if active else " · no broad deviation flagged"),
+                  color="amber" if active else "green", decision_score=None)
+    if not body_scored:
+        result.update(baseline_mode="personal", baseline_reference={
+            "mode": "personal", "sample_count": eeg["reference_count"],
+            "source": "Same-person calm EEG files in this batch"})
 
 
 # ============================================================
@@ -4266,6 +4377,10 @@ def serialize_report(report: Dict[str, Any]) -> Dict[str, Any]:
         "analysis":          report["analysis"],
         "quality_assessment": report.get("quality_assessment", {}),
         "result":            report["result"],
+        "dashboard":         report.get("dashboard"),
+        "recording_summary": report.get("recording_summary"),
+        "eeg_result":        report.get("eeg_result"),
+        "body_result":       report.get("body_result"),
         "sub_scores":        report["sub_scores"],
         "interpretation":    report["interpretation"],
         "history_context":   {
@@ -4274,6 +4389,7 @@ def serialize_report(report: Dict[str, Any]) -> Dict[str, Any]:
             "heart_rate_count": history_context.get("heart_rate_count", 0),
             "median_heart_rate": history_context.get("median_heart_rate"),
         },
+        "duration_seconds":  report.get("duration_seconds"),
         "duration_minutes":  report.get("duration_minutes"),
         "training_load":     report.get("training_load"),
         "personal_baseline_comparison": report.get("personal_baseline_comparison"),
@@ -4318,6 +4434,12 @@ def build_pdf_report(reports: List[Dict[str, Any]], summary: Dict[str, Any], per
         ecg = analysis.get("ecg", {})
         eda = analysis.get("eda", {})
         story.append(Paragraph(f"{index}. {report.get('file', 'Unknown')}", styles["Heading3"]))
+        from html import escape
+        for key, item in ((report.get("recording_summary") or {}).get("channels") or {}).items():
+            reading = f"{key} · {item['label']} · {item['title']}. {item['note']}"
+            if item['finite']:
+                reading += f" Range {item['low']}–{item['high']} ADC. Median {item['median']} ADC."
+            story.append(Paragraph(escape(reading),styles["BodyText"]))
         story.append(Paragraph(f"Comparison: {result.get('status', 'Unknown')}", styles["BodyText"]))
         story.append(Paragraph(f"Interpretation: {report.get('interpretation', '')}", styles["BodyText"]))
         story.append(Paragraph(
@@ -4374,11 +4496,11 @@ def build_pdf_comparison(report: Dict[str, Any]) -> str:
 
 @app.route("/chat", methods=["POST"])
 def chat():
-    """OpenRouter chatbot for general, non-clinical conversations."""
+    """Groq chatbot for general, non-clinical conversations."""
     try:
         data = request.get_json(silent=True) or {}
         if data.get("consent_to_external_processing") is not True:
-            return jsonify({"ok": False, "error": "Confirm OpenRouter processing before sending a message."}), 400
+            return jsonify({"ok": False, "error": "Confirm Groq processing before sending a message."}), 400
         person = str(data.get("person") or "").strip()
         user_message = str(data.get("message") or "").strip()
         
@@ -4411,10 +4533,10 @@ def chat():
             },
         })
     except ChatbotProviderError as exc:
-        app.logger.warning("Chatbot provider unavailable: %s", exc)
+        app.logger.warning("Chatbot provider unavailable.")
         return jsonify({"ok": False, "error": str(exc)}), 503
     except Exception:
-        app.logger.exception("Chat request failed.")
+        app.logger.error("Chat request failed.")
         return jsonify({"ok": False, "error": "The chat request could not be completed."}), 500
 
 
@@ -4587,7 +4709,7 @@ def analyze():
             }), 400
 
         baselines = build_dual_baselines(reports) if any(
-            r.get("quality_assessment", {}).get("suitable", True) for r in reports
+            has_body(r) for r in reports
         ) else None
         score_all(reports, baselines, activity=activity, sport=sport, user_id=user_id)
         attach_personal_baseline_comparisons(
@@ -4613,6 +4735,8 @@ def analyze():
                     "has_personal_baseline": bool(baselines and p in baselines["personal"]),
                 }
             people[p]["files"] += 1
+            if (r.get("eeg_result") or {}).get("reference_count", 0) >= 3:
+                people[p]["has_personal_baseline"] = True
             if r["result"]["is_active"]:
                 people[p]["different"] += 1
             elif r["result"]["status"] == "No notable difference from the comparison baseline":
@@ -4658,6 +4782,29 @@ def analyze():
         return jsonify({"ok": False, "error": str(exc)}), 500
 
 
+@app.post("/experiment")
+def experiment():
+    """Analyze a single timed minute without saving measurements or changing history."""
+    upload_file = request.files.get("file")
+    if not upload_file or not upload_file.filename.lower().endswith(".txt"):
+        return jsonify(error="Choose an OpenSignals .txt recording."), 400
+    try:
+        offset = float(request.form.get("offset", "0"))
+        if not 0 <= offset <= 86400:
+            raise ValueError("Enter a valid delay between 0 and 86400 seconds.")
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "session.txt")
+            upload_file.save(path)
+            report = analyze_file(path, experiment_offset=offset)
+            checks = report["quality_assessment"]["channels"]
+            excluded = [key for key, check in checks.items() if not check["usable"]]
+            return jsonify(windows=report["_windows"], excluded=excluded, offset=offset)
+    except ValueError as err:
+        return jsonify(error=str(err)), 400
+    except (TypeError, KeyError, IndexError, OverflowError):
+        return jsonify(error="Check the OpenSignals header and sample columns."), 400
+
+
 @app.route("/upload", methods=["POST"])
 def upload():
     """
@@ -4697,7 +4844,8 @@ def upload():
 
             for file_path in sorted(saved):
                 try:
-                    reports.append(analyze_file(file_path))
+                    reports.append(analyze_file(file_path, layout=request.form.get("layout","auto"),
+                                                raw_rate=request.form.get("raw_rate")))
                 except Exception as exc:
                     skipped.append({"file": os.path.basename(file_path), "error": str(exc)})
 
@@ -4705,7 +4853,7 @@ def upload():
                 return jsonify({"ok": False, "error": "No valid OpenSignals files could be analyzed.", "skipped": skipped}), 400
 
             baselines = build_dual_baselines(reports) if any(
-                r.get("quality_assessment", {}).get("suitable", True) for r in reports
+                has_body(r) for r in reports
             ) else None
             score_all(reports, baselines, activity=activity, sport=sport, user_id=user_id)
             attach_personal_baseline_comparisons(
@@ -4734,6 +4882,8 @@ def upload():
                     people[p] = {"name": p, "files": 0, "different": 0, "similar": 0,
                                  "has_personal_baseline": bool(baselines and p in baselines["personal"])}
                 people[p]["files"] += 1
+                if (r.get("eeg_result") or {}).get("reference_count", 0) >= 3:
+                    people[p]["has_personal_baseline"] = True
                 if r["result"]["is_active"]:
                     people[p]["different"] += 1
                 elif r["result"]["status"] == "No notable difference from the comparison baseline":
@@ -4900,6 +5050,17 @@ def physiological_trends():
 # ============================================================
 # HISTORY ROUTES
 # ============================================================
+
+@app.route("/fingerprint", methods=["GET"])
+def personal_fingerprint():
+    person = request.args.get("person", "").strip().lower()
+    if not person:
+        return jsonify(ok=False, error="Enter a person label."), 400
+    history = fingerprint_history(int(session["user_id"]), person)
+    profiles = [dict(context=context, hz=rate, channels=fingerprint.profile(pool))
+                for (context, rate),pool in fingerprint.grouped(history).items()]
+    return jsonify(ok=True, person=person, profiles=profiles)
+
 
 @app.route("/history", methods=["GET"])
 def get_analysis_history():
@@ -5692,4 +5853,4 @@ if __name__ == "__main__":
         print(f"{action}: {arguments.create_admin.strip().lower()}")
         print(f"One-time password (save it now): {admin_password}")
         raise SystemExit(0)
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    app.run(host="127.0.0.1", port=5000, debug=False)

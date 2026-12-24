@@ -1,0 +1,50 @@
+// Only the chat handler runs remotely. The asset map contains no configuration.
+const reply=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store'}});
+const fail=(error,status)=>reply({ok:false,error},status);
+async function chat(req,env,path){
+  const user=req.headers.get('oai-authenticated-user-id');
+  if(path==='/chat/status'&&req.method==='GET'){
+    const configured=!!(await storedKey(env,false));
+    const owner=!configured && user && env.CARE_OWNER_ID && await setupID(user)===env.CARE_OWNER_ID;
+    return reply({configured,signedIn:!!user,...(owner?{owner:true}:{})});
+  }
+  if(path!=='/chat'||req.method!=='POST')return fail('Unsupported request.',405);
+  if(!user)return fail('Please sign in to use chat.',401);
+  const {key,model}=await storedKey(env,true)||{};
+  if(!key)return fail('Chat is awaiting setup by the site owner.',503);
+  if(req.headers.get('origin')!==new URL(req.url).origin||!req.headers.get('content-type')?.startsWith('application/json'))return fail('Use the site chat form.',403);
+  if(Number(req.headers.get('content-length')||0)>8192)return fail('Message too long.',413);
+  const data=await req.json().catch(()=>null);
+  if(data?.consent_to_external_processing!==true)return fail('Confirm Groq processing first.',400);
+  const message=typeof data.message==='string'?data.message.trim():'';
+  if(!message||message.length>1000||message.includes(key)||/\bgsk_[a-z0-9_-]+/i.test(message))return fail('Use a general question up to 1,000 characters.',400);
+  if(emergency.test(message))return reply({ok:true,bot_response:'If you or someone else may be in immediate danger, contact your local emergency services now.'});
+  if(medical.test(message)||(measurement.test(message)&&!educationalQuestion(message)))return reply({ok:true,bot_response:'I can explain how the sensors work, but I can’t assess personal readings or symptoms. For health concerns, talk with a healthcare professional.'});
+  try{
+    const {result}=await groqRequest(env,key,[{role:'system',content:instructions},{role:'user',content:message}],300,env.GROQ_MODEL?[env.GROQ_MODEL]:model?[model]:preferred);
+    if(result.status===429)return fail('Chat is busy. Try again shortly.',429);
+    if(result.ok){
+      const answer=(await result.json())?.choices?.[0]?.message?.content;
+      if(typeof answer==='string'&&answer.trim()&&!answer.includes(key)&&!/\bgsk_[a-z0-9_-]+/i.test(answer))return reply({ok:true,bot_response:answer.trim()});
+    }
+  }catch{}
+  return fail('The assistant is temporarily unavailable.',503);
+}
+export default {
+  async fetch(request,env){
+    const path=new URL(request.url).pathname;
+    try{
+      if(path==='/setup')return await setup(request,env);
+      if(path==='/chat'||path==='/chat/status')return await chat(request,env,path);
+    }catch{return fail('Secure configuration unavailable. Please try again.',503)}
+    if(!['GET','HEAD'].includes(request.method))return fail('Unavailable route.',405);
+    const route=path==='/'?'/index.html':path;
+    if(!Object.hasOwn(assets,route))return new Response('Not found',{status:404});
+    const [mime,encoded,value]=assets[route];
+    const body=encoded?Uint8Array.from(atob(value),c=>c.charCodeAt(0)):value;
+    return new Response(request.method==='HEAD'?null:body,{headers:{
+      'Content-Type':mime,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
+      'Cache-Control':'no-cache'
+    }});
+  }
+};

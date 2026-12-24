@@ -1,0 +1,3456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>When Machines Learn to Care</title>
+  <link rel="icon" href="/static/care-logo.png">
+
+  <script src="/static/chart.js"></script>
+  <style>
+    :root {
+      --bg:      #03080f;
+      --panel:   #080f1e;
+      --panel2:  #0c1628;
+      --panel3:  #101e35;
+      --border:  rgba(0,180,255,0.09);
+      --border2: rgba(0,180,255,0.22);
+      --text:    #c8dff0;
+      --text2:   #7fa8c4;
+      --text3:   #3d6480;
+      --cyan:    #00d4ff;
+      --cyan2:   #0af;
+      --green:   #00f5a0;
+      --green2:  #00c97a;
+      --red:     #ff3d5a;
+      --amber:   #ffb830;
+      --fd: 'Orbitron', sans-serif;
+      --fb: 'Inter', sans-serif;
+      --fm: 'JetBrains Mono', monospace;
+      --r: 16px; --r2: 22px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--fb);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content:''; position:fixed; inset:0;
+      background-image:
+        linear-gradient(rgba(0,180,255,0.022) 1px, transparent 1px),
+        linear-gradient(90deg,rgba(0,180,255,0.022) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events:none; z-index:0;
+    }
+
+    body::after {
+      content:''; position:fixed; inset:0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+      pointer-events:none; z-index:0; opacity:.5;
+    }
+
+    .page { position:relative; z-index:1; max-width:1320px; margin:0 auto; padding:0 24px 80px; }
+
+    /* ══ HERO ══ */
+    .hero {
+      position:relative; padding:38px 0 28px;
+      margin-bottom:28px; border-bottom:1px solid var(--border);
+      overflow:hidden;
+    }
+
+    .ecg-bg {
+      position:absolute; bottom:0; left:0; right:0;
+      height:56px; opacity:.1; overflow:hidden;
+    }
+    .ecg-bg svg { width:200%; height:100%; animation:ecgScroll 4s linear infinite; }
+    @keyframes ecgScroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    .hero-inner {
+      display:flex; align-items:center;
+      justify-content:space-between; gap:20px; flex-wrap:wrap;
+    }
+
+    .hero-left { display:flex; align-items:center; gap:18px; }
+
+    .hero-icon {
+      width:54px; height:54px; border-radius:16px;
+      background:linear-gradient(145deg,#001e33,#003a5c);
+      border:1px solid var(--border2);
+      box-shadow:0 0 28px rgba(0,180,255,0.14),inset 0 1px 0 rgba(255,255,255,0.05);
+      display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    }
+
+    .hero-icon svg { width:26px; height:26px; }
+
+    .hero-title {
+      font-family:var(--fd);
+      font-size:clamp(1.05rem,2.4vw,1.55rem);
+      font-weight:900; color:var(--cyan);
+      letter-spacing:.04em; line-height:1.1;
+      text-shadow:0 0 40px rgba(0,212,255,0.35);
+    }
+
+    .hero-sub {
+      font-size:.78rem; color:var(--text3);
+      margin-top:5px; font-family:var(--fm); letter-spacing:.03em;
+    }
+    .hero-sub span { color:var(--text2); }
+
+    .sys-pill {
+      display:flex; align-items:center; gap:9px;
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:999px; padding:8px 16px;
+      font-family:var(--fm); font-size:.72rem; color:var(--text3);
+    }
+    .sys-dot { width:8px; height:8px; border-radius:50%; background:var(--text3); flex-shrink:0; }
+    .sys-dot.live {
+      background:var(--green); box-shadow:0 0 10px var(--green2);
+      animation:livePulse 1.8s ease infinite;
+    }
+    .validation-notice {
+      margin:0 0 18px; padding:14px 18px; border:1px solid rgba(255,184,48,.28);
+      border-radius:12px; background:rgba(255,184,48,.06); color:var(--text2);
+      font-size:.84rem; line-height:1.6;
+    }
+    .validation-notice strong { color:var(--amber); }
+    @keyframes livePulse {
+      0%,100%{box-shadow:0 0 6px var(--green2)}
+      50%{box-shadow:0 0 16px var(--green),0 0 28px rgba(0,245,160,0.28)}
+    }
+
+    /* ══ MAIN SECTION MENU ══ */
+    .section-menu {
+      display:flex; flex-wrap:wrap; gap:10px;
+      margin-bottom:20px;
+    }
+    .section-btn {
+      display:flex; align-items:center; gap:10px;
+      padding:14px 20px; border-radius:16px;
+      background:var(--panel); border:1px solid var(--border);
+      color:var(--text2); cursor:pointer;
+      font-family:var(--fm); font-size:.8rem;
+      transition:all .2s; text-align:left;
+      flex:1; min-width:200px; max-width:340px;
+    }
+    .section-btn:hover {
+      border-color:var(--border2);
+      background:var(--panel2);
+      transform:translateY(-1px);
+    }
+    .section-btn.on {
+      border-color:rgba(0,180,255,.35);
+      background:linear-gradient(160deg,rgba(0,180,255,.08),var(--panel2));
+      color:var(--cyan);
+      box-shadow:0 0 24px rgba(0,180,255,.1);
+    }
+    .section-btn .section-icon { font-size:1.35rem; line-height:1; }
+    .section-btn .section-label {
+      display:block; font-weight:700; letter-spacing:.04em;
+      text-transform:uppercase; font-size:.72rem;
+    }
+    .section-btn .section-desc {
+      display:block; margin-top:3px; font-size:.72rem;
+      color:var(--text3); line-height:1.35;
+    }
+    .section-btn.on .section-desc { color:var(--text2); }
+
+    .app-section { display:none; }
+    .app-section.on { display:block; }
+
+    /* ══ TABS (folder / upload) ══ */
+    .mode-tabs {
+      display:flex; gap:0;
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:14px; padding:5px;
+      margin-bottom:0; width:fit-content;
+    }
+    .mode-tab {
+      padding:9px 22px; border:none; border-radius:10px;
+      background:none; color:var(--text3);
+      font-family:var(--fm); font-size:.78rem;
+      cursor:pointer; transition:all .18s;
+      letter-spacing:.06em; text-transform:uppercase;
+    }
+    .mode-tab.on {
+      background:var(--panel2); color:var(--cyan);
+      box-shadow:0 0 12px rgba(0,180,255,.12);
+    }
+
+    .pattern-panel {
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:var(--r2); padding:22px 26px;
+      margin-bottom:18px;
+      box-shadow:0 4px 40px rgba(0,0,0,.4);
+    }
+    .pattern-panel-title {
+      font-family:var(--fd); font-size:.95rem; font-weight:700;
+      color:var(--cyan); letter-spacing:.06em; margin-bottom:6px;
+    }
+    .pattern-panel-sub {
+      font-size:.8rem; color:var(--text3); margin-bottom:18px;
+      line-height:1.5; max-width:720px;
+    }
+    .pattern-fields {
+      display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+      margin-bottom:14px;
+    }
+    .pattern-fields input,
+    .pattern-fields select {
+      min-width:120px; padding:10px 12px;
+      border-radius:8px; border:1px solid var(--border);
+      background:var(--panel2); color:var(--text);
+      font-family:var(--fm); font-size:.84rem; outline:none;
+    }
+    .pattern-fields input:focus,
+    .pattern-fields select:focus {
+      border-color:var(--cyan2);
+      box-shadow:0 0 0 3px rgba(0,170,255,.11);
+    }
+    .pattern-actions {
+      display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+      justify-content:space-between;
+    }
+    .pattern-meta {
+      font-size:.78rem; color:var(--text3); font-family:var(--fm);
+    }
+    .pattern-field-wrap { display:flex; flex-direction:column; gap:4px; }
+    .pattern-field-hint {
+      font-size:.68rem; color:var(--text3); font-family:var(--fm);
+      min-height:14px;
+    }
+    .pattern-field-hint.error { color:var(--red); }
+    .pattern-field-hint.ok { color:var(--green2); }
+    .pattern-fields input.field-error {
+      border-color:rgba(255,61,90,.55);
+      box-shadow:0 0 0 3px rgba(255,61,90,.12);
+    }
+
+    .hr-intel {
+      border-radius:14px; padding:14px 16px;
+      font-family:var(--fm); font-size:.84rem; line-height:1.65;
+      border:1px solid var(--border);
+    }
+    .hr-intel.green { background:rgba(0,245,160,.06); border-color:rgba(0,245,160,.22); }
+    .hr-intel.cyan  { background:rgba(0,212,255,.06); border-color:rgba(0,212,255,.2); }
+    .hr-intel.amber { background:rgba(255,184,48,.06); border-color:rgba(255,184,48,.25); }
+    .hr-intel.red   { background:rgba(255,61,90,.06); border-color:rgba(255,61,90,.25); }
+    .hr-intel-title {
+      font-size:.68rem; text-transform:uppercase; letter-spacing:.1em;
+      margin-bottom:8px; font-weight:700;
+    }
+    .hr-intel.green .hr-intel-title { color:var(--green); }
+    .hr-intel.cyan  .hr-intel-title { color:var(--cyan); }
+    .hr-intel.amber .hr-intel-title { color:var(--amber); }
+    .hr-intel.red   .hr-intel-title { color:var(--red); }
+    .hr-intel-range {
+      display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;
+      font-size:.72rem; color:var(--text3);
+    }
+    .hr-intel-range span {
+      padding:4px 8px; border-radius:8px;
+      background:rgba(255,255,255,.04); border:1px solid var(--border);
+    }
+    .hr-preview {
+      margin-top:10px; padding:12px 14px; border-radius:12px;
+      background:rgba(0,180,255,.04); border:1px dashed rgba(0,180,255,.2);
+      font-family:var(--fm); font-size:.8rem; color:var(--text2); line-height:1.55;
+      min-height:44px;
+    }
+
+    .pattern-intel {
+      border-radius:16px; padding:18px 20px;
+      font-family:var(--fm); font-size:.86rem; line-height:1.65;
+      border:1px solid var(--border);
+      background:linear-gradient(135deg, rgba(0,212,255,.04), rgba(0,245,160,.03));
+    }
+    .pattern-intel.green { border-color:rgba(0,245,160,.28); background:rgba(0,245,160,.05); }
+    .pattern-intel.cyan  { border-color:rgba(0,212,255,.25); background:rgba(0,212,255,.05); }
+    .pattern-intel.amber { border-color:rgba(255,184,48,.28); background:rgba(255,184,48,.05); }
+    .pattern-intel.red   { border-color:rgba(255,61,90,.28); background:rgba(255,61,90,.05); }
+    .pattern-intel-head {
+      display:flex; align-items:flex-start; justify-content:space-between;
+      gap:12px; flex-wrap:wrap; margin-bottom:12px;
+    }
+    .pattern-intel-title {
+      font-size:.95rem; font-weight:700; color:var(--cyan);
+    }
+    .pattern-intel.green .pattern-intel-title { color:var(--green); }
+    .pattern-intel.amber .pattern-intel-title { color:var(--amber); }
+    .pattern-intel.red .pattern-intel-title { color:var(--red); }
+    .pattern-intel-badge {
+      padding:4px 10px; border-radius:999px; font-size:.68rem;
+      letter-spacing:.06em; text-transform:uppercase;
+      background:rgba(255,255,255,.06); color:var(--text2);
+      border:1px solid rgba(255,255,255,.1);
+    }
+    .pattern-intel-insights {
+      display:grid; gap:8px; margin:12px 0;
+    }
+    .pattern-intel-insight {
+      padding:10px 12px; border-radius:10px;
+      background:rgba(255,255,255,.03); color:var(--text2);
+      border-left:3px solid rgba(0,212,255,.35);
+    }
+    .pattern-intel-action {
+      margin-top:12px; padding:12px 14px; border-radius:12px;
+      background:rgba(0,245,160,.08); border:1px solid rgba(0,245,160,.18);
+      color:var(--text);
+    }
+    .pattern-intel-sessions {
+      display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;
+    }
+    .pattern-intel-session {
+      padding:8px 10px; border-radius:10px; font-size:.76rem;
+      background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);
+      color:var(--text3);
+    }
+    .pattern-intel-session.concerning { border-color:rgba(255,61,90,.35); color:var(--red); }
+    .pattern-intel-session.anomaly { border-color:rgba(255,184,48,.35); }
+
+    .training-load { margin-top:12px; }
+    .training-load-title {
+      font-size:.68rem; text-transform:uppercase; letter-spacing:.1em;
+      color:var(--cyan); font-weight:700; margin-bottom:10px;
+    }
+    .intensity-scale {
+      display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:10px;
+    }
+    .intensity-step {
+      text-align:center; padding:10px 6px; border-radius:10px;
+      border:1px solid var(--border); background:rgba(255,255,255,.02);
+      font-family:var(--fm); font-size:.66rem; color:var(--text3);
+      text-transform:uppercase; letter-spacing:.05em; transition:all .2s;
+    }
+    .intensity-step.active { font-weight:700; transform:translateY(-2px); }
+    .intensity-step.active.low { border-color:rgba(0,212,255,.35); background:rgba(0,212,255,.1); color:var(--cyan); }
+    .intensity-step.active.optimal { border-color:rgba(0,245,160,.35); background:rgba(0,245,160,.1); color:var(--green); }
+    .intensity-step.active.hard { border-color:rgba(255,184,48,.35); background:rgba(255,184,48,.1); color:var(--amber); }
+    .intensity-step.active.very_hard { border-color:rgba(255,61,90,.35); background:rgba(255,61,90,.1); color:var(--red); }
+    .calorie-bar {
+      height:10px; border-radius:999px; overflow:hidden;
+      background:rgba(255,255,255,.05); border:1px solid var(--border); margin:10px 0;
+    }
+    .calorie-bar-fill {
+      height:100%; border-radius:999px;
+      background:linear-gradient(90deg,var(--cyan),var(--green),var(--amber),var(--red));
+      transition:width .9s cubic-bezier(.16,1,.3,1);
+    }
+    .training-load-meta {
+      display:flex; flex-wrap:wrap; gap:8px; font-size:.72rem; color:var(--text3); font-family:var(--fm);
+    }
+    .training-load-meta span {
+      padding:4px 8px; border-radius:8px; background:rgba(255,255,255,.03); border:1px solid var(--border);
+    }
+
+    /* ══ PANELS ══ */
+    .input-panels { margin-bottom:24px; }
+
+    .ipanel {
+      display:none;
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:var(--r2); padding:22px 26px;
+      box-shadow:0 4px 40px rgba(0,0,0,.4);
+    }
+    .ipanel.on { display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap; }
+
+    /* Folder panel */
+    .fg { flex:1; min-width:220px; }
+    .fg label {
+      display:block; font-family:var(--fm); font-size:.68rem;
+      color:var(--text3); letter-spacing:.12em;
+      text-transform:uppercase; margin-bottom:9px;
+    }
+    .fg input, .fg select {
+      width:100%; padding:12px 15px;
+      background:var(--panel2); color:var(--text);
+      border:1px solid var(--border); border-radius:11px;
+      font-family:var(--fm); font-size:.85rem; outline:none;
+      transition:border-color .2s, box-shadow .2s;
+    }
+    .fg input:focus, .fg select:focus { border-color:var(--cyan2); box-shadow:0 0 0 3px rgba(0,170,255,.11); }
+
+    /* Run button */
+    .run-btn {
+      display:flex; align-items:center; gap:9px;
+      padding:12px 26px;
+      background:linear-gradient(135deg,#004466,#006699);
+      border:1px solid rgba(0,180,255,.5); border-radius:11px;
+      color:var(--cyan); font-family:var(--fd); font-weight:700;
+      font-size:.76rem; letter-spacing:.1em; cursor:pointer;
+      transition:all .2s; white-space:nowrap;
+      box-shadow:0 0 22px rgba(0,150,220,.18),inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    .run-btn:hover {
+      background:linear-gradient(135deg,#005577,#0077aa);
+      box-shadow:0 0 34px rgba(0,180,255,.32); transform:translateY(-1px);
+    }
+    .run-btn:disabled { opacity:.45; cursor:not-allowed; transform:none; box-shadow:none; }
+
+    /* ══ DRAG & DROP ZONE ══ */
+    .drop-zone {
+      width:100%; min-height:180px;
+      border:2px dashed rgba(0,180,255,.25);
+      border-radius:18px;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      gap:12px; cursor:pointer;
+      transition:all .25s;
+      background:rgba(0,180,255,.02);
+      position:relative;
+    }
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color:var(--cyan2);
+      background:rgba(0,180,255,.06);
+      box-shadow:0 0 30px rgba(0,180,255,.1);
+    }
+    .drop-zone input[type=file] {
+      position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%;
+    }
+    .drop-icon { font-size:2.4rem; opacity:.5; }
+    .drop-title {
+      font-family:var(--fm); font-size:.85rem;
+      color:var(--text2); text-align:center;
+    }
+    .drop-sub { font-size:.75rem; color:var(--text3); text-align:center; }
+
+    .drop-file-list {
+      display:flex; flex-wrap:wrap; gap:7px;
+      margin-top:10px; width:100%;
+    }
+    .drop-file-chip {
+      display:flex; align-items:center; gap:6px;
+      background:var(--panel2); border:1px solid var(--border);
+      border-radius:8px; padding:5px 10px;
+      font-family:var(--fm); font-size:.72rem; color:var(--text2);
+    }
+    .drop-file-chip .rm {
+      cursor:pointer; color:var(--text3); font-size:.8rem;
+      line-height:1; transition:color .15s;
+    }
+    .drop-file-chip .rm:hover { color:var(--red); }
+
+    .upload-actions {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-top:14px; flex-wrap:wrap; gap:10px;
+    }
+    .upload-hint { font-size:.75rem; color:var(--text3); font-family:var(--fm); }
+
+    /* ══ FEEDBACK ══ */
+    #feedback { margin-bottom:20px; }
+    .fb {
+      display:flex; align-items:center; gap:12px;
+      padding:14px 18px; border-radius:13px;
+      font-family:var(--fm); font-size:.83rem;
+    }
+    .fb.loading { background:var(--panel); border:1px solid var(--border); color:var(--cyan); }
+    .fb.error   { background:rgba(255,61,90,.05); border:1px solid rgba(255,61,90,.25); color:var(--red); }
+    .spin {
+      width:16px; height:16px; border-radius:50%; flex-shrink:0;
+      border:2px solid rgba(0,212,255,.18); border-top-color:var(--cyan);
+      animation:spin .75s linear infinite;
+    }
+    @keyframes spin { to{transform:rotate(360deg)} }
+
+    /* ══ SUMMARY ══ */
+    .summary-strip {
+      display:grid; grid-template-columns:repeat(5,1fr);
+      gap:10px; margin-bottom:18px;
+    }
+    .sc {
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:var(--r); padding:16px 12px; text-align:center;
+      animation:fadeUp .4s ease both;
+    }
+    .sc.active-c { border-color:rgba(255,61,90,.28); background:linear-gradient(160deg,rgba(255,61,90,.04),var(--panel)); }
+    .sc.calm-c   { border-color:rgba(0,245,160,.28); background:linear-gradient(160deg,rgba(0,245,160,.04),var(--panel)); }
+    .sc.recovery-c { border-color:rgba(0,245,160,.28); background:linear-gradient(160deg,rgba(0,245,160,.04),var(--panel)); }
+    .sc.normal-c { border-color:rgba(0,212,255,.28); background:linear-gradient(160deg,rgba(0,212,255,.06),var(--panel)); }
+    .sc.focused-c { border-color:rgba(0,212,255,.24); background:linear-gradient(160deg,rgba(0,212,255,.05),var(--panel)); }
+    .sc.fatigued-c { border-color:rgba(255,184,48,.28); background:linear-gradient(160deg,rgba(255,184,48,.06),var(--panel)); }
+    .sc.high-stress-c { border-color:rgba(255,184,48,.26); background:linear-gradient(160deg,rgba(255,184,48,.05),var(--panel)); }
+    .sc.overtrained-c { border-color:rgba(255,61,90,.28); background:linear-gradient(160deg,rgba(255,61,90,.05),var(--panel)); }
+    .sc.possible-risk-c { border-color:rgba(255,61,90,.34); background:linear-gradient(160deg,rgba(255,61,90,.08),var(--panel)); }
+    .sc-val { font-family:var(--fd); font-size:1.9rem; font-weight:900; color:var(--cyan); line-height:1; }
+    .sc.active-c .sc-val, .sc.overtrained-c .sc-val, .sc.possible-risk-c .sc-val { color:var(--red);   text-shadow:0 0 18px rgba(255,61,90,.45); }
+    .sc.calm-c .sc-val, .sc.recovery-c .sc-val { color:var(--green); text-shadow:0 0 18px rgba(0,245,160,.45); }
+    .sc.normal-c .sc-val, .sc.focused-c .sc-val { color:var(--cyan); text-shadow:0 0 18px rgba(0,212,255,.3); }
+    .sc.fatigued-c .sc-val, .sc.high-stress-c .sc-val { color:var(--amber); text-shadow:0 0 18px rgba(255,184,48,.32); }
+    .sc-label { font-size:.65rem; color:var(--text3); margin-top:5px; text-transform:uppercase; letter-spacing:.08em; font-family:var(--fm); }
+
+    /* ══ PEOPLE ══ */
+    .people-strip { display:flex; flex-wrap:wrap; gap:9px; margin-bottom:26px; }
+    .p-chip {
+      display:flex; align-items:center; gap:11px;
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:13px; padding:10px 15px;
+      animation:fadeUp .4s ease both;
+    }
+    .p-avatar {
+      width:32px; height:32px; border-radius:50%;
+      background:linear-gradient(135deg,#002233,#004466);
+      border:1px solid var(--border2);
+      display:flex; align-items:center; justify-content:center;
+      font-size:.85rem; flex-shrink:0;
+    }
+    .p-name { font-family:var(--fm); font-size:.82rem; font-weight:700; color:var(--text); text-transform:capitalize; }
+    .p-meta { font-size:.7rem; color:var(--text3); margin-top:2px; }
+    .p-tag {
+      font-size:.62rem; font-family:var(--fm);
+      padding:2px 7px; border-radius:999px;
+      border:1px solid transparent; margin-top:3px; display:inline-block;
+    }
+    .p-tag.personal   { color:var(--cyan);  border-color:rgba(0,180,255,.25); background:rgba(0,180,255,.07); }
+    .p-tag.population { color:var(--text3); border-color:var(--border); }
+
+    /* ══ RESULTS ══ */
+    #results { display:grid; gap:20px; }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:none} }
+
+    /* ══ REPORT CARD ══ */
+    .rcard {
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:var(--r2); overflow:hidden;
+      animation:fadeUp .45s ease both;
+      box-shadow:0 4px 28px rgba(0,0,0,.45);
+    }
+    .rcard.green { border-color:rgba(0,245,160,.16); box-shadow:0 4px 36px rgba(0,0,0,.5),0 0 0 1px rgba(0,245,160,.04) inset; }
+    .rcard.cyan  { border-color:rgba(0,212,255,.2); box-shadow:0 4px 36px rgba(0,0,0,.5),0 0 0 1px rgba(0,212,255,.05) inset; }
+    .rcard.amber { border-color:rgba(255,184,48,.22); box-shadow:0 4px 36px rgba(0,0,0,.5),0 0 0 1px rgba(255,184,48,.05) inset; }
+    .rcard.gray  { border-color:rgba(160,170,185,.2); }
+    .rcard.red   { border-color:rgba(255,61,90,.16);  box-shadow:0 4px 36px rgba(0,0,0,.5),0 0 0 1px rgba(255,61,90,.04) inset; }
+
+    /* ── TOP BAR ── */
+    .card-bar {
+      display:flex; align-items:center; justify-content:space-between;
+      gap:14px; flex-wrap:wrap;
+      padding:15px 22px 12px;
+      border-bottom:1px solid var(--border);
+      background:rgba(255,255,255,.012);
+    }
+    .card-file { font-family:var(--fm); font-size:.92rem; font-weight:700; color:var(--text); }
+    .card-person { font-size:.75rem; color:var(--text3); margin-top:3px; text-transform:capitalize; }
+    .tags { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+    .tag {
+      font-size:.65rem; font-family:var(--fm);
+      padding:3px 8px; border-radius:999px;
+      border:1px solid var(--border); background:var(--panel2); color:var(--text3);
+    }
+    .tag.green { border-color:rgba(0,245,160,.28); color:var(--green); background:rgba(0,245,160,.05); }
+    .tag.red   { border-color:rgba(255,61,90,.28);  color:var(--red);   background:rgba(255,61,90,.05); }
+    .tag.cyan  { border-color:rgba(0,180,255,.28);  color:var(--cyan);  background:rgba(0,180,255,.05); }
+
+    /* ── CARD BODY ── */
+    .card-body { display:grid; grid-template-columns:250px 1fr; }
+
+    /* ── STATUS PANEL ── */
+    .status-panel {
+      border-right:1px solid var(--border);
+      padding:22px 18px; display:flex; flex-direction:column; gap:18px;
+      background:rgba(0,0,0,.14);
+    }
+
+    /* Big status block */
+    .status-block {
+      border-radius:16px; padding:22px 14px 18px;
+      text-align:center; position:relative; overflow:hidden;
+    }
+    .status-block.green {
+      background:radial-gradient(ellipse at 50% 0%,rgba(0,245,160,.11),transparent 70%);
+      border:1px solid rgba(0,245,160,.2);
+    }
+    .status-block.cyan {
+      background:radial-gradient(ellipse at 50% 0%,rgba(0,212,255,.11),transparent 70%);
+      border:1px solid rgba(0,212,255,.22);
+    }
+    .status-block.amber {
+      background:radial-gradient(ellipse at 50% 0%,rgba(255,184,48,.11),transparent 70%);
+      border:1px solid rgba(255,184,48,.24);
+    }
+    .status-block.gray {
+      background:radial-gradient(ellipse at 50% 0%,rgba(160,170,185,.08),transparent 70%);
+      border:1px solid rgba(160,170,185,.2);
+    }
+    .status-block.red {
+      background:radial-gradient(ellipse at 50% 0%,rgba(255,61,90,.11),transparent 70%);
+      border:1px solid rgba(255,61,90,.2);
+    }
+    .status-block.purple {
+      background:radial-gradient(ellipse at 50% 0%,rgba(155,140,255,.12),transparent 70%);
+      border:1px solid rgba(155,140,255,.25);
+    }
+
+    .status-icon { font-size:2.6rem; line-height:1; margin-bottom:7px; }
+    .status-icon.green { color:var(--green); text-shadow:0 0 18px rgba(0,245,160,.55); }
+    .status-icon.cyan { color:var(--cyan); text-shadow:0 0 18px rgba(0,212,255,.55); }
+    .status-icon.amber { color:var(--amber); text-shadow:0 0 18px rgba(255,184,48,.55); }
+    .status-icon.gray { color:var(--text3); }
+    .status-icon.red { color:var(--red); text-shadow:0 0 18px rgba(255,61,90,.55); }
+    .status-icon.purple { color:#9b8cff; text-shadow:0 0 18px rgba(155,140,255,.55); }
+    .status-context { margin-top:8px; color:var(--text2); font-size:.72rem; }
+
+    /* Pulsing glow ring for ACTIVE */
+    .status-icon.pulse-red { animation:pulseRed 1.4s ease infinite; }
+    @keyframes pulseRed {
+      0%,100% { filter:drop-shadow(0 0 6px rgba(255,61,90,.5)); }
+      50%      { filter:drop-shadow(0 0 18px rgba(255,61,90,.9)); }
+    }
+    .status-icon.pulse-green { animation:pulseGreen 2.5s ease infinite; }
+    @keyframes pulseGreen {
+      0%,100% { filter:drop-shadow(0 0 4px rgba(0,245,160,.4)); }
+      50%      { filter:drop-shadow(0 0 14px rgba(0,245,160,.8)); }
+    }
+    .status-icon.pulse-cyan { animation:pulseCyan 1.8s ease infinite; }
+    @keyframes pulseCyan {
+      0%,100% { filter:drop-shadow(0 0 4px rgba(0,212,255,.4)); }
+      50%      { filter:drop-shadow(0 0 15px rgba(0,212,255,.85)); }
+    }
+    .status-icon.pulse-purple { animation:pulsePurple 2.1s ease infinite; }
+    @keyframes pulsePurple {
+      0%,100% { filter:drop-shadow(0 0 4px rgba(155,140,255,.4)); }
+      50%      { filter:drop-shadow(0 0 15px rgba(155,140,255,.85)); }
+    }
+
+    .status-word {
+      font-family:var(--fd); font-size:1.35rem; font-weight:900;
+      letter-spacing:.07em; line-height:1.15;
+    }
+    .status-word.green { color:var(--green); text-shadow:0 0 28px rgba(0,245,160,.55),0 0 55px rgba(0,245,160,.25); }
+    .status-word.cyan  { color:var(--cyan); text-shadow:0 0 24px rgba(0,212,255,.4); }
+    .status-word.amber { color:var(--amber); text-shadow:0 0 24px rgba(255,184,48,.4); }
+    .status-word.gray  { color:var(--text3); }
+    .status-word.red   { color:var(--red);   text-shadow:0 0 28px rgba(255,61,90,.55),0 0 55px rgba(255,61,90,.25); }
+    .status-word.purple { color:#9b8cff; text-shadow:0 0 28px rgba(155,140,255,.5),0 0 55px rgba(155,140,255,.2); }
+
+    /* Clear / Borderline tag */
+    .clarity-tag {
+      display:inline-flex; align-items:center; gap:5px;
+      margin-top:10px;
+      font-family:var(--fm); font-size:.68rem;
+      padding:4px 11px; border-radius:999px;
+      letter-spacing:.06em;
+    }
+    .clarity-tag.clear {
+      background:rgba(0,245,160,.08); color:var(--green2);
+      border:1px solid rgba(0,245,160,.2);
+    }
+    .clarity-tag.borderline {
+      background:rgba(255,184,48,.08); color:var(--amber);
+      border:1px solid rgba(255,184,48,.25);
+    }
+    .clarity-dot { width:6px; height:6px; border-radius:50%; background:currentColor; }
+
+    /* Clickable icon hint */
+    .status-icon {
+      cursor: pointer;
+      position: relative;
+      transition: transform .15s;
+    }
+    .status-icon:hover { transform: scale(1.18); }
+    .status-icon .click-hint {
+      position: absolute; bottom: -14px; left: 50%;
+      transform: translateX(-50%);
+      font-size: .58rem; color: var(--text3);
+      font-family: var(--fm); white-space: nowrap;
+      opacity: 0; transition: opacity .2s;
+      pointer-events: none;
+    }
+    .status-icon:hover .click-hint { opacity: 1; }
+
+    .joke-another {
+      background: none; border: none;
+      color: var(--text3); font-size: .72rem;
+      font-family: var(--fm); cursor: pointer;
+      margin-left: 10px; transition: color .18s;
+      text-decoration: underline; text-underline-offset: 3px;
+    }
+    .joke-another:hover { color: var(--text2); }
+
+    /* Mode badge */
+    .mode-badge {
+      display:flex; align-items:center; gap:8px;
+      background:var(--panel2); border:1px solid var(--border);
+      border-radius:10px; padding:9px 12px;
+    }
+    .mode-icon { font-size:.95rem; flex-shrink:0; }
+    .mode-label { font-family:var(--fm); font-size:.62rem; color:var(--text3); text-transform:uppercase; letter-spacing:.08em; }
+    .mode-val   { font-family:var(--fm); font-size:.72rem; color:var(--text2); font-weight:700; margin-top:1px; }
+
+    /* Sub-score bars */
+    .ssection { display:flex; flex-direction:column; gap:9px; }
+    .ss-title { font-family:var(--fm); font-size:.62rem; color:var(--text3); text-transform:uppercase; letter-spacing:.1em; margin-bottom:1px; }
+    .ssrow { display:flex; flex-direction:column; gap:4px; }
+    .ss-hd { display:flex; justify-content:space-between; align-items:center; }
+    .ss-name { font-size:.74rem; color:var(--text2); }
+    .ss-val  { font-family:var(--fm); font-size:.74rem; font-weight:700; color:var(--text); }
+    .ss-bar  { height:5px; background:var(--panel3); border-radius:999px; overflow:hidden; }
+    .ss-fill { height:100%; border-radius:999px; transition:width 1.2s cubic-bezier(.16,1,.3,1); }
+    .ss-fill.ecg { background:linear-gradient(90deg,#0055aa,var(--cyan2)); }
+    .ss-fill.eda { background:linear-gradient(90deg,#005533,var(--green2)); }
+
+    /* Drivers */
+    .drv-wrap { display:flex; flex-direction:column; gap:5px; }
+    .drv-title { font-family:var(--fm); font-size:.62rem; color:var(--text3); text-transform:uppercase; letter-spacing:.1em; }
+    .drv-pills { display:flex; flex-wrap:wrap; gap:4px; }
+    .drv-pill {
+      font-size:.65rem; font-family:var(--fm);
+      padding:3px 8px; border-radius:7px;
+      background:rgba(0,180,255,.05); border:1px solid rgba(0,180,255,.13);
+      color:var(--cyan2);
+    }
+
+    /* Clinical flags */
+    .flags-box {
+      background:rgba(255,61,90,.04); border:1px solid rgba(255,61,90,.18);
+      border-radius:10px; padding:10px 12px;
+    }
+    .flags-title { font-family:var(--fm); font-size:.62rem; color:var(--red); text-transform:uppercase; letter-spacing:.1em; margin-bottom:5px; }
+    .flag-item { font-size:.74rem; color:#ffaaaa; line-height:1.5; }
+    .flag-item::before { content:"⚠ "; }
+
+    /* ── CONTENT PANEL ── */
+    .content-panel { padding:18px 22px; display:flex; flex-direction:column; gap:16px; overflow:hidden; }
+
+    .interp {
+      background:var(--panel2); border:1px solid var(--border);
+      border-left:3px solid var(--border2); border-radius:12px;
+      padding:13px 15px; font-size:.855rem; line-height:1.65; color:var(--text2);
+    }
+    .interp-title { font-family:var(--fm); font-size:.62rem; color:var(--text3); text-transform:uppercase; letter-spacing:.1em; margin-bottom:5px; display:block; }
+
+    /* Tabs */
+    #signalDemo { margin:0 0 16px; padding:0 18px; border-radius:16px; border:1px solid #364165; background:linear-gradient(110deg,#0a2034,#17182e); scroll-margin:16px; }
+    #signalDemo summary { padding:16px 0; cursor:pointer; color:#cfbcff; font-weight:600; }
+    #signalDemo summary small { color:#adc6db; margin-left:8px; font-weight:400; }
+    #signalDemo p { color:#b6cbe1; font-size:.9rem; line-height:1.5; }
+    .scene-controls { display:flex; gap:8px; flex-wrap:wrap; padding:14px 0; }
+    .scene-controls button { cursor:pointer; font:600 .85rem system-ui; color:#d5e4f6; border:1px solid #475775; background:#0c162a; padding:10px 15px; border-radius:22px; }
+    .scene-controls [aria-pressed=true] { background:#c6abff; border-color:#c6abff; color:#150e2b; }
+    .signal-tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(176px,100%),1fr)); gap:10px; }
+    .signal-eeg { --accent:#c6abff; background:linear-gradient(120deg,#171731,#0d1728); }
+    .signal-eeg h4 { font-size:1.2rem; }
+    .eeg-details { margin-top:10px; }
+    .eeg-details summary { color:#bbaae4; font:500 .86rem system-ui; padding:10px 0; cursor:pointer; }
+    .eeg-details[open] summary { margin-bottom:10px; }
+    .signal-ecg { --accent:#61deff; }
+    .signal-eda { --accent:#5beaba; }
+    .signal-tile { background:#091525; border:1px solid #223851; border-top:3px solid var(--accent); border-radius:12px; padding:16px; color:#b9cee3; line-height:1.5; font-size:.88rem; overflow-wrap:anywhere; }
+    .signal-tile b { font: .74rem var(--fm); color:var(--accent); text-transform:uppercase; letter-spacing:.06em; }
+    .signal-tile h4 { font-size:1.08rem; margin:6px 0; color:#f2f7ff; }
+    .scene-together { margin:14px 0 18px; color:#cae2f8; line-height:1.6; }
+    .scene-together strong { display:block; color:#fff; }
+    .signal-story { padding:16px 18px; background:linear-gradient(110deg,#08233a,#151832); border:1px solid #254663; border-radius:14px; color:#c6dfef; line-height:1.6; font-size:.94rem; }
+    .story-head, .trace-axis { display:flex; align-items:center; justify-content:space-between; color:var(--cyan); font: .75rem var(--fm); }
+    .story-head span { text-transform:uppercase; letter-spacing:.09em; }
+    .story-head button { color:#dfd1ff; background:#271f47; border:1px solid #60508c; border-radius:20px; padding:8px 14px; font:inherit; cursor:pointer; }
+    .story-head button:hover { background:#403364; }
+    .signal-story h3 { color:#f2f9ff; font-size:1.18rem; margin:6px 0; }
+    .signal-story p { margin-top:10px; color:#88e6ff; }
+    .trace-axis { color:#a6b8cc; margin-bottom:16px; }
+    .tab-bar { display:flex; flex-wrap:wrap; gap:2px; border-bottom:1px solid var(--border); }
+    .tb[data-tab^="eeg-"].on { color:#c7aaff; border-color:#b99aff; }
+    .tb {
+      padding:7px 13px; background:none; border:none;
+      border-bottom:2px solid transparent; color:var(--text3);
+      font-family:var(--fm); font-size:.7rem; cursor:pointer;
+      transition:all .18s; text-transform:uppercase; letter-spacing:.07em;
+      margin-bottom:-1px; border-radius:5px 5px 0 0;
+    }
+    .tb:hover { color:var(--text2); background:rgba(255,255,255,.025); }
+    .tb.on { color:var(--cyan); border-bottom-color:var(--cyan); }
+
+    .tp { display:none; padding-top:13px; }
+    .tp.on { display:block; }
+
+    .cw { position:relative; height:128px; width:100%; }
+    .cw-lbl { font-family:var(--fm); font-size:.62rem; color:var(--text3); text-transform:uppercase; letter-spacing:.08em; margin-bottom:5px; }
+
+    .mgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .mtile { background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:10px 12px; transition:border-color .2s; }
+    .mtile:hover { border-color:var(--border2); }
+    .mt-label { font-size:.7rem; color:var(--text3); margin-bottom:3px; }
+    .mt-val { font-family:var(--fm); font-size:.92rem; font-weight:700; color:var(--text); }
+    .details-panel { margin-top:18px; border:1px solid rgba(255,255,255,.06); border-radius:18px; padding:16px; background:rgba(255,255,255,.012); }
+    .info-box { margin-top:16px; padding:18px; border-radius:18px; background:linear-gradient(180deg, rgba(1,21,38,.95), rgba(3,31,58,.99)); border:1px solid rgba(0,180,255,.12); box-shadow:0 16px 50px rgba(0,0,0,.18); }
+    .ib-title { font-family:var(--fm); font-size:.76rem; color:var(--cyan); text-transform:uppercase; letter-spacing:.14em; margin-bottom:12px; }
+    .ib-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .ib-item { background:rgba(255,255,255,.02); border:1px solid rgba(255,255,255,.06); border-radius:14px; padding:12px 14px; }
+    .ib-item span { display:block; font-size:.68rem; color:var(--text3); margin-bottom:6px; }
+    .ib-item strong { display:block; font-size:.92rem; color:var(--text); line-height:1.35; }
+    .qdot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:4px; }
+    .qdot.good{background:var(--green);box-shadow:0 0 5px var(--green2)} .qdot.moderate{background:var(--amber)} .qdot.low{background:var(--red)}
+
+    .radar-wrap { height:260px; display:flex; justify-content:center; }
+
+    .rl-box {
+      background:linear-gradient(135deg,rgba(0,60,90,.32),rgba(0,30,55,.42));
+      border:1px solid rgba(0,180,255,.15); border-radius:13px; padding:16px 18px;
+      position:relative; overflow:hidden;
+    }
+    .rl-box::before { content:'🏥'; position:absolute; right:14px; top:12px; font-size:2.3rem; opacity:.07; }
+    .rl-title { font-family:var(--fm); font-size:.65rem; color:var(--cyan2); text-transform:uppercase; letter-spacing:.12em; margin-bottom:9px; display:flex; align-items:center; gap:6px; }
+    .rl-title::before { content:''; display:block; width:14px; height:1px; background:var(--cyan2); }
+    .rl-text { font-size:.855rem; color:#8bb8d0; line-height:1.7; }
+
+    /* ══ SKIPPED ══ */
+    .skip-sec { margin-top:22px; }
+    .skip-hd { font-family:var(--fm); font-size:.7rem; color:var(--text3); text-transform:uppercase; letter-spacing:.1em; margin-bottom:9px; }
+    .skip-item { background:rgba(255,61,90,.04); border:1px solid rgba(255,61,90,.13); border-radius:9px; padding:10px 14px; margin-bottom:6px; font-size:.8rem; color:#ff9aaa; }
+    .skip-item strong { font-family:var(--fm); display:block; margin-bottom:2px; color:var(--red); font-size:.78rem; }
+
+    .history-panel {
+      margin-bottom:18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
+      background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:14px 18px;
+    }
+    .history-controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; flex:1; }
+    .history-controls input {
+      flex:1; min-width:220px; padding:12px 14px;
+      background:var(--panel2); color:var(--text);
+      border:1px solid var(--border); border-radius:11px;
+      font-family:var(--fm); font-size:.86rem; outline:none;
+    }
+    .history-meta { font-size:.78rem; color:var(--text3); font-family:var(--fm); }
+    .history-list { display:grid; gap:12px; }
+    .history-card {
+      background:var(--panel2); border:1px solid var(--border); border-radius:16px;
+      padding:16px 18px; display:grid; gap:10px;
+    }
+    .history-card h4 { margin:0; font-family:var(--fm); font-size:.9rem; color:var(--cyan); }
+    .history-card .history-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:.83rem; color:var(--text2); }
+    .history-card .history-row span { display:block; }
+    .history-card .history-status { font-weight:700; color:var(--text); }
+    .history-empty { padding:18px 14px; background:var(--panel); border:1px dashed var(--border2); border-radius:14px; color:var(--text3); font-family:var(--fm); }
+
+    .trends-panel {
+      margin:0 0 20px; padding:20px;
+      background:var(--panel); border:1px solid var(--border); border-radius:18px;
+      box-shadow:0 4px 40px rgba(0,0,0,.28);
+    }
+    .trends-header { display:flex; justify-content:space-between; gap:14px; align-items:flex-start; flex-wrap:wrap; margin-bottom:14px; }
+    .trends-title { font-family:var(--fd); color:var(--cyan); font-size:1rem; letter-spacing:.06em; }
+    .trends-sub { color:var(--text3); font-size:.78rem; line-height:1.5; margin-top:5px; max-width:760px; }
+    .trends-controls { display:grid; grid-template-columns:repeat(6,minmax(120px,1fr)); gap:9px; margin-bottom:14px; }
+    .trends-controls input, .trends-controls select {
+      width:100%; padding:11px 12px; border-radius:10px; border:1px solid var(--border);
+      background:var(--panel2); color:var(--text); font-family:var(--fm); font-size:.78rem; outline:none;
+    }
+    .trends-controls input:focus, .trends-controls select:focus { border-color:var(--cyan2); box-shadow:0 0 0 3px rgba(0,170,255,.1); }
+    .trends-status-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:14px; }
+    .trends-status-card { padding:12px 14px; border-radius:12px; border:1px solid var(--border); background:var(--panel2); }
+    .trends-status-label { color:var(--text3); font-family:var(--fm); font-size:.65rem; text-transform:uppercase; letter-spacing:.09em; }
+    .trends-status-value { color:var(--text); font-size:.86rem; margin-top:5px; line-height:1.45; }
+    .trend-chart-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .trend-chart-card { min-width:0; padding:16px; border-radius:16px; border:1px solid var(--border); background:linear-gradient(155deg,var(--panel2),var(--panel)); }
+    .trend-chart-title { color:var(--text2); font-size:.82rem; font-weight:600; }
+    .trend-chart-value { color:var(--text); font:700 1.35rem var(--fm); margin:5px 0 10px; min-height:1.6em; }
+    .trend-chart-wrap { position:relative; height:206px; }
+    .trend-empty { display:none; height:100%; align-items:center; justify-content:center; text-align:center; color:var(--text3); font-size:.78rem; line-height:1.5; padding:18px; }
+    .trend-comparison { margin-top:14px; padding:14px; border-radius:13px; border:1px solid rgba(0,245,160,.18); background:rgba(0,245,160,.04); }
+    .trend-comparison-title { color:var(--green); font-family:var(--fm); font-size:.75rem; margin-bottom:9px; }
+    .trend-comparison-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px; }
+    .trend-comparison-item { padding:10px 11px; border-radius:10px; background:rgba(255,255,255,.025); color:var(--text2); font-size:.78rem; line-height:1.5; }
+    .trend-feedback { margin:9px 0; color:var(--text3); font-size:.78rem; line-height:1.5; }
+
+    .goals-panel {
+      margin: 0 0 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 40px rgba(0,0,0,.24);
+    }
+    .goals-header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+    .goals-title { font-family: var(--fd); font-size: .95rem; color: var(--cyan); letter-spacing: .06em; }
+    .goals-sub { font-size: .78rem; color: var(--text3); margin-top:4px; }
+    .goals-form { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+    .goals-form input { flex:1; min-width:220px; padding:11px 13px; background:var(--panel2); color:var(--text); border:1px solid var(--border); border-radius:11px; font-family:var(--fm); font-size:.84rem; outline:none; }
+    .goals-form input:focus { border-color:var(--cyan2); box-shadow:0 0 0 3px rgba(0,170,255,.11); }
+    .goals-list { display:grid; gap:10px; }
+    .goals-item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.03); border:1px solid var(--border); }
+    .goals-item.completed { border-color:rgba(0,245,160,.25); background:rgba(0,245,160,.06); }
+    .goals-item-text { flex:1; color:var(--text2); font-size:.9rem; }
+    .goals-item.completed .goals-item-text { color:var(--text); text-decoration:line-through; }
+    .goals-item-actions { display:flex; gap:8px; }
+    .goals-btn { border:none; border-radius:999px; padding:7px 10px; cursor:pointer; font-family:var(--fm); font-size:.74rem; background:rgba(255,255,255,.06); color:var(--text2); }
+    .goals-btn.primary { background:rgba(0,212,255,.16); color:var(--cyan); }
+    .goals-empty { padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.03); color:var(--text3); font-size:.84rem; }
+
+    /* ══ DISCLAIMER MODAL ══ */
+    .disclaimer-overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,0.7);
+      display:flex; align-items:center; justify-content:center;
+      z-index:999; backdrop-filter:blur(3px);
+    }
+    .disclaimer-modal {
+      background:var(--panel); border:1px solid var(--border2);
+      border-radius:20px; padding:40px; max-width:500px; width:90%;
+      box-shadow:0 20px 60px rgba(0,0,0,0.6), 0 0 40px rgba(0,180,255,0.15);
+      animation:slideUp .4s ease;
+    }
+    @keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:none; } }
+    .disclaimer-icon { font-size:3rem; text-align:center; margin-bottom:18px; }
+    .disclaimer-title {
+      font-family:var(--fd); font-size:1.4rem; font-weight:900;
+      color:var(--cyan); text-align:center; margin-bottom:16px;
+      letter-spacing:.04em;
+    }
+    .disclaimer-text {
+      font-size:.9rem; color:var(--text2); line-height:1.7;
+      margin-bottom:22px; text-align:center;
+    }
+    .terms-content {
+      background:rgba(0,180,255,0.05); border:1px solid rgba(0,180,255,0.15);
+      border-radius:10px; padding:14px 14px; font-size:.8rem;
+      color:var(--text2); line-height:1.7;
+    }
+    .terms-section { margin-bottom:12px; }
+    .terms-section-title {
+      font-family:var(--fm); font-size:.72rem; color:var(--cyan2);
+      text-transform:uppercase; letter-spacing:.08em; margin-bottom:6px;
+      font-weight:700;
+    }
+    .terms-rule { margin-bottom:8px; padding-left:12px; position:relative; }
+    .terms-rule::before { content:'•'; position:absolute; left:0; color:var(--amber); }
+
+    /* ══ DATA USAGE MODAL ══ */
+    #consentDialog {
+      margin:auto; padding:0; width:min(540px, 94vw);
+      max-height:94vh; max-height:94dvh; overflow:auto;
+      background:var(--panel); color:var(--text);
+      border:1px solid var(--border2); border-radius:18px;
+      box-shadow:0 20px 80px #0009; color-scheme:dark;
+      font:15px/1.5 system-ui,sans-serif;
+    }
+    #consentDialog[open] { display:flex; flex-direction:column; }
+    #consentDialog::backdrop { background:#020813da; backdrop-filter:blur(5px); }
+    html:has(#consentDialog[open]) { overflow:hidden; }
+    .policy-body { padding:clamp(16px,4vw,26px); overflow:auto; min-height:90px; overscroll-behavior:contain; }
+    .policy-body h2 { font-size:1.4rem; line-height:1.2; margin-bottom:14px; }
+    .policy-body p { margin-bottom:12px; color:#b5cbe0; }
+    .policy-body strong { color:#e6f5ff; }
+    .policy-body summary { cursor:pointer; color:var(--cyan); font-weight:600; padding:6px 0; }
+    .policy-body .terms-content { margin-top:10px; color:#b5cbe0; font-size:14px; }
+    .policy-actions { flex:none; padding:16px clamp(16px,4vw,26px); border-top:1px solid var(--border2); background:#0d192a; }
+    .policy-actions label { display:flex; gap:12px; align-items:flex-start; cursor:pointer; }
+    #disclaimerCheckbox { flex:none; width:21px; height:21px; margin:1px 0; accent-color:var(--green); cursor:pointer; }
+    .policy-buttons { display:flex; gap:10px; margin-top:16px; }
+    .policy-buttons button { min-height:46px; padding:8px 12px; border-radius:10px; font:600 15px system-ui; cursor:pointer; }
+    #declineBtn { background:transparent; color:#cbd9ed; border:1px solid #45607b; }
+    #acceptBtn { flex:1; background:#00efb2; color:#03221f; border:0; }
+    #acceptBtn:disabled { background:#253952; color:#afc1d6; cursor:not-allowed; }
+    #consentDialog :focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
+    @media (max-height:440px) {
+      .policy-actions { padding:10px 14px; font-size:14px; }
+      .policy-buttons { margin-top:8px; }
+    }
+
+    /* ══ CHATBOT MODAL ══ */
+    .chatbot-overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,0.6);
+      display:none; align-items:center; justify-content:center;
+      z-index:1001; backdrop-filter:blur(4px);
+    }
+    .chatbot-overlay.open { display:flex; }
+    .chatbot-modal {
+      background:var(--panel); border:1px solid var(--border2);
+      border-radius:20px; width:90%; max-width:500px; height:80vh;
+      display:flex; flex-direction:column;
+      box-shadow:0 24px 80px rgba(0,0,0,.8), 0 0 60px rgba(0,212,255,.15);
+      animation:slideIn .3s ease;
+    }
+    @keyframes slideIn { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:none; } }
+    .chatbot-header {
+      padding:20px 24px; border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between;
+      background:linear-gradient(180deg,rgba(0,212,255,.08),transparent);
+    }
+    .chatbot-title {
+      font-family:var(--fd); font-size:1.1rem; font-weight:700;
+      color:var(--cyan); letter-spacing:.04em;
+    }
+    .chatbot-scope {
+      margin-top:4px; color:var(--text3); font-size:.75rem; line-height:1.4;
+    }
+    .chatbot-close {
+      background:none; border:none; color:var(--text3);
+      font-size:1.3rem; cursor:pointer; width:32px; height:32px;
+      display:flex; align-items:center; justify-content:center;
+      border-radius:8px; transition:all .2s;
+    }
+    .chatbot-close:hover {
+      background:rgba(255,255,255,.06); color:var(--text2);
+    }
+    .chatbot-messages {
+      flex:1; overflow-y:auto; padding:20px 24px;
+      display:flex; flex-direction:column; gap:14px;
+    }
+    .chat-msg {
+      display:flex; gap:10px; animation:msgFadeIn .3s ease;
+      margin-bottom:4px;
+    }
+    @keyframes msgFadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+    .chat-msg.user { justify-content:flex-end; }
+    .chat-msg-content {
+      max-width:85%; padding:11px 14px; border-radius:12px;
+      font-size:.88rem; line-height:1.5;
+    }
+    .chat-msg-content.bot {
+      background:rgba(0,212,255,.06); border:1px solid rgba(0,212,255,.12);
+      color:var(--text2); border-radius:14px 14px 14px 2px;
+    }
+    .chat-msg-content.user {
+      background:linear-gradient(135deg,#004466,#006699); color:var(--cyan);
+      border-radius:14px 14px 2px 14px; font-weight:500;
+    }
+    .chatbot-input-area {
+      padding:16px 24px; border-top:1px solid var(--border);
+      display:flex; gap:10px; align-items:flex-end;
+      background:rgba(0,0,0,.1);
+    }
+    .chatbot-input-wrap { flex:1; display:flex; gap:8px; }
+    .chatbot-input {
+      flex:1; padding:12px 14px; border-radius:10px;
+      border:1px solid var(--border); background:var(--panel2);
+      color:var(--text); font-family:var(--fb); font-size:.85rem;
+      outline:none; transition:border-color .2s;
+    }
+    .chatbot-input:focus {
+      border-color:var(--cyan2); box-shadow:0 0 0 3px rgba(0,170,255,.1);
+    }
+    .chatbot-send {
+      background:linear-gradient(135deg,#004466,#006699); border:1px solid rgba(0,180,255,.5);
+      color:var(--cyan); padding:12px 16px; border-radius:10px;
+      font-family:var(--fm); font-size:.78rem; font-weight:700;
+      cursor:pointer; transition:all .2s; text-transform:uppercase;
+      letter-spacing:.06em; white-space:nowrap;
+    }
+    .chatbot-send:hover:not(:disabled) {
+      background:linear-gradient(135deg,#005577,#0077aa);
+      box-shadow:0 0 20px rgba(0,180,255,.25);
+    }
+    .chatbot-send:disabled {
+      opacity:.5; cursor:not-allowed;
+    }
+    .chatbot-button {
+      position:fixed; bottom:30px; right:30px; z-index:500;
+      width:56px; height:56px; border-radius:50%;
+      background:linear-gradient(135deg,#004466,#006699);
+      border:2px solid rgba(0,212,255,.4);
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.6rem; cursor:pointer;
+      box-shadow:0 8px 32px rgba(0,180,255,.25), inset 0 1px 0 rgba(255,255,255,.1);
+      transition:all .3s; animation:chatbotBounce 2.5s ease infinite;
+    }
+    @keyframes chatbotBounce {
+      0%, 100% { transform:translateY(0); }
+      50% { transform:translateY(-8px); }
+    }
+    .chatbot-button:hover {
+      transform:scale(1.12) translateY(-8px);
+      box-shadow:0 12px 48px rgba(0,180,255,.35);
+    }
+
+    /* ══ RESPONSIVE ══ */
+    @media(max-width:960px){
+      .card-body{grid-template-columns:1fr}
+      .status-panel{border-right:none;border-bottom:1px solid var(--border);flex-direction:row;flex-wrap:wrap;gap:14px}
+      .status-block{flex:1;min-width:110px}
+      .summary-strip{grid-template-columns:repeat(3,1fr)}
+      .mgrid{grid-template-columns:repeat(2,1fr)}
+      .trends-controls{grid-template-columns:repeat(3,minmax(130px,1fr))}
+      .trend-chart-grid{grid-template-columns:1fr}
+    }
+    @media(max-width:600px){
+      .summary-strip{grid-template-columns:repeat(2,1fr)}
+      .ipanel.on{flex-direction:column}
+      .mgrid{grid-template-columns:1fr}
+      .trends-controls{grid-template-columns:1fr}
+      .trends-status-grid{grid-template-columns:1fr}
+      .trend-chart-wrap{height:225px}
+    }
+  </style>
+  <link rel="stylesheet" href="/static/dashboard.css">
+  <link rel="stylesheet" href="/static/insights.css">
+  <link rel="stylesheet" href="/static/lab.css">
+  <link rel="stylesheet" href="/static/live.css">
+  <link rel="stylesheet" href="/static/bit-import.css">
+<link rel="stylesheet" href="/static/public.css"></head>
+<body>
+
+<dialog id="privacySecurityDialog" class="infoPanel">
+<button onclick="this.closest('dialog').close()" class="joke-another" style="float:right">Close</button>
+<h2>Privacy and analysis</h2>
+<p>Only analyze recordings you have permission to use. Your OpenSignals files, live samples and audio stay on your device. Live mode can read your selected serial port or the paired bridge on this computer. TXT downloads contain raw measurements. This site loads Python and scientific tools from jsDelivr on first use. The download is about 42 MB.</p>
+<p>Analysis saves derived measurements, filenames, profile labels, baselines, goals, channel fingerprints and duplicate checks in this browser. Anyone using this browser profile can see them. Clear them below or delete this site’s browser data. Experiment comparisons stay in memory until you reload. Downloaded reports remain on your device.</p>
+<p>Optional AI chat requires sign-in and a configured server. After you confirm, only your message and project assistant instructions go to Groq. Groq’s processing terms apply. Leave out personal information. Chat is kept in this tab until you reload.</p>
+<p>Signal changes are exploratory. Movement, contact and recording conditions affect the readings. This tool cannot determine a mental state or diagnose illness.</p>
+<a href="/static/mesh-license.txt" style="color:var(--cyan)">MakeHuman model credits</a>
+<button onclick="clearLocal()" class="joke-another">Clear local data</button>
+</dialog>
+<dialog id="chatWindow" class="infoPanel" aria-labelledby="assistantTitle">
+<button onclick="this.closest('dialog').close()" class="joke-another" style="float:right">Close</button>
+<div class="kreshnikHeader"><img src="/static/kreshnik.svg" alt="" width="62" height="62">
+<div><small class="careLabel">BITALINO ASSISTANT</small>
+<h2 id="assistantTitle">Kreshnik</h2><small>A heroic warrior in Albanian folklore</small></div></div>
+<div id="chatIntro"><p>Përshëndetje! 👋 What are you curious about?</p>
+<div id="chatTopics" hidden>
+<button type="button" data-question="How does the system combine EEG, ECG and EDA to understand the relationship between the brain and body?">🧠 Brain &amp; body</button>
+<button type="button" data-question="How does Isolation Forest spot unusual patterns? Give me a simple example.">🌲 Isolation Forest</button>
+<button type="button" data-question="What does signal clipping look like? Explain it with an everyday example.">〰️ Signal clipping</button>
+</div></div>
+<details id="careHelp"><summary>Quick answers · on this device</summary>
+<div class="careTips">
+<details><summary>How do I import a recording?</summary>
+<p>Open Analyze Sessions. Choose Upload TXT or Paste TXT and keep all three OpenSignals header lines. For pasted text, press Add pasted TXT. Check the preview and choose Analyze files. If you pasted numeric rows only, select the original sample rate.</p></details>
+<details><summary>Which channel is my EEG?</summary>
+<p>The default setup uses A1 for ECG, A2 for EDA and A3 for EEG. Check the wiring and OpenSignals labels first. If only the forehead sensor was connected to A3, choose EEG only · A3 in Signal layout.</p></details>
+<details><summary>Why does a signal say “Raw only”?</summary>
+<p>The recording loaded, but the signal did not pass the checks for analysis. For possible clipping, look for repeated readings near 0 or 1023 on a 10-bit input. Check the sensor connection, electrode contact and layout, then try a short recording while keeping still. Clipped samples cannot be recovered by filtering.</p></details>
+<details><summary>How do I test a live recording?</summary>
+<p>Open Live BITalino and choose Try simulator to explore without hardware. With a paired board, check the sensor mapping, set unused inputs to Off and choose Connect board. Stop recording before choosing Send to analysis or Download TXT.</p></details>
+</div>
+</details>
+<div id="chatLog" role="log" aria-label="Conversation" aria-live="polite"></div>
+<p id="chatState" role="status"></p>
+<a id="signin" hidden target="_top" style="color:var(--cyan)" href="/signin-with-chatgpt?return_to=%2F">Sign in for AI chat</a>
+
+<form id="ask" hidden><input id="chatText" placeholder="Ask about a signal or an experiment…" required maxlength="1000" aria-label="Message"><button class="run-btn">Send ↗</button></form>
+<small id="chatNote">Each question goes to Groq separately after you confirm. Leave out personal details, recordings and keys.</small>
+</dialog>
+<div id="engineState" role="status" hidden></div>
+<div id="printArea"></div>
+<!-- ══ CHATBOT FAB ══ -->
+
+<button type="button" class="chatbot-button" id="chatbotFab" onclick="openChatbot()" aria-label="Open Kreshnik, your BITalino assistant" title="Ask Kreshnik">
+<img src="/static/kreshnik.svg" alt="" width="52" height="52">
+</button>
+<div class="page">
+
+  <!-- ══ HERO ══ -->
+  <div class="hero">
+    <div class="ecg-bg">
+      <svg viewBox="0 0 800 56" preserveAspectRatio="none" fill="none">
+        <polyline points="0,28 60,28 80,8 90,48 100,3 110,53 120,28 200,28 220,8 230,48 240,3 250,53 260,28 340,28 360,8 370,48 380,3 390,53 400,28 480,28 500,8 510,48 520,3 530,53 540,28 620,28 640,8 650,48 660,3 670,53 680,28 760,28 780,8 790,48 800,28"
+          stroke="#00d4ff" stroke-width="1.5" fill="none"/>
+        <polyline points="0,28 60,28 80,8 90,48 100,3 110,53 120,28 200,28 220,8 230,48 240,3 250,53 260,28 340,28 360,8 370,48 380,3 390,53 400,28 480,28 500,8 510,48 520,3 530,53 540,28 620,28 640,8 650,48 660,3 670,53 680,28 760,28 780,8 790,48 800,28"
+          stroke="#00d4ff" stroke-width="1.5" fill="none" transform="translate(800,0)"/>
+      </svg>
+    </div>
+    <div class="hero-inner">
+      <div class="hero-left">
+        <img src="/static/care-logo.png" width="64" height="64" alt="" style="flex:none;object-fit:contain">
+        <div>
+          <div class="hero-title">When Machines Learn to Care</div>
+          <div class="hero-sub">
+            <span>BITalino</span> · <span>OpenSignals</span> · <span>Isolation Forest ML</span>
+          </div>
+        </div>
+      </div>
+      <div class="sys-pill">
+        <div class="sys-dot" id="sysDot"></div>
+        <span id="sysTxt">Local analysis</span>
+      </div>
+      <button type="button" class="privacyLink" onclick="el('privacySecurityDialog').showModal()">Privacy &amp; data</button>
+    </div>
+  </div>
+
+  <p id="storageIssue" class="validation-notice" hidden>History could not be saved. Keep one analysis tab open and enable site storage.</p>
+  <!-- ══ MAIN MENU ══ -->
+  <nav class="section-menu" aria-label="Main menu">
+    <button type="button" class="section-btn on" id="sectionAnalyze" onclick="switchSection('analyze')">
+      <span class="section-icon">📊</span>
+      <span>
+        <span class="section-label">Analyze Sessions</span>
+        <span class="section-desc">OpenSignals · ECG, EDA and EEG</span>
+      </span>
+    </button>
+    <button type="button" class="section-btn" id="sectionLive" onclick="switchSection('live')">
+      <svg class="section-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5de6c6" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M1 12h5l3-9 5 18 3-9h6"/></svg>
+      <span><span class="section-label">Live BITalino</span><span class="section-desc">Connect board · 3D monitor</span></span>
+    </button>
+    <button type="button" class="section-btn" id="sectionLab" onclick="switchSection('lab')">
+      <span class="section-icon">🧪</span>
+      <span><span class="section-label">Experiment mode</span><span class="section-desc">Guided tasks · 3D body replay</span></span>
+    </button>
+    <button type="button" class="section-btn" id="sectionSports" onclick="switchSection('sports')">
+      <span class="section-icon">🏃</span>
+      <span>
+        <span class="section-label">Sports Patterns</span>
+        <span class="section-desc">Signal comparisons with sport context</span>
+      </span>
+    </button>
+    <button type="button" class="section-btn" id="sectionPatterns" onclick="switchSection('patterns')">
+      <span class="section-icon">🔍</span>
+      <span>
+        <span class="section-label">Pattern Analysis</span>
+        <span class="section-desc">Recent personal signal comparisons</span>
+      </span>
+    </button>
+  </nav>
+
+  <section class="app-section" id="sectionLabPanel">
+  <div class="lab-title"><div><span class="lab-eyebrow">Human signals / Lab</span>
+    <h2>Experiment mode</h2></div>
+    <button class="lab-btn" id="labDemo">▷ Play synthetic demo</button></div>
+  <div class="lab-layout">
+    <section class="lab-box">
+      <div class="lab-line"><h3>3D body</h3><span id="labSource" class="lab-chip">Loading sample</span></div>
+      <div class="lab-stage">
+        <canvas tabindex="0" aria-label="Rotatable human figure. Drag or use left and right arrow keys."></canvas>
+        <div class="lab-tools">
+          <button data-zoom=".2" aria-label="Zoom in">+</button>
+          <button data-zoom="-.2" aria-label="Zoom out">−</button>
+          <button data-reset aria-label="Reset view">↺</button>
+        </div>
+        <button class="lab-pin" data-anchor="brain" data-zone="brain" aria-label="Forehead EEG"><span>EEG</span></button>
+        <button class="lab-pin" data-anchor="heart" data-zone="heart" aria-label="Heart ECG"><span>ECG</span></button>
+        <button class="lab-pin" data-anchor="left" data-zone="skin" aria-label="Hand EDA"><span>EDA</span></button>
+        <button class="lab-pin" data-anchor="right" data-zone="skin" aria-label="Other hand EDA"></button>
+        <small class="lab-drag">Drag to rotate · Select a sensor</small>
+      </div>
+      <div class="lab-readings">
+        <button data-zone="brain">EEG · Alpha<b>—</b></button>
+        <button data-zone="heart">ECG · Pulse<b>—</b></button>
+        <button data-zone="skin">EDA · Skin<b>—</b></button>
+      </div>
+      <div id="labExplain"></div>
+      <div id="labJumps" hidden></div>
+      <div class="lab-replay">
+        <button class="lab-btn" id="labPlay">Play</button>
+        <input type="range" aria-label="Replay time" min="0" max="59" value="0" id="labSeek">
+        <output id="labClock"></output>
+        <select id="labSpeed" aria-label="Replay speed"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option></select>
+      </div>
+    </section>
+    <div>
+      <section class="lab-box">
+        <div class="lab-line"><h3>Guided session</h3><span class="lab-chip">60 seconds</span></div>
+        <label class="lab-field">Choose an experiment
+          <select id="labMode"></select>
+        </label>
+        <p id="labHint"></p>
+        <div id="labMusic" hidden><label class="lab-field">Select a local song<input id="labSong" type="file" accept="audio/*"></label></div>
+        <div class="lab-phase">
+          <div class="lab-line"><b id="labPhase">Ready</b><output id="labTimer">01:00</output></div>
+          <div class="lab-progress"><div></div></div>
+          <div class="lab-line"><small id="labBefore"></small><small id="labAfter"></small></div>
+          <div id="labPrompt" aria-live="polite"></div>
+          <div id="labAnswers"></div>
+          <div id="labScore"></div>
+        </div>
+        <button id="labStart" class="lab-btn lab-primary">Start guided session</button>
+        <p class="lab-help">Record in OpenSignals separately. Start the session when recording begins. Keep this tab visible. A tone marks 30 seconds and a double tone marks the end.</p>
+      </section>
+      <section class="lab-box">
+        <h3>Compare your two phases</h3>
+        <p>Use one continuous OpenSignals file. Enter the delay between starting the recording and the guided session.</p>
+        <div class="lab-import">
+          <label class="lab-field">Recording (.txt)<input id="labFile" type="file" accept=".txt"></label>
+          <label class="lab-field">Delay (s)<input id="labOffset" type="number" min="0" required max="86400" step="0.1" value="0"></label>
+        </div>
+        <button class="lab-btn" id="labImport">Analyze recording</button>
+        <p id="labStatus" role="status"></p>
+      </section>
+    </div>
+  </div>
+  <section class="lab-box" id="labResults" hidden></section>
+  <button class="lab-btn" onclick="openChatbot()">Open AI chat</button>
+</section>
+
+  <section class="app-section" id="sectionLivePanel">
+  <div class="lv-head">
+    <div><span class="lab-eyebrow">BITalino · Live acquisition</span><h2>Signal monitor</h2></div>
+    <div class="lv-readout"><span id="lvBadge">Offline</span><time id="lvClock">00:00.0</time></div>
+  </div>
+  <div class="lv-box lv-control">
+    <div class="lv-row">
+      <label>Connection<select id="lvMethod"><option value="serial">Direct serial</option><option value="bridge">Python bridge</option></select></label>
+      <label id="lvAuth" hidden>Pairing code<input id="lvCode" placeholder="From terminal" type="password" autocomplete="off" maxlength="32"></label>
+      <label>Sample rate<select id="lvRate"><option value="100">100 Hz</option><option value="1000">1,000 Hz</option></select></label>
+      <div id="lvMap"></div>
+      <div class="lv-actions">
+        <button class="lv-main" id="lvStart">Connect board</button>
+        <button id="lvSim">Try simulator</button>
+        <button id="lvStop" hidden>■ Stop recording</button>
+      </div>
+    </div>
+    <p id="lvStatus" role="status">Loading monitor… Refresh the page if the channel selectors do not appear.</p>
+    <details id="lvHelp"><summary>Pair your BITalino &amp; get the bridge</summary>
+      <ol><li>Use a charged, battery-powered board with approved PLUX leads. Never charge while wearing electrodes. Only record with permission.</li>
+        <li>Pair the board in Bluetooth settings and close OpenSignals. Use a BITalino with a Bluetooth Classic serial port. BLE-only and Wi-Fi boards need other drivers.</li>
+        <li>In desktop Chrome or Edge, check the A1–A4 mapping above, set unused sensors to Off and select <b>Connect board</b>. Choose only the paired BITalino serial port.</li>
+        <li>If your port is missing, <a href="/static/BITalino-Bridge.zip" download id="lvZip">download the Python bridge</a>. Extract the ZIP and follow README.txt. On Windows with Python 3.10+, run start-windows.cmd and enter the outgoing COM port. Select <b>Python bridge</b> above and enter the temporary code shown in the terminal.</li>
+        <li>Allow local network access for this site if prompted. If blocked, use the local recording page at <b>http://127.0.0.1:8765</b> while the bridge is running.</li></ol>
+      <p>Live data stays in this tab. The device samples four analog inputs. Only selected channels are kept for export. Changing sections stops the recording. Keep this tab in front for up to ten minutes.</p>
+    </details>
+  </div>
+  <div class="lv-layout">
+    <div class="lv-box lv-body"><div class="lv-line"><h3>Sensor map</h3><small>3D view</small></div>
+      <div class="lab-stage">
+        <canvas tabindex="0" aria-label="3D body. Drag or use arrow keys to turn."></canvas>
+        <div class="lab-tools"><button data-zoom=".2" aria-label="Zoom in">+</button><button data-zoom="-.2" aria-label="Zoom out">−</button><button data-reset aria-label="Reset rotation">↺</button></div>
+        <div class="lab-pin off" data-anchor="brain" data-zone="brain" data-kind="EEG"><span>EEG</span></div>
+        <div class="lab-pin off" data-anchor="heart" data-zone="heart" data-kind="ECG"><span>ECG</span></div>
+        <div class="lab-pin off" data-anchor="left" data-zone="skin" data-kind="EDA"><span>EDA</span></div>
+        <div class="lab-pin off" data-anchor="right" data-zone="skin" data-kind="EDA"></div>
+        <small class="lab-drag">Drag to rotate</small>
+      </div>
+    </div>
+    <div class="lv-traces" id="lvTraces"></div>
+  </div>
+  <div class="lv-box lv-save" hidden id="lvSave">
+    <h3 id="lvTitle">Recording ready</h3>
+    <div class="lv-row">
+      <label>Person label<input id="lvAlias" value="subject1" maxlength="32" autocomplete="off"></label>
+      <label>Recording type<select id="lvTag"><option value="live">Session</option><option value="calm">Calm reference</option></select></label>
+      <div class="lv-actions"><button id="lvAnalyze" class="lv-main">Send to analysis</button><button id="lvDownload">Download TXT</button><button id="lvClear">Clear</button></div>
+    </div>
+    <p id="lvSaveNote" role="status"></p>
+  </div>
+  <div class="lv-foot"><span id="lvCount">0 samples</span><span>Last 5 seconds · Auto-scaled raw ADC counts</span></div>
+  <p>Sensor markers follow relative signal amplitude. Flat or clipped traces can indicate poor contact. For research and demonstration only.</p>
+</section>
+
+  <!-- ══ ANALYZE SESSIONS ══ -->
+  <section class="app-section on" id="sectionAnalyzePanel">
+  <div class="dash-start">
+    <div><strong>Analyze your recordings</strong>
+    <small>Upload or paste a BITalino OpenSignals TXT. One recording is enough.</small></div>
+    <div class="examples"><button id="dashboardExample" type="button">Instant demo</button>
+    <button type="button" id="trainSample" onclick="runSample()">Run sample analysis</button></div></div>
+  <div class="privacyLine">Files stay on this device. Analysis history is saved in this browser. Only use recordings you have permission to process. <button class="privacyLink" onclick="el('privacySecurityDialog').showModal()">Learn more</button></div>
+  <p class="notice">Research demo only. Signal comparisons cannot diagnose illness or determine how you feel.</p>
+  <details id="signalDemo">
+    <summary>Fictional stories <small>Three stories · No upload needed</small></summary>
+    <p>Fictional examples with invented readings. You choose the mood. EEG alone cannot identify calmness or overthinking.</p>
+    <div class="scene-controls" role="group" aria-label="Demo story">
+      <button type="button" data-scene="calm">Calm</button>
+      <button type="button" data-scene="thinking">Overthinking</button>
+      <button type="button" data-scene="race">Race day</button>
+    </div>
+    <div class="scene-output" aria-live="polite"></div>
+  </details>
+
+  <!-- ══ INPUT PANELS ══ -->
+  <div class="input-panels">
+
+    <!-- UPLOAD PANEL -->
+    <div class="ipanel on" id="panelUpload" style="flex-direction:column;align-items:stretch">
+      <div class="bi-heading">
+        <div><span class="bi-kicker">PLUX · OpenSignals</span><h3>BITalino TXT import</h3></div>
+        <div class="bi-switch" role="group" aria-label="How to import">
+          <button type="button" aria-pressed="true" id="biFile">Upload TXT</button>
+          <button type="button" aria-pressed="false" id="biPaste">Paste TXT</button>
+        </div>
+      </div>
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="fileInput" multiple accept=".txt" aria-label="Choose BITalino TXT files" />
+        <svg width="52" height="36" viewBox="0 0 52 36" fill="none" stroke="#70e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="2" width="48" height="32" rx="7" opacity=".45"/><path d="M7 18h9l5-10 7 20 6-15 3 5h8"/>
+        </svg>
+        <div class="drop-title">Drop a BITalino .txt file or click to browse</div>
+        <div class="bi-hint">Keep the OpenSignals header. We’ll read the board, sampling rate and channels.</div>
+      </div>
+      <div id="biEditor" hidden>
+        <label for="biText">Paste the full OpenSignals TXT, including the header, or just the raw BITalino rows.</label>
+        <textarea id="biText" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" rows="5" placeholder="# OpenSignals Text File Format. Version 1&#10;# {…}&#10;# EndOfHeader&#10;0  0  0  0  0  508  422  513  0  0  0"></textarea>
+        <div class="bi-line">
+          <label for="biName">File name</label>
+          <input id="biName" type="text" maxlength="90" placeholder="Optional · alex_test.txt" autocomplete="off">
+          <button type="button" id="biAdd">Add pasted TXT</button>
+        </div>
+      </div>
+      <div id="biAlert" role="alert" hidden></div>
+      <div class="bi-line">
+        <label for="uploadLayout">Signal layout</label>
+        <select id="uploadLayout">
+          <option value="auto">Auto · BITalino labels</option>
+          <option value="a123">A1 ECG · A2 EDA · A3 EEG</option>
+          <option value="eeg3">EEG only · A3</option>
+          <option value="ecg1">ECG only · A1</option>
+          <option value="eda2">EDA only · A2</option>
+        </select>
+        <div class="bi-line" id="biRaw" hidden>
+          <label for="biRate">Rows without a header</label>
+          <select id="biRate"><option value="">Choose Hz</option><option value="100">100 Hz</option><option value="1000">1,000 Hz</option><option value="10">10 Hz</option><option value="1">1 Hz</option></select>
+        </div>
+        <details id="biFormat"><summary>BITalino format guide</summary>
+          <p>In OpenSignals, export raw TXT and keep all three header lines. The importer reads the board’s channel names, resolution and sample rate. Choose a manual layout to override the sensor labels for the whole batch.</p>
+          <p>Without a header, select the original sample rate. Use one sample per line with spaces or tabs. For 8 or 11 columns, the first five are <code>nSeq I1 I2 O1 O2</code>, followed by A1–A3 or A1–A6. Three columns mean A1–A3. For one column, select the matching single input.</p>
+          <p>Raw rows use the preset A1 ECG, A2 EDA, A3 EEG. Use device counts from 0 to 1023 on A1–A4 and 0 to 63 on A5–A6.</p>
+        </details>
+      </div>
+      <div class="drop-file-list" id="fileList"></div>
+      <div id="biPreview" role="status" hidden></div>
+      <details id="biContext">
+        <summary>Optional session details</summary>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;align-items:center;">
+        <input aria-label="Age in years" id="uploadAge" type="number" min="10" max="99" placeholder="Age (optional)" style="min-width:100px;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);" />
+        <select aria-label="Gender" id="uploadGender" style="min-width:120px;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);">
+          <option value="">Gender (optional)</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+          <option value="other">Other</option>
+        </select>
+        <select aria-label="Activity" id="uploadActivity" style="min-width:170px;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);">
+          <option value="">Activity (optional)</option>
+          <option value="sleep">Sleeping</option>
+          <option value="rest">Resting / calm</option>
+          <option value="sitting">Sitting / desk work</option>
+          <option value="walking">Walking</option>
+          <option value="training">Training / exercise</option>
+          <option value="competition">Competition / match</option>
+        </select>
+        <select aria-label="Sport" id="uploadSport" style="min-width:150px;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);">
+          <option value="">Sport (if playing)</option>
+          <option value="basketball">Basketball</option>
+          <option value="soccer">Soccer</option>
+          <option value="running">Running</option>
+          <option value="cycling">Cycling</option>
+          <option value="swimming">Swimming</option>
+          <option value="tennis">Tennis</option>
+          <option value="volleyball">Volleyball</option>
+          <option value="weightlifting">Weightlifting</option>
+          <option value="yoga">Yoga</option>
+        </select>
+      </div>
+        <div class="hr-preview" id="hrContextPreview">Activity adds context to the heart rate summary.</div>
+      </details>
+      <div class="upload-actions">
+        <span class="upload-hint" id="uploadHint">No files selected</span><label class="folderpick">Select folder<input id="folderPick" type="file" hidden webkitdirectory multiple></label>
+        <button class="run-btn" id="uploadBtn" disabled>Analyze files</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="feedback"></div>
+  <div id="sessionDashboard" hidden></div>
+  <div class="goals-panel">
+    <div class="goals-header">
+      <div>
+        <div class="goals-title">🌟 Daily goals</div>
+        <div class="goals-sub">Track one simple goal for today and mark it done when you finish it.</div>
+      </div>
+      <div class="goals-sub" id="goalsSummary">Pick a person to manage goals.</div>
+    </div>
+    <div class="goals-form">
+      <input id="goalsPerson" type="text" placeholder="Person name" />
+      <input id="goalsInput" type="text" placeholder="Example: Drink 2 liters of water" />
+      <button class="run-btn" id="goalsAddBtn">➕ Add goal</button>
+    </div>
+    <div id="goalsList"></div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;margin:10px 0 18px;">
+    <button class="run-btn" id="downloadReportBtn" disabled>Print or save PDF</button>
+  </div>
+  <div id="summaryStrip"></div>
+  <div id="peopleStrip"></div>
+  <div id="aiInsightsSection"></div>
+  <div class="history-panel">
+    <div class="history-controls">
+      <input id="historyPerson" list="trendsPersonList" type="text" placeholder="Filter by person (optional)" />
+      <button type="button" class="run-btn" id="viewFingerprint">Saved fingerprint</button>
+      <button class="run-btn" id="historyBtn">Load history</button>
+    </div>
+    <div class="history-meta" id="historyMeta">Showing recent history from archive.</div>
+  </div>
+  <section class="si-card si-profile" id="savedFingerprint" hidden></section>
+  <section class="trends-panel" id="personalTrendsPanel">
+    <div class="trends-header">
+      <div>
+        <div class="trends-title">Personal Physiological Trends</div>
+        <div class="trends-sub">Review valid timestamped measurements for one person and activity context. Different activity contexts remain visible as separate muted points and are not included in the selected baseline comparison.</div>
+      </div>
+    </div>
+    <div class="trends-controls">
+      <input id="trendsPerson" type="text" list="trendsPersonList" placeholder="Person name" autocomplete="off" />
+      <datalist id="trendsPersonList"></datalist>
+      <select id="trendsActivity" aria-label="Trend activity context">
+        <option value="">Activity not provided</option>
+        <option value="sleep">Sleeping</option>
+        <option value="rest">Resting</option>
+        <option value="sitting">Sitting / desk work</option>
+        <option value="walking">Walking</option>
+        <option value="training">Training / exercise</option>
+        <option value="competition">Competition / match</option>
+      </select>
+      <select id="trendsSport" aria-label="Trend sport context">
+        <option value="">No sport selected</option>
+        <option value="basketball">Basketball</option>
+        <option value="soccer">Soccer</option>
+        <option value="running">Running</option>
+        <option value="cycling">Cycling</option>
+        <option value="swimming">Swimming</option>
+        <option value="tennis">Tennis</option>
+        <option value="volleyball">Volleyball</option>
+        <option value="weightlifting">Weightlifting</option>
+        <option value="yoga">Yoga</option>
+      </select>
+      <select id="trendsRange" aria-label="Trend date range">
+        <option value="7">Last 7 days</option>
+        <option value="30" selected>Last 30 days</option>
+        <option value="90">Last 90 days</option>
+        <option value="all">All available recordings</option>
+      </select>
+      <button class="run-btn" id="trendsLoadBtn" type="button">Load trends</button>
+      <button class="run-btn" id="baselineActionBtn" type="button">Create baseline</button>
+    </div>
+    <div class="trends-status-grid">
+      <div class="trends-status-card"><div class="trends-status-label">Selected person</div><div class="trends-status-value" id="trendsSelectedPerson">Not selected</div></div>
+      <div class="trends-status-card"><div class="trends-status-label">Baseline status</div><div class="trends-status-value" id="trendsBaselineStatus">Load a person to check baseline availability.</div></div>
+      <div class="trends-status-card"><div class="trends-status-label">Baseline recordings</div><div class="trends-status-value" id="trendsBaselineCount">0</div></div>
+    </div>
+    <div class="trend-feedback" id="trendsFeedback">Select a person and matching activity context to load measurements.</div>
+    <div class="trend-chart-grid">
+      <div class="trend-chart-card">
+        <div class="trend-chart-title">Heart rate</div>
+        <div class="trend-chart-value" aria-label="Latest heart rate in selected activity" id="heartRateTrendChartValue">—</div>
+        <div class="trend-chart-wrap"><canvas id="heartRateTrendChart"></canvas><div class="trend-empty" id="heartRateTrendEmpty"></div></div>
+      </div>
+      <div class="trend-chart-card">
+        <div class="trend-chart-title">Heart rate variability · RMSSD</div>
+        <div class="trend-chart-value" aria-label="Latest RMSSD in selected activity" id="rmssdTrendChartValue">—</div>
+        <div class="trend-chart-wrap"><canvas id="rmssdTrendChart"></canvas><div class="trend-empty" id="rmssdTrendEmpty"></div></div>
+      </div>
+      <div class="trend-chart-card">
+        <div class="trend-chart-title">Skin conductance · Mean EDA</div>
+        <div class="trend-chart-value" aria-label="Latest mean EDA in selected activity" id="edaTrendChartValue">—</div>
+        <div class="trend-chart-wrap"><canvas id="edaTrendChart"></canvas><div class="trend-empty" id="edaTrendEmpty"></div></div>
+      </div>
+    </div>
+    <div class="trend-comparison" id="trendBaselineComparison" style="display:none"></div>
+  </section>
+  <div id="historySection"></div>
+  <div id="results"></div>
+  <div id="skippedSection"></div>
+  </section>
+
+  <!-- ══ SPORTS PATTERNS ══ -->
+  <section class="app-section" id="sectionSportsPanel">
+    <div class="pattern-panel">
+      <div class="pattern-panel-title">🏃 Sports pattern analysis</div>
+      <div class="pattern-panel-sub">
+        Track how physiological patterns change across sessions for an athlete. Include sport and activity so recovery time and training load are factored in. Pattern intelligence interprets trends with sport-aware heart-rate context.
+      </div>
+      <div class="pattern-fields">
+        <div class="pattern-field-wrap">
+          <input id="sportsPerson" type="text" list="sportsPersonList" placeholder="Person name *" style="min-width:180px;" autocomplete="off" />
+          <span class="pattern-field-hint" id="sportsPersonHint">Pick from history or type a name</span>
+        </div>
+        <div class="pattern-field-wrap">
+          <input id="sportsAge" type="number" min="10" max="99" placeholder="Age *" style="min-width:110px;" />
+          <span class="pattern-field-hint" id="sportsAgeHint">Required for sports context</span>
+        </div>
+        <select id="sportsGender">
+          <option value="">Gender (optional)</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+          <option value="other">Other</option>
+        </select>
+        <input id="sportsSport" type="text" placeholder="Sport * (e.g. basketball)" style="min-width:160px;" />
+        <input id="sportsActivity" type="text" placeholder="Activity (e.g. training)" style="min-width:150px;" />
+        <select id="sportsNSelect">
+          <option value="3">Last 3 sessions</option>
+          <option value="5">Last 5 sessions</option>
+          <option value="8">Last 8 sessions</option>
+        </select>
+      </div>
+      <datalist id="sportsPersonList"></datalist>
+      <div class="pattern-actions">
+        <span class="pattern-meta">Name and age required · at least 2 saved sessions for this person.</span>
+        <button class="run-btn" id="sportsPatternBtn">🏃 Analyze Sports Patterns</button>
+      </div>
+    </div>
+    <div id="sportsFeedback"></div>
+    <div id="sportsPatternResult" style="margin:14px 0 20px"></div>
+  </section>
+
+  <!-- ══ GENERAL PATTERN ANALYSIS ══ -->
+  <section class="app-section" id="sectionPatternsPanel">
+    <div class="pattern-panel">
+      <div class="pattern-panel-title">🔍 Pattern analysis</div>
+      <div class="pattern-panel-sub">
+        Detect anomalies and trends in ECG/EDA history over recent sessions — without sport-specific context. Pattern intelligence classifies what the trend means and suggests next steps.
+      </div>
+      <div class="pattern-fields">
+        <div class="pattern-field-wrap">
+          <input id="patternsPerson" type="text" list="patternsPersonList" placeholder="Person name *" style="min-width:180px;" autocomplete="off" />
+          <span class="pattern-field-hint" id="patternsPersonHint">Pick from history or type a name</span>
+        </div>
+        <div class="pattern-field-wrap">
+          <input id="patternsAge" type="number" min="10" max="99" placeholder="Age *" style="min-width:110px;" />
+          <span class="pattern-field-hint" id="patternsAgeHint">Required — used for pattern context</span>
+        </div>
+        <select id="patternsNSelect">
+          <option value="3">Last 3 sessions</option>
+          <option value="5">Last 5 sessions</option>
+          <option value="8">Last 8 sessions</option>
+        </select>
+      </div>
+      <datalist id="patternsPersonList"></datalist>
+      <div class="pattern-actions">
+        <span class="pattern-meta">Name and age are required. Uses saved session history only.</span>
+        <button class="run-btn" id="patternsBtn">🔍 Analyze Patterns</button>
+      </div>
+    </div>
+    <div id="patternsFeedback"></div>
+    <div class="trend-chart-card" style="margin:14px 0">
+      <div class="trend-chart-title">Heart rate pattern vs. personal baseline</div>
+      <p class="trend-feedback">Enter a person above and select the activity used to create their baseline. Each dot is one recording.</p>
+      <div class="trends-controls">
+        <select id="patternBaselineActivity" aria-label="Baseline activity"></select>
+        <select id="patternBaselineSport" aria-label="Baseline sport"></select>
+        <button id="patternBaselineLoad" type="button" class="run-btn">Show baseline chart</button>
+      </div>
+      <div id="patternBaselineChartValue" class="trend-chart-value" aria-label="Latest heart rate">—</div>
+      <div class="trend-chart-wrap" id="patternBaselinePlot" hidden>
+        <canvas id="patternBaselineChart" aria-label="Heart rate recordings and personal baseline"></canvas>
+        <div class="trend-empty" id="patternBaselineEmpty"></div>
+      </div>
+      <div id="patternBaselineFeedback" class="trend-feedback" role="status">Use Personal Physiological Trends in Analyze to create a baseline.</div>
+    </div>
+    <div id="patternsPatternResult" style="margin:14px 0 20px"></div>
+  </section>
+
+</div>
+
+<script src="/static/insights.js"></script>
+<script src="/static/local.js"></script>
+<script src="/static/dashboard.js"></script>
+<script>
+// ═══ UTILS ════════════════════════════════════════════════
+function esc(t){ return String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'); }
+
+function renderTrainingLoadHTML(load, recoveryInfo) {
+  if (!load || !load.is_training_session) return '';
+  const levels = Array.isArray(load.levels) ? load.levels : [
+    {key:'low',label:'Low'},{key:'optimal',label:'Optimal'},{key:'hard',label:'Hard'},{key:'very_hard',label:'Very hard'}
+  ];
+  const activeKey = load.intensity_key || 'optimal';
+  const recoveryHours = recoveryInfo?.recovery_hours || load.recovery_hours_adjusted || load.recovery_hours_base;
+  const scale = levels.map(l => `
+    <div class="intensity-step ${l.key === activeKey ? `active ${esc(l.key)}` : ''}">
+      ${esc(l.label)}
+    </div>`).join('');
+  const gauge = Math.min(Math.max(load.gauge_percent || 35, 8), 100);
+  const intensityColors = { cyan: 'var(--cyan)', green: 'var(--green)', amber: 'var(--amber)', red: 'var(--red)' };
+  const activeColor = intensityColors[load.intensity_color] || 'var(--green)';
+  return `
+    <div class="training-load">
+      <div class="training-load-title">🔥 Training intensity (calorie-based)</div>
+      <div class="intensity-scale">${scale}</div>
+      <div class="calorie-bar"><div class="calorie-bar-fill" style="width:${gauge}%"></div></div>
+      <div style="color:var(--text);font-size:.84rem;line-height:1.55;margin-bottom:8px;">
+        <strong style="color:${activeColor}">${esc(load.intensity_label || 'Optimal')}</strong>
+        — ${esc(load.message || '')}
+      </div>
+      <div class="training-load-meta">
+        <span>🔥 ${esc(load.calories_total)} kcal</span>
+        <span>⚡ ${esc(load.calories_per_minute)} kcal/min</span>
+        <span>⏱ ${esc(load.duration_minutes)} min</span>
+        ${recoveryHours ? `<span>💤 Recovery: ${esc(recoveryHours)} h</span>` : ''}
+      </div>
+      ${load.intensity_description ? `<div style="margin-top:8px;color:var(--text3);font-size:.78rem;">${esc(load.intensity_description)}</div>` : ''}
+    </div>`;
+}
+
+let charts={};
+window._rm={};
+let latestAnalysisData = null;
+let personalTrendCharts = {};
+let currentPersonalBaseline = null;
+
+async function loadDailyGoals() {
+  const person = document.getElementById('goalsPerson').value.trim();
+  const summary = document.getElementById('goalsSummary');
+  const list = document.getElementById('goalsList');
+  if (!person) {
+    summary.textContent = 'Pick a person to manage goals.';
+    list.innerHTML = "<div class=\"goals-empty\">Enter a person name to see today\'s goals.</div>";
+    return;
+  }
+
+  try {
+    const res = await localAPI(`/goals?person=${encodeURIComponent(person)}`);
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'Could not load goals');
+    const completed = data.goals.filter(item => item.completed).length;
+    summary.textContent = `${completed}/${data.goals.length} goals completed for ${person}`;
+    if (!data.goals.length) {
+      list.innerHTML = '<div class="goals-empty">No goals yet for today. Add one above.</div>';
+      return;
+    }
+    list.innerHTML = data.goals.map(goal => `
+      <div class="goals-item ${goal.completed ? 'completed' : ''}">
+        <div class="goals-item-text">${esc(goal.goal)}</div>
+        <div class="goals-item-actions">
+          <button class="goals-btn primary" onclick="toggleDailyGoal(${goal.id}, ${goal.completed ? 'false' : 'true'})">${goal.completed ? 'Undo' : 'Done'}</button>
+        </div>
+      </div>
+    `).join('');
+  } catch (err) {
+    summary.textContent = 'Unable to load goals right now.';
+    list.innerHTML = '<div class="goals-empty">Unable to load goals.</div>';
+  }
+}
+
+async function addDailyGoal() {
+  const person = document.getElementById('goalsPerson').value.trim();
+  const goalText = document.getElementById('goalsInput').value.trim();
+  if (!person || !goalText) {
+    document.getElementById('goalsSummary').textContent = 'Enter both a person and a goal.';
+    return;
+  }
+
+  try {
+    const res = await localAPI('/goals', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ person, goal: goalText })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'Could not add goal');
+    document.getElementById('goalsInput').value = '';
+    await loadDailyGoals();
+  } catch (err) {
+    document.getElementById('goalsSummary').textContent = 'Unable to add goal.';
+  }
+}
+
+async function toggleDailyGoal(goalId, completed) {
+  try {
+    const res = await localAPI(`/goals/${goalId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ completed: completed === 'true' || completed === true })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'Could not update goal');
+    await loadDailyGoals();
+  } catch (err) {
+    document.getElementById('goalsSummary').textContent = 'Unable to update goal.';
+  }
+}
+
+// ═══ SECTION MENU ═════════════════════════════════════════
+let currentSection = 'analyze';
+
+function switchSection(section) {
+  currentSection = section;
+  history.replaceState(null,'','#'+section);
+  window.dispatchEvent(new CustomEvent('sectionchange',{detail:section}));
+  const sections = {
+    analyze:  { btn: 'sectionAnalyze',  panel: 'sectionAnalyzePanel' },
+    live: { btn: 'sectionLive', panel: 'sectionLivePanel' },
+    lab: { btn: 'sectionLab', panel: 'sectionLabPanel' },
+    sports:   { btn: 'sectionSports',   panel: 'sectionSportsPanel' },
+    patterns: { btn: 'sectionPatterns', panel: 'sectionPatternsPanel' },
+  };
+  Object.entries(sections).forEach(([key, ids]) => {
+    document.getElementById(ids.btn).classList.toggle('on', key === section);
+    document.getElementById(ids.panel).classList.toggle('on', key === section);
+  });
+}
+
+let selectedFiles = [];
+
+const dropZone  = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const fileList  = document.getElementById('fileList');
+const uploadBtn = document.getElementById('uploadBtn');
+const uploadHint= document.getElementById('uploadHint');
+
+function updateFileList() {
+  fileList.innerHTML = selectedFiles.map((f,i) => `
+    <div class="drop-file-chip">
+      📄 ${esc(f.name)}
+      <span class="rm" onclick="removeFile(${i})">✕</span>
+    </div>`).join('');
+  uploadHint.textContent = selectedFiles.length
+    ? `${selectedFiles.length} file${selectedFiles.length>1?'s':''} ready`
+    : 'No files selected';
+  uploadBtn.disabled = selectedFiles.length === 0;
+  window.bitImport?.refresh();
+}
+
+function removeFile(idx) {
+  selectedFiles.splice(idx,1);
+  updateFileList();
+}
+
+function addFiles(newFiles) {
+  let skipped=false;
+  for (const f of newFiles) {
+    if (f.name.toLowerCase().endsWith('.txt') && !selectedFiles.find(x=>x.name===f.name)) {
+      selectedFiles.push(f);
+    }else skipped=true;
+  }
+  window.bitImport?.alertUser(skipped?'Skipped duplicate names or unsupported files. Use a unique BITalino .txt name.':'');
+  updateFileList();
+}
+
+fileInput.addEventListener('change', e => { addFiles(e.target.files); e.target.value=''; });
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  addFiles(e.dataTransfer.files);
+});
+
+// ═══ CLARITY TAG ══════════════════════════════════════════
+function clarityTag(confidence) {
+  // confidence is kept in data but NOT shown as a number.
+  // We only show "Clear result" vs "Borderline"
+  if (confidence >= 60) {
+    return `<span class="clarity-tag clear"><span class="clarity-dot"></span>Clear result</span>`;
+  }
+  return `<span class="clarity-tag borderline"><span class="clarity-dot"></span>Borderline</span>`;
+}
+
+// Fictional presentation scenes. Never sent to the analysis, history or PDF endpoints.
+const foreheadDemo = ['You’re overthinking.', 'Your mind has 27 tabs open.'];
+const scenes = {
+  calm: {
+    eeg: ['Calm mode', 'Alpha leads at 48%. Imagine a quiet morning before the first notification.'],
+    ecg: ['Easy tempo', '64 beats per minute. Almost a second between beats.'],
+    eda: ['Still waters', 'One small skin response in a minute.'],
+    together: 'A quiet moment. Alpha leads the EEG, the heart ticks at 64 bpm and the skin sensor catches just one ripple.'
+  },
+  thinking: {
+    eeg: foreheadDemo,
+    ecg: ['Cruise control', '72 beats per minute, a little over one beat per second.'],
+    eda: ['Two little sparks', 'Two brief rises in skin conductance in one minute.'],
+    together: 'A busy mind, a quieter body. In this story, the thoughts are racing while the heart keeps a 72 bpm pace and the skin sensor picks up only two small peaks.'
+  },
+  race: {
+    eeg: ['Calm mode', 'Alpha leads at 44%. Imagine a runner visualizing the finish line.'],
+    ecg: ['Drumroll', '108 beats per minute, nearly two beats a second.'],
+    eda: ['Fireworks', 'Eight skin responses in a minute, about one every 7.5 seconds.'],
+    together: 'Calm at the starting line, ready to move. In this scene the runner feels composed while the heart beats faster and the skin sensor lights up.'
+  }
+};
+
+function signalTiles(items) {
+  return `<div class="signal-tiles">${items.map(([key,title,detail,caption])=>
+    `<div class="signal-tile signal-${key}"><b>${key.toUpperCase()} · ${esc(caption || ({eeg:'Brain',ecg:'Heart',eda:'Skin'})[key])}</b>
+    <h4>${esc(title)}</h4><span>${esc(detail)}</span></div>`).join('')}</div>`;
+}
+
+const demo = document.getElementById('signalDemo');
+function chooseScene(key) {
+  const scene = scenes[key];
+  demo.querySelectorAll('[data-scene]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.scene===key)));
+  demo.querySelector('.scene-output').innerHTML =
+    signalTiles(['eeg','ecg','eda'].map(k=>[k,...scene[k]])) +
+    `<div class="scene-together"><strong>Combined story</strong> ${esc(scene.together)}</div>`;
+}
+demo.querySelectorAll('[data-scene]').forEach(btn=>btn.addEventListener('click',()=>chooseScene(btn.dataset.scene)));
+chooseScene('thinking');
+
+// Keep the scripted line separate from measurements and model decisions.
+const demoTile = ['eeg', ...foreheadDemo, 'Fictional demo'];
+
+function recordingTiles(rep) {
+  const {ecg,eda}=rep.analysis;
+  const items=[];
+  if(rep.recording_summary){
+    for(const [k,item] of Object.entries(rep.recording_summary.channels)){
+      if(k==='EEG'||!item.usable)items.push([k.toLowerCase(),item.title,item.note,item.label+' · '+(item.usable?'Measured':'Raw only')]);
+    }
+  }else if(rep.eeg_result)items.push(demoTile);
+  if(ecg){
+    const rate=ecg.heart_rate_bpm;
+    items.push(['ecg',`${rate.toFixed(1)} bpm`,`Your average beat landed every ${(60/rate).toFixed(2)} seconds.`]);
+  }
+  if(eda){
+    const count=eda.scr_count;
+    items.push(['eda',count===0?'No distinct peaks':count===1?'One ripple':`${count} ripples`,
+      `The sensor picked up ${eda.scr_per_min.toFixed(1)} skin responses per minute.`]);
+  }
+  for(const key of ['ecg','eda']){
+    if(!rep.recording_summary && rep.detected_channels[key.toUpperCase()] && !rep.analysis[key]){
+      const issues=rep.quality_assessment?.channels?.[key.toUpperCase()]?.issues;
+      items.push([key,'Try another take',issues?.join(' ') || 'This channel could not be read reliably.']);
+    }
+  }
+  return signalTiles(items);
+}
+
+function signalStory(rep) {
+  const {ecg, eda, eeg} = rep.analysis;
+  const tiles = recordingTiles(rep);
+  const tracks = [], facts = [], tips = [];
+  if (ecg) {
+    const bpm = ecg.heart_rate_bpm;
+    tracks.push(`Your heart set the tempo at ${bpm.toFixed(1)} bpm on average.`);
+    facts.push(`At that pace, the average gap between detected beats was ${(60 / bpm).toFixed(2)} seconds.`);
+    tips.push('ECG · The tall spikes mark electrical activity during a heartbeat. Posture and recent exercise can change the gaps between beats.');
+  }
+  if (eda) {
+    const n = eda.scr_count;
+    tracks.push(n ? `Skin conductance added ${n} short ${n === 1 ? 'rise' : 'rises'}.` : 'Skin conductance played a quiet verse with no distinct peaks detected.');
+    facts.push(`The skin sensor picked up ${eda.scr_per_min.toFixed(1)} responses per minute. Each peak marks a brief change in conductance.`);
+    tips.push('EDA · The tonic line follows slower changes. The phasic line picks out short responses. Temperature, movement and electrode contact can all play a part.');
+  }
+  if (eeg) {
+    const sorted = Object.entries(eeg.relative_power_percent).sort((a,b)=>b[1]-a[1]);
+    const [band, share] = sorted[0];
+    const name = band[0].toUpperCase() + band.slice(1);
+    tracks.push(`${name} ${share === sorted[1][1] ? 'shared the lead' : 'took the lead'} with ${share}% of measured EEG power.`);
+    facts.push(`The top two EEG bands were ${band} (${share}%) and ${sorted[1][0]} (${sorted[1][1]}%). These are averages across ${eeg.usable_windows} usable five-second windows.`);
+    tips.push('EEG · Each band groups waves by how fast they repeat. Try comparing eyes-open and eyes-closed recordings with the same electrode placement. Blinks and jaw movement can also change the signal.');
+  }
+  if (!tracks.length) return tiles;
+  const title = ['One measured signal','Two measured signals','Three measured signals'][tracks.length-1];
+  const brain = rep.eeg_result?.flagged;
+  const body = rep.body_result;
+  const comparison = brain != null && body?.decision_score != null
+    ? (brain === body.is_active
+       ? (brain ? 'Both models flagged a change from their references.' : 'Neither model flagged a broad change from its reference.')
+       : (brain ? 'Only the EEG model flagged a change from its reference.' : 'Only the body model flagged a change from its reference.'))
+    : '';
+  return `${tiles}<section class="signal-story">
+    <div class="story-head"><span>♫ &nbsp; ${tracks.length>1?"Combined reading":"Signal replay"}</span><button type="button" data-remix>↻ Remix</button></div>
+    <div aria-live="polite">
+      <div class="story-version"><h3>${title}</h3>${esc(tracks.join(' '))}</div>
+      <div class="story-version" hidden><h3>Behind the beat</h3>${esc(facts.join(' '))}</div>
+      <div class="story-version" hidden><h3>Listen like a scientist</h3>${esc(tips.join(' '))}</div>
+    </div>
+    ${comparison ? `<p>${comparison}</p>` : ''}
+  </section>`;
+}
+
+function eegTrace(eeg) {
+  if (!eeg?.waveform?.length) return '';
+  const samples = eeg.waveform;
+  const peak = Math.max(1, ...samples.map(Math.abs));
+  const points = samples.map((v,i)=>`${(600*i/(samples.length-1)).toFixed(2)},${(70-64*v/peak).toFixed(2)}`).join(' ');
+  const start = eeg.waveform_start_seconds;
+  return `<div class="cw-lbl">EEG · First usable 5 seconds · Filtered ADC counts</div>
+    <svg viewBox="0 0 600 140" preserveAspectRatio="none" width="100%" height="148" role="img" aria-label="Filtered EEG waveform from ${start} to ${start+5} seconds">
+      <path d="M0 70H600 M120 0V140 M240 0V140 M360 0V140 M480 0V140" stroke="#253552" fill="none"/>
+      <polyline points="${points}" stroke="#b99aff" stroke-width="1.5" vector-effect="non-scaling-stroke" fill="none"/>
+    </svg>
+    <div class="trace-axis">${Array.from({length:6},(_,i)=>`<span>${start+i}s</span>`).join('')}</div>`;
+}
+
+// ═══ RENDER SUMMARY ═══════════════════════════════════════
+function renderSummary(s) {
+  const counts = s.signal_comparison_counts || {};
+  const comparisonCards = [
+    { label: 'Differ from reference', count: counts['Signals differ from the comparison baseline'] ?? 0 },
+    { label: 'Similar to reference', count: counts['No notable difference from the comparison baseline'] ?? 0 },
+    { label: 'Not compared', count: counts['Insufficient data for comparison'] ?? 0 },
+    { label: 'Raw only', count: s.unsuitable_files ?? 0 },
+  ];
+
+  document.getElementById('summaryStrip').innerHTML = `
+    <div class="summary-strip">
+      <div class="sc" style="animation-delay:.04s"><div class="sc-val">${s.total_txt_files}</div><div class="sc-label">TXT Files</div></div>
+      <div class="sc" style="animation-delay:.08s"><div class="sc-val">${s.analyzed_files}</div><div class="sc-label">Analyzed</div></div>
+      <div class="sc" style="animation-delay:.12s"><div class="sc-val">${s.baseline_files}</div><div class="sc-label">Baseline</div></div>
+      ${comparisonCards.map((card, idx) => `<div class="sc" style="animation-delay:${0.16 + idx * 0.03}s"><div class="sc-val">${card.count}</div><div class="sc-label">${esc(card.label)}</div></div>`).join('')}
+      <div class="sc" style="animation-delay:.3s"><div class="sc-val">${esc(s.baseline_reference?.sample_count ?? 0)}</div><div class="sc-label">Body reference files</div></div>
+    </div>`;
+
+  const people = s.people || [];
+  document.getElementById('peopleStrip').innerHTML = people.length ? `
+    <div class="people-strip">
+      ${people.map((p,i)=>`
+        <div class="p-chip" style="animation-delay:${.24+i*.05}s;cursor:pointer" data-person="${esc(p.name)}" onclick="fillPatternFromPerson(this.dataset.person)" title="Use for pattern analysis">
+          <div class="p-avatar">👤</div>
+          <div>
+            <div class="p-name">${esc(p.name)}</div>
+            <div class="p-meta">${p.files} file${p.files>1?'s':''} · ${p.different} differ · ${p.similar} similar</div>
+            <span class="p-tag ${p.has_personal_baseline?'personal':'population'}">
+              ${p.has_personal_baseline?'🎯 personal':'Check file reference'}
+            </span>
+          </div>
+        </div>`).join('')}
+    </div>` : '';
+  
+  const uploadRecovery = s.demographic_context?.recovery_info || s.recovery_info;
+  const uploadTrainingLoad = s.training_load || s.demographic_context?.training_load;
+  const hasSports = Boolean(uploadRecovery?.recovery_hours || uploadTrainingLoad?.is_training_session);
+  if(hasSports){
+    const sportsHtml = `
+      <div style="padding:14px 16px;background:rgba(0,180,255,0.06);border:1px solid rgba(0,180,255,0.2);border-radius:12px;font-family:var(--fm);font-size:.85rem;line-height:1.6;color:var(--text2);">
+        <div style="font-weight:700;color:var(--cyan);margin-bottom:8px;">🏃 Sports & recovery</div>
+        ${hasSports ? `
+          ${uploadRecovery?.sport?`<div style="margin-bottom:8px;color:var(--text2);">Sport: ${esc(uploadRecovery.sport)}</div>`:''}
+          <div style="margin-top:10px;padding:12px;background:rgba(0,245,160,0.08);border-left:3px solid var(--green);color:var(--text);font-weight:600;">⏱️ Recovery: <strong>${uploadRecovery.recovery_hours} hours</strong> recommended</div>
+          ${uploadRecovery?.recovery_description?`<div style="margin-top:8px;color:var(--text3);">${esc(uploadRecovery.recovery_description)}</div>`:''}
+          ${renderTrainingLoadHTML(uploadTrainingLoad, uploadRecovery)}
+        ` : `<div style="color:var(--text3);">No sport recovery guidance was provided for this upload.</div>`}
+      </div>`;
+
+    document.getElementById('peopleStrip').insertAdjacentHTML('afterend', `
+      <div style="margin-top:16px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+        ${sportsHtml}
+      </div>`);
+  }
+
+  renderAiInsights(s);
+}
+
+function renderAiInsights(s) {
+  const ai = s.ai_insights;
+  const container = document.getElementById('aiInsightsSection');
+  if (!container) return;
+
+  if (!ai || typeof ai !== 'object') {
+    container.innerHTML = '';
+    return;
+  }
+
+  const messages = Array.isArray(ai.messages) && ai.messages.length
+    ? ai.messages.map(msg => `<li>${esc(msg)}</li>`).join('')
+    : '<li>No AI messages were generated.</li>';
+
+  const recommendations = Array.isArray(ai.recommendations) && ai.recommendations.length
+    ? ai.recommendations.map(rec => `<li>${esc(rec)}</li>`).join('')
+    : '<li>No recommendations available.</li>';
+
+  const topStates = Array.isArray(ai.top_states) && ai.top_states.length
+    ? ai.top_states.map(item => `<span class="tag">${esc(friendlyComparisonStatus(item.state))}: ${esc(item.count)}</span>`).join(' ')
+    : '<span class="tag">No state summary</span>';
+
+  const topDrivers = Array.isArray(ai.top_drivers) && ai.top_drivers.length
+    ? ai.top_drivers.map(item => `<span class="tag">${esc(item.driver)} (${esc(item.occurrences)})</span>`).join(' ')
+    : '<span class="tag">No drivers</span>';
+
+  const topPeople = Array.isArray(ai.top_people) && ai.top_people.length
+    ? ai.top_people.map(item => `<span class="tag">${esc(item.person)}: ${esc(item.difference_ratio)}% differ from reference</span>`).join(' ')
+    : '<span class="tag">No person summary</span>';
+
+  container.innerHTML = `
+    <div style="margin-top:16px;padding:18px;border:1px solid rgba(0,212,255,0.18);border-radius:18px;background:rgba(0,212,255,0.05);font-family:var(--fm);color:var(--text);">
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;">
+        <div style="font-size:1rem;font-weight:700;color:var(--cyan);">Signal comparison summary</div>
+        <div style="color:var(--text3);font-size:.88rem;">Exploratory measurements, not validated health interpretations.</div>
+      </div>
+      <div class="validation-notice" style="margin-bottom:14px">
+        <strong>${esc(ai.validation_status || 'Not independently validated')}.</strong>
+        ${esc(ai.label_definition || '')}
+      </div>
+      <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-bottom:14px;">
+        <div style="padding:14px;background:rgba(255,255,255,0.06);border-radius:14px;">
+          <div style="font-weight:700;margin-bottom:8px;">Comparison counts</div>
+          <div>${topStates}</div>
+        </div>
+        <div style="padding:14px;background:rgba(255,255,255,0.06);border-radius:14px;">
+          <div style="font-weight:700;margin-bottom:8px;">Most frequent measured deviations</div>
+          <div>${topDrivers}</div>
+        </div>
+        <div style="padding:14px;background:rgba(255,255,255,0.06);border-radius:14px;">
+          <div style="font-weight:700;margin-bottom:8px;">Per-person differences</div>
+          <div>${topPeople}</div>
+        </div>
+      </div>
+      <div style="display:grid;gap:12px;grid-template-columns:1fr;">
+        <div style="padding:14px;background:rgba(0,212,255,0.08);border-radius:14px;">
+          <div style="font-weight:700;margin-bottom:8px;">Key messages</div>
+          <ul style="margin:0;padding-left:18px;line-height:1.55;color:var(--text2);">${messages}</ul>
+        </div>
+        <div style="padding:14px;background:rgba(0,245,160,0.08);border-radius:14px;">
+          <div style="font-weight:700;margin-bottom:8px">Suggestions</div>
+          <ul style="margin:0;padding-left:18px;line-height:1.55;color:var(--text2);">${recommendations}</ul>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ═══ METRIC TILE ══════════════════════════════════════════
+function mt(label,val,isQ){
+  if(val==null) return '';
+  const v = isQ ? `<span class="qdot ${val}"></span>${esc(val)}` : esc(String(val));
+  return `<div class="mtile"><div class="mt-label">${esc(label)}</div><div class="mt-val">${v}</div></div>`;
+}
+
+// ═══ RENDER CARD ══════════════════════════════════════════
+function friendlyComparisonStatus(status) {
+  const labels = {
+    'Signals differ from the comparison baseline': 'Some measurements differ from reference',
+    'No notable difference from the comparison baseline': 'No broad model deviation flagged',
+    'Insufficient data for comparison': 'Recording only · No model score',
+  };
+  return labels[status] || status || 'Comparison unavailable';
+}
+
+function renderEEG(rep) {
+  const summary = rep.analysis.eeg ? 'View EEG waveform and measurements' : 'Raw EEG · View signal checks';
+  return `${rep.recording_summary?'':signalTiles([demoTile])}
+    <details class="eeg-details"><summary>${summary}</summary>
+      ${eegTrace(rep.analysis.eeg)}${eegMeasurements(rep)}
+    </details>`;
+}
+
+function eegMeasurements(rep) {
+  const result = rep.eeg_result;
+  if (!result) return '';
+  const eeg = rep.analysis.eeg;
+  if (!eeg) {
+    const issues = rep.quality_assessment?.channels?.EEG?.issues || [];
+    return `<div class="info-box"><div class="ib-title">EEG · Raw signal only</div>
+      <p>${esc(issues.join(' ') || result.message)}</p>
+      <p style="margin:12px 0">Check the forehead electrodes and record at least 10 seconds at 100 Hz or more. Keep your jaw relaxed and your head still.</p>
+    </div>`;
+  }
+  const bands = Object.entries(eeg?.relative_power_percent || {}).map(([name, value]) =>
+    `<div style="display:grid;grid-template-columns:5em 1fr 5em;align-items:center;gap:12px;margin:8px 0">
+      <span style="text-transform:capitalize">${esc(name)}</span>
+      <progress aria-label="${esc(name)} power" style="width:100%;accent-color:var(--cyan)" max="100" value="${Number(value)}"></progress>
+      <strong>${esc(value)}%</strong></div>`).join('');
+  return `<div class="info-box">
+    <div class="ib-title">EEG · ${result.flagged == null ? 'Band analysis' : 'Isolation Forest'}</div>
+    <div class="ib-item"><strong>${esc(result.message)}</strong><span>${esc(result.reference_count)} distinct reference files</span></div>
+    ${eeg ? `<div class="ib-title">Relative power · 0.5–45 Hz</div>${bands}
+    <div class="ib-item"><span>${esc(eeg.usable_windows)} of ${esc(eeg.total_windows)} five-second windows used</span>
+    <strong>${result.flagged_windows == null ? '' : esc(result.flagged_windows) + ' flagged'}</strong></div>` : ''}
+    <p>Eye and muscle movement can affect forehead EEG. These results cannot establish mental state or health.</p>
+  </div>`;
+}
+
+function signalTabs(rep, id, ecgM='', edaM='') {
+  const {ecg, eda, eeg} = rep.analysis;
+  const firstEEG = rep.eeg_result && !ecg && !eda ? 'on' : '';
+  const eegM = eeg ? `<div class="cw-lbl">EEG · Relative power</div>
+    <div class="mgrid">${Object.entries(eeg.relative_power_percent).map(([band,value])=>mt(band,value+'%')).join('')}</div>` : '';
+  return `        <div class="tab-bar" id="tb-${id}">
+          ${ecg?`<button class="tb on" data-tab="ecg-${id}">ECG</button>`:''}
+          ${eda?`<button class="tb ${ecg?'':'on'}" data-tab="eda-${id}">EDA</button>`:''}
+          <button class="tb ${firstEEG}" data-tab="eeg-${id}">EEG</button>
+          ${rep.sub_scores?.radar_data?.length?`<button class="tb" data-tab="rad-${id}">Radar</button>`:''}
+          ${ecg||eda||eeg?`<button class="tb" data-tab="met-${id}">Metrics</button>`:''}
+          <button class="tb" data-tab="rl-${id}">Real Life</button>
+        </div>
+        ${ecg?`<div class="tp on" id="ecg-${id}">
+          <div class="cw-lbl">ECG · Filtered waveform</div>
+          <div class="cw"><canvas id="ecg-cv-${id}"></canvas></div>
+        </div>`:''}
+        ${eda?`<div class="tp ${ecg?'':'on'}" id="eda-${id}">
+          <div class="cw-lbl">EDA · Raw / Tonic / Phasic decomposition</div>
+          <div class="cw"><canvas id="eda-cv-${id}"></canvas></div>
+        </div>`:''}
+        <div class="tp ${firstEEG}" id="eeg-${id}">
+          ${rep.eeg_result ? renderEEG(rep) :
+            '<div class="rl-box"><div class="rl-title">No EEG in this file</div><div class="rl-text">For a brainwave trace, select EEG on the connected channel (for example A3) in OpenSignals and export at least 10 seconds at 100 Hz or higher. Record it alongside ECG or EDA for a combined view.</div></div>'}
+        </div>
+        <div class="tp" id="rad-${id}"><div class="radar-wrap"><canvas id="rad-cv-${id}"></canvas></div></div>
+        <div class="tp" id="met-${id}">${ecgM}${edaM}${eegM}</div>
+        <div class="tp" id="rl-${id}">
+          <div class="rl-box">
+            <div class="rl-title">Try it next time</div>
+            ${ecg?'<p class="rl-text">Compare two seated recordings after the same rest period. Check how the spacing between heartbeats changes.</p>':''}
+            ${eda?'<p class="rl-text">Keep your hand still and the room temperature similar. Look for brief peaks above the slower drift in skin conductance.</p>':''}
+            ${eeg?'<p class="rl-text">Record with your eyes open, then closed. Compare the alpha share in each file and watch for blinks or jaw movement.</p>':''}
+            <div class="rl-text">This is an exploratory signal comparison, not a validated inference about stress, fatigue, overtraining, or health risk. Activity, sensor placement, and other context may affect the measurements.</div>
+          </div>
+        </div>`;
+}
+
+function renderCard(rep, idx) {
+  const r   = rep.result;
+  const sub = rep.sub_scores||{};
+  const ecg = rep.analysis.ecg||null;
+  const eda = rep.analysis.eda||null;
+  const quality = rep.quality_assessment || {};
+  const col = r.color;
+  const id  = `rc-${idx}`;
+  const d   = (idx*.07).toFixed(2);
+  const isBaseline = rep.is_baseline ? 'User-marked reference' : 'No';
+  const tagLabel = rep.tag ? esc(rep.tag) : 'None';
+  const channels = Object.keys(rep.detected_channels)
+    .map(key => key + (rep.detected_channels[key]?.label ? ` (${esc(rep.detected_channels[key].label)})` : ''))
+    .join(', ') || 'Unknown';
+  const ecgQuality = ecg?.quality != null ? esc(ecg.quality) : 'N/A';
+  const edaQuality = eda?.quality != null ? esc(eda.quality) : 'N/A';
+  const hrIntel = r.hr_intelligence;
+  const trainingLoadHTML = rep.training_load?.is_training_session
+    ? renderTrainingLoadHTML(rep.training_load, null)
+    : '';
+  const hrIntelHTML = hrIntel ? `
+    <div class="hr-intel ${esc(hrIntel.color || 'cyan')}">
+      <div class="hr-intel-title">📊 Heart-rate comparison · ${esc(hrIntel.context_label || 'Context')}</div>
+      <div style="color:var(--text)">${esc(hrIntel.message || '')}</div>
+      <div class="hr-intel-range">
+        <span>Your HR: <strong style="color:var(--text)">${esc(hrIntel.heart_rate_bpm)} bpm</strong></span>
+        <span>Configured range: ${hrIntel.typical_min}–${hrIntel.typical_max} bpm</span>
+      </div>
+    </div>` : '';
+  const primaryDriver = (sub.top_drivers?.[0] ? `${esc(sub.top_drivers[0].label)} (${esc(sub.top_drivers[0].deviation)})` : 'None');
+  const secondaryDriver = (sub.top_drivers?.[1] ? `${esc(sub.top_drivers[1].label)} (${esc(sub.top_drivers[1].deviation)})` : 'None');
+  const statusReason = r.status;
+
+  const modeLabel = r.baseline_mode==='personal' ? 'Personal reference' : r.baseline_mode==='population' ? 'Batch reference' : 'Recording only';
+  const activityContextLabel = r.hr_intelligence?.context_label || String(r.activity_context || '').replace(/_/g, ' ');
+  const activityContextHTML = r.activity_context && r.activity_context !== 'unknown'
+    ? `<div class="status-context">Activity context: ${esc(activityContextLabel)}</div>`
+    : '';
+
+  const tags = `
+    ${rep.detected_channels.EEG?`<span class="tag cyan">EEG · ${esc(rep.detected_channels.EEG.label)}</span>`:''}
+    ${rep.detected_channels.ECG?`<span class="tag cyan">ECG · ${esc(rep.detected_channels.ECG.label)}</span>`:''}
+    ${rep.detected_channels.EDA?`<span class="tag cyan">EDA · ${esc(rep.detected_channels.EDA.label)}</span>`:''}
+    ${rep.is_baseline?`<span class="tag green">User-marked reference</span>`:''}
+    <span class="tag">${rep.sampling_rate_hz} Hz</span>`;
+
+  const comparisonDetails = Array.isArray(sub.comparison_details) ? sub.comparison_details : [];
+  const exampleMeasurements = comparisonDetails.slice(0, 2);
+  const concreteExampleHTML = exampleMeasurements.length
+    ? `<div class="ib-item"><span>Concrete example from this recording</span><strong>${exampleMeasurements.map(item => {
+        const difference = Number(item.difference);
+        const signedDifference = `${difference > 0 ? '+' : ''}${difference}`;
+        const unit = item.unit ? ` ${esc(item.unit)}` : '';
+        return `${esc(item.label)}: ${esc(item.value)}${unit} vs reference ${esc(item.baseline_value)}${unit} (Δ ${esc(signedDifference)}${unit}; ${esc(item.standardized_deviation)} SD)`;
+      }).join(' · ')}</strong></div>`
+    : '<div class="ib-item"><span>Concrete example</span><strong>No individual measurements were available to compare.</strong></div>';
+  const history = rep.history_context || {};
+  const currentHeartRate = ecg?.heart_rate_bpm;
+  const priorHeartRateCount = Number(history.heart_rate_count || 0);
+  let personalHeartRateHTML = '<div class="ib-item"><span>Heart-rate comparison</span><strong>No usable ECG-derived heart rate in this recording.</strong></div>';
+  if (currentHeartRate != null && priorHeartRateCount >= 3 && history.median_heart_rate != null) {
+    const heartRateDifference = Number(currentHeartRate) - Number(history.median_heart_rate);
+    personalHeartRateHTML = `
+      <div class="ib-item"><span>Heart rate</span><strong>Current ${esc(currentHeartRate)} bpm · previous median ${esc(history.median_heart_rate)} bpm (${esc(heartRateDifference.toFixed(1))} bpm difference)</strong></div>
+      <div class="ib-item"><span>Context limit</span><strong>Past activity, recording conditions, and signal quality are not stored; this is descriptive only.</strong></div>`;
+  } else if (currentHeartRate != null) {
+    personalHeartRateHTML = `<div class="ib-item"><span>Heart-rate comparison</span><strong>${esc(priorHeartRateCount)} prior readings available; at least 3 are needed for a descriptive comparison.</strong></div>`;
+  }
+  const personalHistoryHTML = history.has_history
+    ? `<div class="info-box">
+        <div class="ib-title">Recent personal history · separate from this batch reference</div>
+        <div class="ib-item"><span>Saved recordings checked</span><strong>${esc(history.recording_count || 0)}</strong></div>
+        ${personalHeartRateHTML}
+      </div>`
+    : `<div class="info-box"><div class="ib-title">Personal history</div><div class="ib-item"><strong>No earlier saved readings were available for this person label.</strong></div></div>`;
+  const comparisonHTML = comparisonDetails.length ? `
+    <div class="info-box">
+      <div class="ib-title">All available measurements against this reference</div>
+      ${concreteExampleHTML}
+      <div class="ib-item"><strong>This color label uses the largest individual feature difference. The overall model summary appears in Interpretation and may differ because it considers the combined pattern. Neither describes a health or emotional state. Positive Δ means above the reference; negative Δ means below it.</strong></div>
+      <div class="ib-item"><span>Color-band meaning</span><strong>Largest feature difference: ${r.signal_distance_sd == null ? 'unavailable' : `${esc(r.signal_distance_sd)} SD`}. Under 1 SD = near reference; 1–2 SD = some signal differences; 2+ SD = larger signal difference. These are exploratory display cutoffs, not validated health thresholds.</strong></div>
+      <div class="history-list">${comparisonDetails.map(item => `
+        <div class="history-row">
+          <span><strong>${esc(item.label)}:</strong> ${esc(item.value)} ${esc(item.unit)}</span>
+          <span><strong>Reference:</strong> ${esc(item.baseline_value)} ${esc(item.unit)} · Δ ${esc(item.difference)} ${esc(item.unit)} · ${esc(item.standardized_deviation)} SD</span>
+        </div>`).join('')}</div>
+    </div>` : '';
+
+  const qualityChannels = Object.entries(quality.channels || {});
+  const qualityHTML = `
+    <div class="info-box">
+      <div class="ib-title">Signal quality · ${esc(quality.suitable ? 'suitable for exploratory comparison' : 'not suitable for comparison')}</div>
+      ${qualityChannels.length ? qualityChannels.map(([channel, details]) => `
+        <div class="ib-item"><span>${esc(channel)} · ${esc(details.quality || 'unavailable')} · ${details.usable ? 'included' : 'excluded'}</span>
+          <strong>${Array.isArray(details.issues) && details.issues.length ? details.issues.map(esc).join(' ') : 'No basic quality issue flagged.'}</strong>
+        </div>`).join('') : '<div class="ib-item"><span>Channels</span><strong>No signal channel was detected.</strong></div>'}
+      ${Array.isArray(quality.missing_information) && quality.missing_information.length
+        ? `<div class="ib-item"><span>Missing information</span><strong>${quality.missing_information.map(esc).join(' ')}</strong></div>`
+        : ''}
+    </div>`;
+
+  if (rep.eeg_result && !ecg && !eda) {
+    return `<article class="rcard ${col}" id="${id}" style="animation-delay:${d}s">
+      <div class="card-bar"><div class="card-file">${esc(rep.file)}</div><div class="card-person">${esc(rep.person)} · ${channels} · ${esc(rep.sampling_rate_hz)} Hz</div></div>
+      <div class="content-panel">${signalTabs(rep,id)}
+        <details class="eeg-details"><summary>Signal quality</summary>${qualityHTML}</details>
+      </div></article>`;
+  }
+  const drivers = sub.top_drivers||[];
+  const drvHTML = drivers.length ? `
+    <div class="drv-wrap">
+      <div class="drv-title">Body signal drivers</div>
+      <div class="drv-pills">${drivers.map(d=>`<span class="drv-pill">${esc(d.label)}</span>`).join('')}</div>
+    </div>` : '';
+
+  const flagsHTML = r.clinical_flags?.length ? `
+    <div class="flags-box">
+      <div class="flags-title">⚕ Clinical flags</div>
+      ${r.clinical_flags.map(f=>`<div class="flag-item">${esc(f)}</div>`).join('')}
+    </div>` : '';
+
+  const ecgM = ecg ? `
+    <div style="margin-bottom:13px">
+      <div class="cw-lbl" style="margin-bottom:6px">❤ ECG indicators</div>
+      <div class="mgrid">
+        ${mt('Heart Rate',ecg.heart_rate_bpm+' bpm')}${mt('SDNN',ecg.sdnn_ms+' ms')}
+        ${mt('RMSSD',ecg.rmssd_ms+' ms')}${mt('R-peaks/min',ecg.rpeaks_per_min)}
+        ${mt('ECG Range',ecg.ecg_range)}${mt('Quality',ecg.quality,true)}
+      </div>
+    </div>` : '';
+
+  const edaM = eda ? `
+    <div>
+      <div class="cw-lbl" style="margin-bottom:6px">⚡ EDA indicators</div>
+      <div class="mgrid">
+        ${mt('SCR / min',eda.scr_per_min)}${mt('SCR Count',eda.scr_count)}
+        ${mt('Phasic Std',eda.phasic_std)}${mt('Tonic Mean',eda.tonic_mean)}
+        ${mt('EDA Range',eda.eda_range)}${mt('Quality',eda.quality,true)}
+      </div>
+    </div>` : '';
+
+
+  return `
+  <article class="rcard ${col}" id="${id}" style="animation-delay:${d}s">
+    <div class="card-bar">
+      <div>
+        <div class="card-file">${esc(rep.file)}</div>
+        <div class="card-person">👤 ${esc(rep.person)}</div>
+        <div class="tags">${tags}</div>
+      </div>
+    </div>
+    <div class="content-panel">${signalStory(rep)}</div>
+    <div class="card-body">
+
+      <div class="status-panel">
+        <div class="status-block ${col}">
+          <div class="status-icon ${col}" aria-hidden="true">${quality.suitable?'◉':'!'}</div>
+          <div class="status-word ${col}">${esc(r.display_status || friendlyComparisonStatus(r.status))}</div>
+          ${activityContextHTML}
+        </div>
+        <div class="mode-badge">
+          <span class="mode-icon">📊</span>
+          <div>
+            <div class="mode-label">Baseline mode</div>
+            <div class="mode-val">${modeLabel}</div>
+          </div>
+        </div>
+        ${drvHTML}
+      </div>
+
+      <div class="content-panel">
+        ${rep.eeg_result
+          ? `<details class="eeg-details"><summary>Recording analysis</summary><div class="interp">${esc(rep.interpretation)}</div></details>`
+          : `<div class="interp"><span class="interp-title">Interpretation</span>${esc(rep.interpretation)}</div>`}
+        ${signalTabs(rep,id,ecgM,edaM)}
+        ${hrIntelHTML}
+        ${trainingLoadHTML}
+        ${personalHistoryHTML}
+        ${comparisonHTML}
+        ${qualityHTML}
+        <div class="details-panel">
+          <div class="mgrid">
+            <div class="mtile"><div class="mt-label">Baseline mode</div><div class="mt-val">${modeLabel}</div></div>
+            <div class="mtile"><div class="mt-label">Reference recordings</div><div class="mt-val">${esc(r.baseline_reference?.sample_count ?? 0)}</div></div>
+            <div class="mtile"><div class="mt-label">This file's reference tag</div><div class="mt-val">${isBaseline}</div></div>
+            <div class="mtile"><div class="mt-label">Tag</div><div class="mt-val">${tagLabel}</div></div>
+            <div class="mtile"><div class="mt-label">Channels</div><div class="mt-val">${channels}</div></div>
+            <div class="mtile"><div class="mt-label">Sample rate</div><div class="mt-val">${esc(rep.sampling_rate_hz)} Hz</div></div>
+          </div>
+        </div>
+        <div class="info-box">
+          <div class="ib-title">Comparison context</div>
+          <div class="ib-grid">
+            <div class="ib-item"><span>Primary driver</span><strong>${primaryDriver}</strong></div>
+            <div class="ib-item"><span>Secondary driver</span><strong>${secondaryDriver}</strong></div>
+            <div class="ib-item"><span>ECG quality</span><strong>${ecgQuality}</strong></div>
+            <div class="ib-item"><span>EDA quality</span><strong>${edaQuality}</strong></div>
+            <div class="ib-item"><span>Comparison summary</span><strong>${esc(r.display_status || friendlyComparisonStatus(statusReason))}</strong></div>
+            <div class="ib-item"><span>Reference source</span><strong>${esc(r.baseline_reference?.source || 'Unavailable')}</strong></div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </article>`;
+}
+
+// ═══ CHARTS ═══════════════════════════════════════════════
+function ecgChart(cid,ecg){
+  const c=document.getElementById(cid); if(!c||!ecg?.waveform) return;
+  if(charts[cid]) charts[cid].destroy();
+  charts[cid]=new Chart(c,{type:'line',data:{labels:ecg.waveform.map((_,i)=>i),datasets:[{data:ecg.waveform,borderColor:'#00d4ff',borderWidth:1.5,pointRadius:0,tension:.15,fill:false}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:600},plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:true,grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'#3d6480',font:{size:10},maxTicksLimit:4}}}}});
+}
+
+function edaChart(cid,eda){
+  const c=document.getElementById(cid); if(!c||!eda?.waveform_raw) return;
+  if(charts[cid]) charts[cid].destroy();
+  charts[cid]=new Chart(c,{type:'line',data:{labels:eda.waveform_raw.map((_,i)=>i),datasets:[{label:'Raw',data:eda.waveform_raw,borderColor:'rgba(0,212,255,.65)',borderWidth:1.5,pointRadius:0,tension:.3,fill:false},{label:'Tonic',data:eda.waveform_tonic,borderColor:'rgba(0,245,160,.6)',borderWidth:1.5,borderDash:[4,3],pointRadius:0,tension:.3,fill:false},{label:'Phasic',data:eda.waveform_phasic,borderColor:'rgba(255,184,48,.65)',borderWidth:1.5,pointRadius:0,tension:.3,fill:false}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:600},plugins:{legend:{display:true,labels:{color:'#3d6480',font:{size:10},boxWidth:10}},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:true,grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'#3d6480',font:{size:10},maxTicksLimit:4}}}}});
+}
+
+function radarChart(cid,sub){
+  const c=document.getElementById(cid); if(!c||!sub?.radar_data?.length) return;
+  if(charts[cid]) charts[cid].destroy();
+  charts[cid]=new Chart(c,{type:'radar',data:{labels:sub.radar_data.map(d=>d.label),datasets:[{label:'Standardized difference from reference',data:sub.radar_data.map(d=>Math.round(d.deviation*100)),borderColor:'#00d4ff',backgroundColor:'rgba(0,212,255,.08)',borderWidth:2,pointBackgroundColor:'#00d4ff',pointRadius:3},{label:'No difference',data:sub.radar_data.map(()=>0),borderColor:'rgba(0,245,160,.42)',backgroundColor:'rgba(0,245,160,.04)',borderWidth:1.5,borderDash:[4,3],pointRadius:2,pointBackgroundColor:'#00f5a0'}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:700},plugins:{legend:{display:true,labels:{color:'#3d6480',font:{size:10},boxWidth:10}}},scales:{r:{min:0,max:100,grid:{color:'rgba(255,255,255,0.05)'},angleLines:{color:'rgba(255,255,255,0.05)'},ticks:{display:false},pointLabels:{color:'#5a8aaa',font:{size:10}}}}}});
+}
+
+// ═══ TABS ══════════════════════════════════════════════════
+function initTabs(id){
+  const card = document.getElementById(id);
+  card.querySelector('[data-remix]')?.addEventListener('click', () => {
+    const versions = [...card.querySelectorAll('.story-version')];
+    const next = (versions.findIndex(item=>!item.hidden)+1) % versions.length;
+    versions.forEach((item,i)=>item.hidden=i!==next);
+  });
+  const bar=document.getElementById(`tb-${id}`); if(!bar) return;
+  bar.addEventListener('click',e=>{
+    const btn=e.target.closest('.tb'); if(!btn) return;
+    const tid=btn.dataset.tab;
+    bar.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    document.getElementById(id).querySelectorAll('.tp').forEach(p=>p.classList.remove('on'));
+    const pane=document.getElementById(tid); if(!pane) return;
+    pane.classList.add('on');
+    const rep=window._rm[id]; if(!rep) return;
+    const ec=pane.querySelector(`canvas[id^="ecg-cv"]`);
+    const ed=pane.querySelector(`canvas[id^="eda-cv"]`);
+    const ra=pane.querySelector(`canvas[id^="rad-cv"]`);
+    if(ec&&!charts[ec.id]) ecgChart(ec.id,rep.analysis.ecg);
+    if(ed&&!charts[ed.id]) edaChart(ed.id,rep.analysis.eda);
+    if(ra&&!charts[ra.id]) radarChart(ra.id,rep.sub_scores);
+  });
+}
+
+// ═══ SKIPPED ══════════════════════════════════════════════
+function renderSkipped(items){
+  const el=document.getElementById('skippedSection');
+  if(!items?.length){el.innerHTML='';return;}
+  el.innerHTML=`<div class="skip-sec"><div class="skip-hd">Skipped files</div>${items.map(i=>`<div class="skip-item"><strong>${esc(i.file)}</strong>${esc(i.error)}</div>`).join('')}</div>`;
+}
+
+function personalTrendSelection(){
+  return {
+    person: document.getElementById('trendsPerson').value.trim().toLowerCase(),
+    activity: document.getElementById('trendsActivity').value,
+    sport: document.getElementById('trendsSport').value,
+    range: document.getElementById('trendsRange').value
+  };
+}
+
+function buildTrendPoints(records, metric, comparableContext){
+  return (records || [])
+    .filter(record => record.comparable_context === comparableContext && record[metric] != null && Number.isFinite(Number(record[metric])))
+    .map(record => ({
+      x: Number(record.timestamp_ms),
+      y: Number(record[metric]),
+      recording_timestamp: record.recording_timestamp,
+      activity: record.activity,
+      sport: record.sport,
+      context_key: record.context_key,
+      file_name: record.file_name,
+      record
+    }))
+    .filter(point => Number.isFinite(point.x) && Number.isFinite(point.y));
+}
+
+function formatStoredTimestamp(value){
+  if (!value) return 'Timestamp unavailable';
+  return String(value).replace('T', ' ').replace(/\.\d+$/, '');
+}
+
+function destroyPersonalTrendChart(canvasId){
+  if(personalTrendCharts[canvasId]){
+    personalTrendCharts[canvasId].destroy();
+    delete personalTrendCharts[canvasId];
+  }
+}
+
+function renderPersonalTrendChart({canvasId, emptyId, metric, label, unit, records, baseline, dotsOnly=false, onSelect=renderSelectedTrendRecord}){
+  destroyPersonalTrendChart(canvasId);
+  const canvas = document.getElementById(canvasId);
+  const empty = document.getElementById(emptyId);
+  const comparablePoints = buildTrendPoints(records, metric, true);
+  const otherContextPoints = buildTrendPoints(records, metric, false);
+  const allPoints = [...comparablePoints, ...otherContextPoints].sort((a,b) => a.x-b.x);
+  const latest = comparablePoints[comparablePoints.length - 1];
+  const latestValue = document.getElementById(`${canvasId}Value`);
+  latestValue.textContent = latest ? `${Number(latest.y.toFixed(3))} ${unit}` : '—';
+  latestValue.title = latest ? 'Latest reading in the selected activity and date range' : 'No reading for the selected activity and date range';
+  if(!allPoints.length){
+    canvas.style.display='none';
+    empty.style.display='flex';
+    empty.textContent=`No valid ${label.toLowerCase()} measurements are available for this range.`;
+    return;
+  }
+  canvas.style.display='block';
+  empty.style.display='none';
+  const rawBaselineValue = baseline?.values?.[metric];
+  const baselineValue = Number(rawBaselineValue);
+  const hasBaseline = rawBaselineValue != null && Number.isFinite(baselineValue);
+  const datasets=[];
+  if(comparablePoints.length){
+    datasets.push({
+      label:'Selected activity', data:comparablePoints, parsing:false,
+      borderColor:'#40d6fa', backgroundColor:'rgba(64,214,250,.08)',
+      pointBackgroundColor:'#40d6fa', pointRadius:3, pointHitRadius:12,
+      pointHoverRadius:6, borderWidth:2, showLine:!dotsOnly, fill:dotsOnly ? false : 'start', spanGaps:false
+    });
+  }
+  if(otherContextPoints.length){
+    datasets.push({
+      label:'Other activity', data:otherContextPoints, parsing:false,
+      borderColor:'rgba(127,168,196,.35)', backgroundColor:'rgba(127,168,196,.16)',
+      pointBackgroundColor:'#7fa8c4', pointBorderColor:'#7fa8c4', pointStyle:'triangle',
+      pointRadius:5, pointHoverRadius:7, borderWidth:0, showLine:false
+    });
+  }
+  if(hasBaseline){
+    let minX=allPoints[0].x, maxX=allPoints[allPoints.length-1].x;
+    if(minX===maxX){ minX-=43200000; maxX+=43200000; }
+    datasets.push({
+      label:'Baseline',
+      data:[{x:minX,y:baselineValue,is_baseline:true},{x:maxX,y:baselineValue,is_baseline:true}],
+      parsing:false, borderColor:'#00f5a0', backgroundColor:'transparent',
+      borderDash:[7,5], borderWidth:1.5, pointRadius:0, tension:0
+    });
+  }
+  personalTrendCharts[canvasId]=new Chart(canvas.getContext('2d'),{
+    type:'line',
+    data:{datasets},
+    options:{
+      responsive:true, maintainAspectRatio:false, animation:{duration:450},
+      interaction:{mode:'nearest',intersect:false},
+      onClick(_event,elements,chart){
+        const selected=elements.find(element=>{
+          const raw=chart.data.datasets[element.datasetIndex]?.data?.[element.index];
+          return raw && !raw.is_baseline;
+        });
+        if(!selected) return;
+        const raw=chart.data.datasets[selected.datasetIndex].data[selected.index];
+        onSelect(raw.record,baseline);
+      },
+      plugins:{
+        legend:{position:'bottom',labels:{color:'#91acc1',boxWidth:14,boxHeight:2,padding:10,font:{size:10}}},
+        tooltip:{callbacks:{
+          title(items){
+            const raw=items?.[0]?.raw;
+            return raw?.is_baseline ? 'Personal baseline' : formatStoredTimestamp(raw?.recording_timestamp);
+          },
+          label(context){
+            const raw=context.raw || {};
+            if(raw.is_baseline) return `Baseline: ${Number(raw.y).toFixed(3).replace(/\.?0+$/,'')} ${unit}`;
+            return `${label}: ${Number(raw.y).toFixed(3).replace(/\.?0+$/,'')} ${unit}`;
+          },
+          afterLabel(context){
+            const raw=context.raw || {};
+            if(raw.is_baseline) return '';
+            const contextText=[raw.activity,raw.sport].filter(Boolean).join(' · ') || 'Activity unavailable';
+            const baselineText=hasBaseline ? `Baseline: ${baselineValue.toFixed(3).replace(/\.?0+$/,'')} ${unit}` : 'Personal baseline unavailable';
+            return `${contextText}\n${baselineText}`;
+          }
+        }}
+      },
+      scales:{
+        x:{type:'linear',grid:{display:false},border:{display:false},ticks:{color:'#91acc1',maxTicksLimit:4,maxRotation:0,callback:value=>new Date(Number(value)).toLocaleDateString(undefined,{month:'short',day:'numeric'})}},
+        y:{border:{display:false},grid:{color:'rgba(145,172,193,.12)'},ticks:{color:'#91acc1',maxTicksLimit:4}}
+      }
+    }
+  });
+}
+
+function renderSelectedTrendRecord(record,baseline){
+  const panel=document.getElementById('trendBaselineComparison');
+  if(!record?.comparable_context){
+    panel.style.display='block';
+    panel.innerHTML=`<div class="trend-comparison-title">Selected recording versus personal baseline</div><div class="trend-feedback">The selected recording uses a different activity context (${esc(record?.context_key || 'unknown')}) and is not compared with the ${esc(baseline?.context_key || 'selected')} personal baseline.</div>`;
+    return;
+  }
+  const comparison=record?.baseline_comparison
+    ? {...record.baseline_comparison,recording_timestamp:record.recording_timestamp,file_name:record.file_name}
+    : null;
+  renderTrendBaselineComparison({baseline,latest_comparison:comparison});
+}
+
+function renderTrendBaselineComparison(data){
+  const panel=document.getElementById('trendBaselineComparison');
+  const comparison=data.latest_comparison;
+  if(!data.baseline){
+    panel.style.display='block';
+    panel.innerHTML=`<div class="trend-comparison-title">Selected recording versus personal baseline</div><div class="trend-feedback">No personal baseline is available for this person and activity context. Historical measurements are shown without a baseline reference.</div>`;
+    return;
+  }
+  if(!comparison || !Array.isArray(comparison.measurements) || !comparison.measurements.length){
+    panel.style.display='block';
+    panel.innerHTML=`<div class="trend-comparison-title">Selected recording versus personal baseline</div><div class="trend-feedback">A baseline exists, but no matching valid recording is available in this date range.</div>`;
+    return;
+  }
+  panel.style.display='block';
+  const items=comparison.measurements.map(item=>{
+    const difference=Number(item.difference);
+    const signed=`${difference>0?'+':''}${difference}`;
+    const percent=item.percentage_difference==null?'':` (${Number(item.percentage_difference)>0?'+':''}${item.percentage_difference}%)`;
+    return `<div class="trend-comparison-item"><strong>${esc(item.label)}</strong><br>Current: ${esc(item.current)} ${esc(item.unit)}<br>Personal median: ${esc(item.baseline)} ${esc(item.unit)}<br>Difference: ${esc(signed)} ${esc(item.unit)}${esc(percent)}</div>`;
+  }).join('');
+  panel.innerHTML=`<div class="trend-comparison-title">Selected recording versus personal baseline · ${esc(formatStoredTimestamp(comparison.recording_timestamp))}</div><div class="trend-comparison-grid">${items}</div>`;
+}
+
+function renderPersonalTrendData(baselineStatus,data){
+  currentPersonalBaseline=baselineStatus.baseline || null;
+  document.getElementById('trendsSelectedPerson').textContent=data.person || 'Not selected';
+  document.getElementById('trendsBaselineStatus').textContent=baselineStatus.available
+    ? `Available for ${baselineStatus.context_key}. Last calibrated ${formatStoredTimestamp(baselineStatus.baseline.updated_at)}.`
+    : baselineStatus.message;
+  document.getElementById('trendsBaselineCount').textContent=baselineStatus.available
+    ? `${baselineStatus.baseline.sample_count} independent sessions`
+    : `${baselineStatus.eligible_session_count}/${baselineStatus.minimum_session_count} eligible sessions`;
+  document.getElementById('baselineActionBtn').textContent=baselineStatus.available ? 'Recalibrate baseline' : 'Create baseline';
+  const otherContextCount=(data.records||[]).filter(record=>!record.comparable_context).length;
+  const feedback=[];
+  if(data.message) feedback.push(data.message);
+  if(otherContextCount) feedback.push(`${otherContextCount} recording(s) from other activity contexts are shown as muted triangle points and are excluded from the selected-context line.`);
+  if(data.skipped_missing_timestamp) feedback.push(`${data.skipped_missing_timestamp} recording(s) were omitted because their original recording timestamp is unavailable.`);
+  if(data.skipped_invalid_quality) feedback.push(`${data.skipped_invalid_quality} recording(s) were omitted because validity was unavailable or signal-quality checks did not pass.`);
+  feedback.push('Select any chart point to compare that recording with the saved baseline.');
+  document.getElementById('trendsFeedback').textContent=feedback.join(' ');
+  renderPersonalTrendChart({canvasId:'heartRateTrendChart',emptyId:'heartRateTrendEmpty',metric:'heart_rate',label:'Heart rate',unit:'bpm',records:data.records,baseline:data.baseline});
+  renderPersonalTrendChart({canvasId:'rmssdTrendChart',emptyId:'rmssdTrendEmpty',metric:'rmssd',label:'RMSSD',unit:'ms',records:data.records,baseline:data.baseline});
+  renderPersonalTrendChart({canvasId:'edaTrendChart',emptyId:'edaTrendEmpty',metric:'mean_eda',label:'Mean EDA',unit:'recorded units',records:data.records,baseline:data.baseline});
+  renderTrendBaselineComparison(data);
+}
+
+async function loadPersonalTrends(){
+  const selection=personalTrendSelection();
+  if(!selection.person){
+    document.getElementById('trendsFeedback').textContent='Select a person before loading physiological trends.';
+    return;
+  }
+  document.getElementById('trendsFeedback').textContent='Loading valid historical measurements…';
+  const params=new URLSearchParams(selection);
+  try{
+    const [baselineResponse,trendsResponse]=await Promise.all([
+      localAPI(`/personal-baseline?${params.toString()}`),
+      localAPI(`/physiological-trends?${params.toString()}`)
+    ]);
+    const baselineStatus=await baselineResponse.json();
+    const trends=await trendsResponse.json();
+    if(!baselineStatus.ok) throw new Error(baselineStatus.error || 'Could not load personal baseline status.');
+    if(!trends.ok) throw new Error(trends.error || 'Could not load physiological trends.');
+    renderPersonalTrendData(baselineStatus,trends);
+  }catch(err){
+    document.getElementById('trendsFeedback').textContent=`Trend loading failed: ${err.message}`;
+  }
+}
+
+async function createOrRecalibrateBaseline(){
+  const selection=personalTrendSelection();
+  if(!selection.person){
+    document.getElementById('trendsFeedback').textContent='Select a person before creating a personal baseline.';
+    return;
+  }
+  const recalibrate=Boolean(currentPersonalBaseline);
+  if(recalibrate && !window.confirm('Recalibrate this personal baseline from the currently eligible comparable sessions?')) return;
+  const button=document.getElementById('baselineActionBtn');
+  button.disabled=true;
+  document.getElementById('trendsFeedback').textContent=recalibrate?'Recalibrating personal baseline…':'Creating personal baseline…';
+  try{
+    const response=await localAPI('/personal-baseline',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({person:selection.person,activity:selection.activity,sport:selection.sport,recalibrate})
+    });
+    const data=await response.json();
+    if(!data.ok) throw new Error(data.error || 'Could not save the personal baseline.');
+    await loadPersonalTrends();
+  }catch(err){
+    document.getElementById('trendsFeedback').textContent=err.message;
+  }finally{
+    button.disabled=false;
+  }
+}
+
+// ═══ RENDER RESULTS ═══════════════════════════════════════
+function renderHistory(history, person){
+  const section = document.getElementById('historySection');
+  const meta = document.getElementById('historyMeta');
+  const filter = person ? ` for ${esc(person)}` : '';
+  meta.textContent = history?.length
+    ? `Showing ${history.length} recent history entries${filter}.`
+    : `No history records found${filter}.`;
+
+  if(!history?.length){
+    section.innerHTML = `<div class="history-empty">No history available. Run an analysis first or clear the person filter.</div>`;
+    return;
+  }
+
+  section.innerHTML = `<div class="history-list">${history.map(item => `
+    <article class="history-card">
+      <h4>${esc(item.file_name)} <span class="history-status">${esc(item.display_status || friendlyComparisonStatus(item.status))}</span></h4>
+      <div class="history-row">
+        <span><strong>Person:</strong> ${esc(item.person)}</span>
+        <span><strong>Session:</strong> ${esc(item.session_id)}</span>
+      </div>
+      <div class="history-row">
+        <span><strong>Tag:</strong> ${esc(item.tag || 'N/A')}</span>
+        <span><strong>Result:</strong> ${esc(item.display_status || friendlyComparisonStatus(item.status))}</span>
+      </div>
+      <div class="history-row">
+        <span><strong>Heart rate:</strong> ${item.heart_rate != null ? esc(item.heart_rate + ' bpm') : 'N/A'}</span>
+        <span><strong>RMSSD:</strong> ${item.rmssd != null ? esc(item.rmssd + ' ms') : 'N/A'}</span>
+        <span><strong>SDNN:</strong> ${item.sdnn != null ? esc(item.sdnn + ' ms') : 'N/A'}</span>
+      </div>
+      <div class="history-row">
+        <span><strong>Mean EDA:</strong> ${item.mean_eda != null ? esc(item.mean_eda) : 'N/A'}</span>
+        <span><strong>SCR frequency:</strong> ${item.scr_per_min != null ? esc(item.scr_per_min + ' responses/minute') : 'N/A'}</span>
+        <span><strong>Duration:</strong> ${item.recording_duration_seconds != null ? esc(item.recording_duration_seconds + ' seconds') : 'N/A'}</span>
+      </div>
+      <div class="history-row">
+        <span><strong>Activity:</strong> ${esc(item.activity || 'N/A')}</span>
+        <span><strong>Sport:</strong> ${esc(item.sport || 'N/A')}</span>
+        <span><strong>Recording timestamp:</strong> ${esc(item.recording_timestamp || 'N/A')}</span>
+      </div>
+      <div class="history-row">
+        <span><strong>Saved timestamp:</strong> ${esc(item.timestamp)}</span>
+        <span><strong>ECG score:</strong> ${item.ecg_score != null ? esc(item.ecg_score) : 'N/A'}</span>
+        <span><strong>EDA score:</strong> ${item.eda_score != null ? esc(item.eda_score) : 'N/A'}</span>
+      </div>
+      <div class="history-row"><span><strong>Interpretation:</strong> ${esc(item.interpretation)}</span></div>
+    </article>`).join('')}</div>`;
+}
+
+async function loadHistory(){
+  const person = document.getElementById('historyPerson').value.trim();
+  const params = new URLSearchParams({ limit: 50 });
+  if(person) params.set('person', person);
+
+  try {
+    const res = await localAPI(`/history?${params.toString()}`);
+    const data = await res.json();
+    if(!data.ok){
+      document.getElementById('feedback').innerHTML = `<div class="fb error">⚠ ${esc(data.error || 'Could not load history')}</div>`;
+      return;
+    }
+    renderHistory(data.history, person);
+    refreshPatternNameLists();
+  } catch(err) {
+    document.getElementById('feedback').innerHTML = `<div class="fb error">⚠ History load failed: ${esc(err.message)}</div>`;
+  }
+}
+
+function renderResults(data){
+  Object.values(charts).forEach(chart=>chart.destroy());
+  charts={};
+  window._rm={};
+  latestAnalysisData = data;
+  document.getElementById('downloadReportBtn').disabled = !data?.reports?.length;
+  document.getElementById('feedback').innerHTML='';
+  sessionDashboard.show(data.reports);
+  renderSummary(data.summary);
+  const res=document.getElementById('results');
+  res.innerHTML=data.reports.map((r,i)=>renderCard(r,i)).join('');
+  data.reports.forEach((rep,idx)=>{
+    const id=`rc-${idx}`;
+    window._rm[id]=rep;
+    initTabs(id);
+    if(rep.analysis.ecg) ecgChart(`ecg-cv-${id}`,rep.analysis.ecg);
+    else if(rep.analysis.eda) edaChart(`eda-cv-${id}`,rep.analysis.eda);
+  });
+  renderSkipped(data.skipped||[]);
+  document.getElementById('sysDot').className='sys-dot live';
+  document.getElementById('sysTxt').textContent=`${data.summary.analyzed_files} analyzed · ${data.summary.signal_comparison_counts?.['Signals differ from the comparison baseline'] || 0} differ from reference · ${data.summary.unsuitable_files || 0} raw only`;
+  loadHistory();
+  refreshPatternNameLists();
+  const firstPerson=data.reports?.[0]?.person;
+  if(firstPerson){
+    document.getElementById('savedFingerprint').hidden=true;
+    document.getElementById('historyPerson').value=firstPerson;
+    document.getElementById('trendsPerson').value=firstPerson;
+    const uploaded=data.summary?.folder==='uploaded files';
+    document.getElementById('trendsActivity').value=uploaded
+      ? document.getElementById('uploadActivity').value
+      : '';
+    document.getElementById('trendsSport').value=uploaded
+      ? document.getElementById('uploadSport').value
+      : '';
+    loadPersonalTrends();
+  }
+}
+
+function setLoading(on){
+  if(on){
+    latestAnalysisData=null;
+    document.getElementById('downloadReportBtn').disabled=true;
+    document.getElementById('aiInsightsSection').replaceChildren();
+    sessionDashboard.show([]);
+    document.getElementById('feedback').innerHTML=`<div class="fb loading"><div class="spin"></div>Reading your recording and calculating signal measurements…</div>`;
+    document.getElementById('summaryStrip').innerHTML='';
+    document.getElementById('peopleStrip').innerHTML='';
+    document.getElementById('results').innerHTML='';
+    document.getElementById('skippedSection').innerHTML='';
+    document.getElementById('sysDot').className='sys-dot live';
+    document.getElementById('sysTxt').textContent='Processing…';
+    Object.values(charts).forEach(chart=>chart.destroy());
+    charts={}; window._rm={};
+  }
+}
+
+// ═══ FOLDER ANALYSIS ══════════════════════════════════════
+document.getElementById('downloadReportBtn').addEventListener('click', downloadMedicalReport);
+
+// ═══ FILE UPLOAD ANALYSIS ══════════════════════════════════
+uploadBtn.addEventListener('click', async()=>{
+  if(!selectedFiles.length) return;
+  const rate=document.getElementById('biRate');
+  if(!document.getElementById('biRaw').hidden&&!rate.value){
+    window.bitImport.alertUser('Choose the original sampling rate for the rows without a header.');
+    rate.focus();
+    return;
+  }
+  const activity=document.getElementById('uploadActivity').value.trim();
+  if(!selectedFiles.every(f=>f.name.startsWith('synthetic_')) && !confirm('I have permission to analyze these recordings and save derived results and file names in this browser.'))return;
+  setLoading(true);
+  uploadBtn.disabled=true;
+
+  const form=new FormData();
+  form.append('layout',document.getElementById('uploadLayout').value);
+  form.append('raw_rate',document.getElementById('biRate').value);
+  selectedFiles.forEach(f=>form.append('files',f));
+  const age=document.getElementById('uploadAge').value.trim();
+  const gender=document.getElementById('uploadGender').value;
+  const sport=document.getElementById('uploadSport').value.trim();
+  if(age) {
+    form.append('age', age);
+    const firstPerson = selectedFiles[0]?.name?.split('_')[0]?.toLowerCase();
+    if (firstPerson) savePatternProfile(firstPerson, age);
+  }
+  if(gender) form.append('gender',gender);
+  if(sport) form.append('sport',sport);
+  if(activity) form.append('activity',activity);
+
+  try{
+    const res=await localAPI('/upload',{method:'POST',body:form});
+    const data=await res.json();
+    if(!data.ok){
+      document.getElementById('feedback').innerHTML=`<div class="fb error">⚠ ${esc(data.error||'Unknown error')}</div>`;
+      renderSkipped(data.skipped||[]); return;
+    }
+    renderResults(data);
+    const firstHr = data.reports?.[0]?.analysis?.ecg?.heart_rate_bpm;
+    if (firstHr) refreshHrContextPreview(Math.round(firstHr));
+    document.getElementById('sessionDashboard').scrollIntoView({behavior:'smooth', block:'start'});
+  }catch(err){
+    document.getElementById('feedback').innerHTML=`<div class="fb error">⚠ Upload failed: ${esc(err.message)}</div>`;
+  }finally{
+    uploadBtn.disabled=false;
+    if(el('sysTxt').textContent==='Processing…')el('sysTxt').textContent='Local analysis';
+  }
+});
+
+// ═══ PATTERN NAME & AGE (JS) ═════════════════════════════
+const PATTERN_PROFILE_KEY = 'physioPatternProfiles';
+
+function getPatternProfiles() {
+  try {
+    return JSON.parse(localStorage.getItem(PATTERN_PROFILE_KEY) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+function savePatternProfile(person, age) {
+  if (!person || !age) return;
+  const profiles = getPatternProfiles();
+  profiles[person.toLowerCase()] = { person, age: parseInt(age, 10) };
+  localStorage.setItem(PATTERN_PROFILE_KEY, JSON.stringify(profiles));
+}
+
+function fillPatternFromPerson(name) {
+  if (!name) return;
+  ['patternsPerson', 'sportsPerson'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = name;
+  });
+  validatePatternName('patterns');
+  validatePatternName('sports');
+}
+
+
+
+async function refreshPatternNameLists() {
+  try {
+    const res = await localAPI('/history?limit=100');
+    const data = await res.json();
+    if (!data.ok || !Array.isArray(data.history)) return;
+
+    const names = [...new Set(data.history.map(h => (h.person || '').trim().toLowerCase()).filter(Boolean))].sort();
+    ['patternsPersonList', 'sportsPersonList', 'trendsPersonList'].forEach(listId => {
+      const list = document.getElementById(listId);
+      if (!list) return;
+      list.innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join('');
+    });
+  } catch {
+    /* history optional on load */
+  }
+}
+
+function validatePatternName(mode) {
+  const isSports = mode === 'sports';
+  const prefix = isSports ? 'sports' : 'patterns';
+  const personEl = document.getElementById(`${prefix}Person`);
+  const personHint = document.getElementById(`${prefix}PersonHint`);
+
+  const person = (personEl?.value || '').trim();
+  let personOk = person.length >= 2;
+
+  personEl?.classList.toggle('field-error', !personOk && person.length > 0);
+
+  if (personHint) {
+    personHint.className = 'pattern-field-hint' + (personOk ? ' ok' : person.length ? ' error' : '');
+    personHint.textContent = personOk
+      ? `✓ ${person}`
+      : person.length
+        ? 'Name must be at least 2 characters'
+        : 'Pick from history or type a name';
+  }
+
+  return { personOk, person };
+}
+
+function bindPatternNameAgeFields() {
+  ['patterns', 'sports'].forEach(mode => {
+    const prefix = mode;
+    const personEl = document.getElementById(`${prefix}Person`);
+    const ageEl = document.getElementById(`${prefix}Age`);
+    if (!personEl) return;
+
+    const runValidation = () => validatePatternName(mode);
+
+    personEl.addEventListener('input', () => {
+      runValidation();
+      refreshPatternReadiness(mode);
+    });
+    personEl.addEventListener('change', () => {
+      runValidation();
+      refreshPatternReadiness(mode);
+    });
+    personEl.addEventListener('blur', () => {
+      applySavedAgeForPerson(mode, personEl.value.trim(), true);
+      runValidation();
+    });
+    if (ageEl) {
+      ageEl.addEventListener('input', () => {
+        if (mode === 'sports') validateSportsAge();
+        runValidation();
+      });
+      ageEl.addEventListener('change', runValidation);
+    }
+    const nSelect = document.getElementById(`${prefix}NSelect`);
+    if (nSelect) nSelect.addEventListener('change', () => refreshPatternReadiness(mode));
+  });
+}
+
+function renderPatternIntelligenceHTML(intel) {
+  if (!intel) return '';
+  const color = esc(intel.color || 'cyan');
+  const insights = Array.isArray(intel.insights) ? intel.insights : [];
+  const sessions = Array.isArray(intel.session_hr_intelligence) ? intel.session_hr_intelligence : [];
+  return `
+    <div class="pattern-intel ${color}">
+      <div class="pattern-intel-head">
+        <div>
+          <div class="pattern-intel-title">${esc(intel.archetype_icon || '🧠')} Pattern intelligence · ${esc(intel.archetype_label || 'Analysis')}</div>
+          <div style="margin-top:6px;color:var(--text);font-size:.88rem;">${esc(intel.headline || '')}</div>
+        </div>
+        <div class="pattern-intel-badge">${esc(intel.intelligence_confidence || 0)}% confidence · ${esc(intel.context_label || 'Context')}</div>
+      </div>
+      <div style="color:var(--text2);font-size:.82rem;">${esc(intel.summary || '')}</div>
+      ${insights.length ? `
+        <div class="pattern-intel-insights">
+          ${insights.map(item => `<div class="pattern-intel-insight">💡 ${esc(item)}</div>`).join('')}
+        </div>` : ''}
+      ${intel.priority_action ? `
+        <div class="pattern-intel-action">
+          <strong style="color:var(--green);">Recommended next step:</strong>
+          <div style="margin-top:6px;">${esc(intel.priority_action)}</div>
+        </div>` : ''}
+      ${sessions.length ? `
+        <div style="margin-top:14px;font-size:.74rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;">Session heart-rate context</div>
+        <div class="pattern-intel-sessions">
+          ${sessions.map(s => `
+            <div class="pattern-intel-session ${s.is_concerning ? 'concerning' : ''} ${s.anomaly_flag ? 'anomaly' : ''}">
+              ${esc(new Date(s.timestamp).toLocaleDateString())} · ${esc(s.heart_rate_bpm)} bpm · ${esc(s.verdict || '')}${s.anomaly_flag ? ' · anomaly' : ''}
+            </div>`).join('')}
+        </div>` : ''}
+    </div>`;
+}
+
+async function refreshPatternReadiness(mode) {
+  const prefix = mode === 'sports' ? 'sports' : 'patterns';
+  const person = document.getElementById(`${prefix}Person`)?.value.trim();
+  const hintEl = document.getElementById(`${prefix}PersonHint`);
+  if (!hintEl || !person || person.length < 2) return;
+
+  const n = parseInt(document.getElementById(`${prefix}NSelect`)?.value || 3, 10);
+  try {
+    const params = new URLSearchParams({ person, n: String(n) });
+    const res = await localAPI(`/patterns/readiness?${params.toString()}`);
+    const data = await res.json();
+    if (!data.ok) return;
+    hintEl.className = 'pattern-field-hint' + (data.ready ? ' ok' : ' error');
+    hintEl.textContent = data.ready
+      ? `✓ ${data.session_count} sessions ready for pattern intelligence`
+      : `⚠ ${data.message}`;
+  } catch {
+    /* optional preview */
+  }
+}
+
+// ═══ PATTERN ANALYSIS (IsolationForest) ═════════════════
+function validateSportAge(ageInputId, sportInputId) {
+  const age = parseInt(document.getElementById(ageInputId).value || 0);
+  const sportEl = document.getElementById(sportInputId);
+  if (!sportEl) return;
+  if (age > 50) {
+    sportEl.disabled = true;
+    sportEl.value = '';
+    sportEl.placeholder = 'Sport (not available for age >50)';
+    sportEl.style.opacity = '0.6';
+  } else {
+    sportEl.disabled = false;
+    sportEl.placeholder = sportInputId === 'uploadSport' ? 'Sport / role' : 'Sport * (e.g. basketball)';
+    sportEl.style.opacity = '1';
+  }
+}
+
+function validateUploadAge() { validateSportAge('uploadAge', 'uploadSport'); }
+function validateSportsAge() { validateSportAge('sportsAge', 'sportsSport'); }
+
+document.getElementById('uploadAge').addEventListener('change', validateUploadAge);
+document.getElementById('uploadAge').addEventListener('input', validateUploadAge);
+
+async function refreshHrContextPreview(exampleHr) {
+  const preview = document.getElementById('hrContextPreview');
+  if (!preview) return;
+  const activity = document.getElementById('uploadActivity').value;
+  const sport = document.getElementById('uploadSport').value;
+  if (!activity && !sport) {
+    preview.innerHTML = '📊 <strong>Activity context:</strong> optional, self-reported context can help explain measurement differences. Any configured ranges are illustrative, not validated health thresholds.';
+    return;
+  }
+  const hr = exampleHr || 130;
+  try {
+    const params = new URLSearchParams({ hr: String(hr) });
+    if (activity) params.set('activity', activity);
+    if (sport) params.set('sport', sport);
+    const res = await localAPI(`/hr-context?${params.toString()}`);
+    const data = await res.json();
+    if (!data.ok) return;
+    const intel = data.intelligence;
+    preview.innerHTML = `
+      <div style="font-weight:700;color:var(--cyan);margin-bottom:6px;">🧠 Example: ${hr} bpm while ${esc(intel.context_label.toLowerCase())}</div>
+      <div>${esc(intel.message)}</div>`;
+  } catch {
+    /* preview optional */
+  }
+}
+
+document.getElementById('uploadActivity').addEventListener('change', () => refreshHrContextPreview());
+document.getElementById('uploadSport').addEventListener('change', () => refreshHrContextPreview());
+document.getElementById('sportsAge').addEventListener('change', validateSportsAge);
+document.getElementById('sportsAge').addEventListener('input', validateSportsAge);
+
+document.getElementById('sportsPatternBtn').addEventListener('click', () => analyzePatterns('sports'));
+document.getElementById('patternsBtn').addEventListener('click', () => analyzePatterns('patterns'));
+
+for (const [source, target] of [['trendsActivity', 'patternBaselineActivity'], ['trendsSport', 'patternBaselineSport']]) {
+  const options = document.getElementById(source).options;
+  document.getElementById(target).append(...Array.from(options, option => option.cloneNode(true)));
+}
+document.getElementById('patternBaselineLoad').addEventListener('click', loadPatternBaselineChart);
+
+async function loadPatternBaselineChart() {
+  const { person, personOk } = validatePatternName('patterns');
+  const feedback = document.getElementById('patternBaselineFeedback');
+  const plot = document.getElementById('patternBaselinePlot');
+  const button = document.getElementById('patternBaselineLoad');
+  plot.hidden = true;
+  document.getElementById('patternBaselineChartValue').textContent = '—';
+  destroyPersonalTrendChart('patternBaselineChart');
+  if (!personOk) {
+    feedback.textContent = 'Enter a person name above to see their recordings.';
+    return;
+  }
+
+  const params = new URLSearchParams({
+    person,
+    activity: document.getElementById('patternBaselineActivity').value,
+    sport: document.getElementById('patternBaselineSport').value,
+    range: 'all'
+  });
+  button.disabled = true;
+  feedback.textContent = 'Loading recordings…';
+  try {
+    const response = await localAPI(`/physiological-trends?${params}`);
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || 'Could not load recordings.');
+    const records = data.records.filter(record => record.comparable_context && Number.isFinite(record.heart_rate));
+    const reference = data.baseline?.values?.heart_rate;
+    if (!records.length) {
+      feedback.textContent = 'No valid heart rate recordings with timestamps for this activity.';
+      return;
+    }
+    plot.hidden = false;
+    renderPersonalTrendChart({
+      canvasId: 'patternBaselineChart', emptyId: 'patternBaselineEmpty', metric: 'heart_rate',
+      label: 'Heart rate', unit: 'bpm', records, baseline: data.baseline, dotsOnly: true,
+      onSelect(record) {
+        const reading = `${formatStoredTimestamp(record.recording_timestamp)} · ${record.heart_rate} bpm`;
+        if (!Number.isFinite(reference)) {
+          feedback.textContent = `${reading} · No heart rate baseline saved for this activity.`;
+          return;
+        }
+        const difference = Number((record.heart_rate - reference).toFixed(3));
+        feedback.textContent = `${reading} · Baseline ${reference} bpm · Difference ${difference > 0 ? '+' : ''}${difference} bpm`;
+      }
+    });
+    feedback.textContent = Number.isFinite(reference)
+      ? `Dashed line: ${reference} bpm baseline. Select a dot to see the difference.`
+      : 'No heart rate baseline saved for this activity. Create one in Personal Physiological Trends.';
+  } catch (error) {
+    feedback.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function analyzePatterns(mode) {
+  const isSports = mode === 'sports';
+  const prefix = isSports ? 'sports' : 'patterns';
+  const feedbackEl = document.getElementById(isSports ? 'sportsFeedback' : 'patternsFeedback');
+  const resultEl = document.getElementById(isSports ? 'sportsPatternResult' : 'patternsPatternResult');
+
+  const { personOk, person } = validatePatternName(mode);
+  if (!personOk) {
+    feedbackEl.innerHTML = `<div class="fb error">⚠ Enter a valid person name (at least 2 characters).</div>`;
+    return;
+  }
+
+  const gender = isSports ? document.getElementById('sportsGender').value : '';
+  const activity = isSports ? document.getElementById('sportsActivity').value.trim() : '';
+  const sport = isSports ? document.getElementById('sportsSport').value.trim() : '';
+  const age = parseInt(document.getElementById(`${prefix}Age`).value || '0', 10);
+  const n = parseInt(document.getElementById(`${prefix}NSelect`).value || 3, 10);
+
+  if (!Number.isFinite(age) || age <= 0 || age > 120) {
+    feedbackEl.innerHTML = `<div class="fb error">⚠ Enter a valid age between 1 and 120.</div>`;
+    return;
+  }
+
+  if (isSports && !sport) {
+    feedbackEl.innerHTML = `<div class="fb error">⚠ Enter a sport for sports pattern analysis.</div>`;
+    return;
+  }
+
+  feedbackEl.innerHTML = `<div class="fb loading"><div class="spin"></div>Comparing recent ${isSports ? 'sports-context' : 'signal'} readings…</div>`;
+  resultEl.innerHTML = '';
+
+  try {
+    const params = new URLSearchParams({ person, n: String(n), age: String(age) });
+    if (gender) params.set('gender', gender);
+    if (activity) params.set('activity', activity);
+    if (isSports && sport) params.set('sport', sport);
+
+    const res = await localAPI(`/patterns?${params.toString()}`);
+    const data = await res.json();
+    if (!data.ok) {
+      feedbackEl.innerHTML = `<div class="fb error">⚠ ${esc(data.error || 'Pattern analysis failed')}</div>`;
+      return;
+    }
+    feedbackEl.innerHTML = '';
+    renderPatternResult(data, mode, resultEl.id);
+    resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (err) {
+    feedbackEl.innerHTML = `<div class="fb error">⚠ Pattern request failed: ${esc(err.message)}</div>`;
+  }
+}
+
+function renderPatternResult(data, mode, containerId){
+  const container = document.getElementById(containerId);
+  const s = data.summary || {};
+  const state = s.pattern_state || {};
+  const stateColors = {
+    calm: '#00f5a0',
+    active: '#00d4ff',
+    recovery: '#9b8cff',
+    mixed: '#ffb830',
+    possible_risk: '#ff647c',
+    insufficient: '#7fa8c4'
+  };
+  const stateThemes = {
+    calm: { tone: 'green', icon: '&#9673;', pulse: 'pulse-green' },
+    active: { tone: 'cyan', icon: '&#9650;', pulse: 'pulse-cyan' },
+    recovery: { tone: 'purple', icon: '&#8635;', pulse: 'pulse-purple' },
+    mixed: { tone: 'amber', icon: '&#8644;', pulse: '' },
+    possible_risk: { tone: 'red', icon: '!', pulse: 'pulse-red' },
+    insufficient: { tone: 'gray', icon: '?', pulse: '' }
+  };
+  const stateOptions = [
+    ['calm', 'Calm / stable'],
+    ['active', 'Active / elevated'],
+    ['recovery', 'Recovery / settling'],
+    ['mixed', 'Mixed / changing'],
+    ['possible_risk', 'Possible risk'],
+    ['insufficient', 'Insufficient data']
+  ];
+  const stateColor = stateColors[state.key] || stateColors.insufficient;
+  const stateTheme = stateThemes[state.key] || stateThemes.insufficient;
+  const stateReasons = Array.isArray(state.reasons) ? state.reasons : [];
+  const comparisons = Array.isArray(s.comparisons) ? s.comparisons : [];
+  const rows = comparisons.map(item => `
+    <div class="history-row">
+      <span><strong>${esc(item.label)}:</strong> ${esc(item.current)} ${esc(item.unit || '')}</span>
+      <span><strong>Reference mean:</strong> ${esc(item.reference)} ${esc(item.unit || '')} · Δ ${esc(item.difference)} ${esc(item.unit || '')} (${esc(item.reference_session_count)} sessions)</span>
+    </div>`).join('');
+  const missing = Array.isArray(s.missing_information) ? s.missing_information : [];
+  container.innerHTML = `
+    <div class="pattern-card">
+      <div class="status-block ${stateTheme.tone}" style="padding:28px 18px 22px;box-shadow:0 0 28px ${stateColor}12;">
+        <div style="font-family:var(--fm);font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--text3);margin-bottom:12px;">Longitudinal pattern state</div>
+        <div class="status-icon ${stateTheme.tone} ${stateTheme.pulse}" aria-hidden="true" style="font-size:3.2rem;">${stateTheme.icon}</div>
+        <div class="status-word ${stateTheme.tone}" style="font-size:1.75rem;">${esc(state.label || 'Insufficient data')}</div>
+        <div class="status-context" style="font-size:.86rem;line-height:1.55;max-width:620px;margin:10px auto 0;">${esc(state.summary || 'No longitudinal summary is available.')}</div>
+        <div style="margin-top:13px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;">
+          <span style="padding:4px 9px;border-radius:999px;border:1px solid ${stateColor}55;color:${stateColor};font-family:var(--fm);font-size:.72rem;">${esc(state.confidence || 'low')} confidence</span>
+          <span style="color:var(--text3);font-family:var(--fm);font-size:.72rem;">${esc(state.comparable_measurements || 0)} comparable measurements</span>
+        </div>
+        ${stateReasons.length ? `<div style="margin:14px auto 0;display:grid;gap:6px;max-width:720px;text-align:left;">${stateReasons.map(reason => `<div style="color:var(--text2);font-size:.82rem;line-height:1.45;">• ${esc(reason)}</div>`).join('')}</div>` : ''}
+        <div style="margin-top:11px;color:var(--text3);font-size:.74rem;line-height:1.45;">${esc(state.disclaimer || 'This state is descriptive only and is not a diagnosis.')}</div>
+      </div>
+      <div style="margin:12px 2px 0;display:flex;gap:7px;flex-wrap:wrap;justify-content:center;">${stateOptions.map(([key,label]) => `<span style="padding:5px 9px;border-radius:999px;border:1px solid ${stateColors[key]}${key === state.key ? '88' : '33'};background:${stateColors[key]}${key === state.key ? '18' : '08'};color:${stateColors[key]};font-family:var(--fm);font-size:.68rem;opacity:${key === state.key ? '1' : '.62'};">${esc(label)}</span>`).join('')}</div>
+      <div class="fb" style="display:block">
+        <strong>${esc(s.person || '')} · ${esc(s.status || 'Recent session comparison')}</strong>
+        <div style="margin-top:8px;color:var(--text2)">${esc(s.comparison_message || '')}</div>
+        <div style="margin-top:8px;color:var(--text2)">${esc(s.comparison_method || '')}</div>
+        <div style="margin-top:8px;color:var(--text2)">${esc(s.context_note || '')}</div>
+      </div>
+      <div class="info-box" style="margin-top:12px">
+        <div class="ib-title">Measurements and reference</div>
+        ${rows || '<div class="ib-item"><span>Measurements</span><strong>No comparable values were available.</strong></div>'}
+      </div>
+      <div class="validation-notice" style="margin-top:12px">
+        <strong>${esc(s.validation_status || 'Not independently validated')}</strong>
+        <div style="margin-top:6px">${esc(s.label_definition || '')}</div>
+      </div>
+      ${missing.length ? `<div class="info-box"><div class="ib-title">Missing information</div>${missing.map(item => `<div class="ib-item"><strong>${esc(item)}</strong></div>`).join('')}</div>` : ''}
+    </div>`;
+  return;
+
+    {
+    const isSports = mode === 'sports';
+  const container = document.getElementById(containerId);
+  const s = data.summary || {};
+  let html = '';
+  const last = (data.sessions || []).slice(- (s.n_evaluated || 3));
+  const modeBadge = isSports
+    ? `<span style="display:inline-block;margin-right:8px;padding:3px 10px;border-radius:999px;background:rgba(0,180,255,.12);border:1px solid rgba(0,180,255,.25);color:var(--cyan);font-size:.7rem;font-family:var(--fm);letter-spacing:.06em;text-transform:uppercase;">Sports</span>`
+    : `<span style="display:inline-block;margin-right:8px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--text2);font-size:.7rem;font-family:var(--fm);letter-spacing:.06em;text-transform:uppercase;">General</span>`;
+  html += `<div class="fb" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div>${modeBadge}<strong style="font-size:0.95rem">${esc(s.label||'Summary')}</strong> — ${esc(s.person||'')}</div><div style="font-family:var(--fm);color:var(--text3);min-width:260px">Anomalies: ${s.anomalies_in_last_n} · Trend: ${esc(s.trend||'')} · Risk: ${s.risk_score} (${esc(s.risk_level||'')}) · Confidence: ${s.risk_confidence}%</div></div>`;
+
+  if (s.pattern_intelligence) {
+    html += `<div style="margin-top:14px;">${renderPatternIntelligenceHTML(s.pattern_intelligence)}</div>`;
+  }
+  if(s.forecast_message){
+    html += `<div class="fb" style="margin-top:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,184,48,0.22);color:var(--text);flex-direction:column;align-items:flex-start"><strong style="font-size:0.92rem;color:var(--cyan)">Forecast</strong><span style="margin-top:6px;color:var(--text2)">${esc(s.forecast_message)}</span></div>`;
+  }
+  const riskPct = Math.min(Math.max(s.risk_score||0,0),100);
+  const gaugeColor = s.risk_score > 60 ? '#ffb830' : s.risk_score > 30 ? '#00d4ff' : '#00f5a0';
+  html += `<style>
+    .pattern-card{opacity:0;transform:translateY(14px);animation:patternFadeIn .45s cubic-bezier(.16,1,.3,1) forwards;}
+    @keyframes patternFadeIn{to{opacity:1;transform:translateY(0)}}
+    .pf-gauge{position:relative;height:36px;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.04);}
+    .pf-gauge .zones{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr 1fr}
+    .pf-pointer{position:absolute;top:50%;transform:translate(-50%,-50%);width:16px;height:40px;border-radius:7px;box-shadow:0 4px 18px rgba(0,0,0,0.32);transition:left 900ms cubic-bezier(.16,1,.3,1),background 600ms;will-change:left,transform}
+    .pf-gauge .label-num{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--fm);font-weight:700;color:var(--panel);background:rgba(0,0,0,0.18);padding:2px 8px;border-radius:8px;font-size:.78rem;transition:transform .35s ease,color .35s ease;}
+    .pf-gauge:hover .label-num{transform:translate(-50%,-50%) scale(1.04);color:#fff}
+    .pf-info{margin-left:10px;cursor:help;color:var(--text3);font-family:var(--fm);font-size:.78rem}
+    .pf-tooltip{position:absolute;z-index:30;min-width:220px;background:var(--panel2);border:1px solid var(--border);padding:10px;border-radius:10px;box-shadow:0 8px 40px rgba(0,0,0,.6);display:none}
+    .pf-info:hover + .pf-tooltip{display:block}
+    .pf-tooltip ul{margin:6px 0 0 16px}
+  </style>`;
+  html += `<div style="margin-top:14px;display:flex;flex-direction:column;gap:10px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div style="font-family:var(--fm);font-weight:700;color:var(--text);">Outlook gauge</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div style="font-family:var(--fm);color:var(--text3);">${esc(s.risk_level||'')} · ${riskPct.toFixed(1)}%</div>
+        <div class="pf-info">ℹ️</div>
+        <div class="pf-tooltip"> <div style="font-weight:700;color:var(--cyan);">Model info</div><div style="margin-top:6px;color:var(--text2);">${esc(s.model_message||'Model signal unavailable')}</div>${Array.isArray(s.recommendations)&&s.recommendations.length?`<div style="margin-top:8px;color:var(--text3);font-weight:700">Recommendations</div><ul>${s.recommendations.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}</div>
+      </div>
+    </div>
+    <div class="pf-gauge" id="pfGauge">
+      <div class="zones"><span style="background:rgba(0,245,160,0.18)"></span><span style="background:rgba(0,212,255,0.18)"></span><span style="background:rgba(255,184,48,0.16)"></span></div>
+      <div class="pf-pointer" id="pfPointer" style="left:0%;background:${gaugeColor};"></div>
+      <div class="label-num" id="pfNum">0%</div>
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-family:var(--fm);font-size:.72rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;">
+        <span style="color:var(--green);">Low</span>
+        <span style="color:var(--cyan);">Moderate</span>
+        <span style="color:var(--amber);">High</span>
+      </div>
+    </div>
+  </div>`;
+  html += `<div style="margin-top:8px;font-family:var(--fm);color:var(--text3);font-size:.8rem;">ML signal: ${esc(s.model_message || 'Model signal unavailable')} — model risk ${s.iso_risk_score}</div>`;
+
+  const recoveryInfo = s.recovery_info || s.demographic_context?.recovery_info;
+  const patternTrainingLoad = s.training_load || s.demographic_context?.training_load;
+  const sportsPanel = `
+    <div style="padding:14px 16px;background:rgba(0,180,255,0.06);border:1px solid rgba(0,180,255,0.16);border-radius:14px;font-family:var(--fm);font-size:.85rem;line-height:1.6;color:var(--text2);">
+      <div style="font-weight:700;color:var(--cyan);margin-bottom:8px;">🏃 Sports recovery & training</div>
+      ${recoveryInfo?.recovery_hours || patternTrainingLoad?.is_training_session ? `
+        ${recoveryInfo?.sport?`<div style="margin-bottom:8px;color:var(--text2);">Sport: ${esc(recoveryInfo.sport)}</div>`:''}
+        <div style="padding:12px;background:rgba(0,245,160,0.08);border-left:3px solid var(--green);color:var(--text);font-weight:600;">⏱️ Recovery: <strong>${recoveryInfo?.recovery_hours || patternTrainingLoad?.recovery_hours_adjusted || '—'} hours</strong> recommended</div>
+        ${recoveryInfo?.recovery_description?`<div style="margin-top:8px;color:var(--text3);">${esc(recoveryInfo.recovery_description)}</div>`:''}
+        ${renderTrainingLoadHTML(patternTrainingLoad, recoveryInfo)}
+      ` : `<div style="color:var(--text3);">No sports/recovery input was provided for this pattern analysis.</div>`}
+    </div>`;
+
+  const healthPanel = `
+    <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;font-family:var(--fm);font-size:.85rem;line-height:1.6;color:var(--text2);">
+      <div style="font-weight:700;color:var(--cyan);margin-bottom:8px;">🧬 Health pattern</div>
+      ${s.context_message ? `<div>${esc(s.context_message)}</div>` : `<div style="color:var(--text3);">No health pattern summary was generated.</div>`}
+      ${s.model_intelligence_note?`<div style="margin-top:10px;color:var(--text3);">💡 ${esc(s.model_intelligence_note)}</div>`:''}
+      ${Array.isArray(s.reason_summary) && s.reason_summary.length ? `<div style="margin-top:10px;color:var(--text2);font-size:.85rem;line-height:1.6;">${s.reason_summary.map(item => `<div>• ${esc(item)}</div>`).join('')}</div>` : ''}
+    </div>`;
+
+  if (isSports) {
+    html += `<div style="margin-top:16px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">${sportsPanel}${healthPanel}</div>`;
+  } else {
+    html += `<div style="margin-top:16px;">${healthPanel}</div>`;
+  }
+  if(s.metric_trends){
+    html += `<div style="margin-top:12px;color:var(--text2);font-family:var(--fm);font-size:.84rem;line-height:1.7">Latest metric trends: HR ${s.metric_trends.heart_rate_delta >= 0 ? '+' : ''}${s.metric_trends.heart_rate_delta} bpm, ECG ${s.metric_trends.ecg_delta >= 0 ? '+' : ''}${s.metric_trends.ecg_delta}, EDA ${s.metric_trends.eda_delta >= 0 ? '+' : ''}${s.metric_trends.eda_delta}</div>`;
+  }
+  if(Array.isArray(s.recommendations) && s.recommendations.length){
+    html += `<div style="margin-top:12px;display:grid;gap:10px;">
+      <div style="font-family:var(--fm);font-weight:700;color:var(--text);">Recommendations</div>
+      ${s.recommendations.map(rec=>`<div class="sc" style="padding:12px;min-width:180px;background:rgba(0,212,255,0.06);border-color:rgba(0,212,255,0.14);color:var(--text)">${esc(rec)}</div>`).join('')}
+    </div>`;
+  }
+  html += `<div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;align-items:center;justify-content:space-between;">`;
+  last.forEach(sess=>{
+    html += `<div class="sc" style="min-width:160px;padding:10px"><div style="font-size:.78rem;margin-bottom:6px">${esc(sess.timestamp)}</div><div style="font-weight:700">Decision: ${Number(sess.avg_decision).toFixed(3)}</div><div style="margin-top:6px;color:${sess.anomaly_flag? 'var(--amber)':'var(--text3)'}">Anomaly: ${sess.anomaly_flag? 'Yes':'No'}</div></div>`;
+  });
+  html += `<button style="padding:12px 18px;background:linear-gradient(135deg,rgba(0,180,255,.15),rgba(0,212,255,.08));border:1px solid rgba(0,212,255,.25);border-radius:12px;color:var(--cyan);font-family:var(--fm);font-size:.82rem;cursor:pointer;transition:all .2s;font-weight:700;white-space:nowrap;" onclick="openChatbot()" title="Ask the AI assistant about this analysis">💬 Ask AI</button>`;
+  html += `</div>`;
+  const chartId = isSports ? 'sportsPatternChartCanvas' : 'patternsChartCanvas';
+  html += `<div style="margin-top:12px;background:var(--panel);border:1px solid var(--border);padding:12px;border-radius:12px"><canvas id="${chartId}" height="120"></canvas></div>`;
+  container.innerHTML = `<div class="pattern-card">${html}</div>`;
+
+  const pointer = document.getElementById('pfPointer');
+  const label = document.getElementById('pfNum');
+  if(pointer && label){
+    const finalValue = riskPct;
+    let start = null;
+    window.requestAnimationFrame(function animateGauge(timestamp){
+      if(start === null) start = timestamp;
+      const progress = Math.min((timestamp - start) / 800, 1);
+      const eased = progress * progress * (3 - 2 * progress);
+      pointer.style.left = `${finalValue * eased}%`;
+      label.textContent = `${Math.round(finalValue * eased)}%`;
+      if(progress < 1){
+        window.requestAnimationFrame(animateGauge);
+      } else {
+        label.textContent = `${finalValue.toFixed(0)}%`;
+      }
+    });
+  }
+
+  // render Chart.js mini trend
+  try{
+    const ctx = document.getElementById(chartId);
+    if(!ctx) return;
+    const labels = last.map(s => new Date(s.timestamp).toLocaleString());
+    const values = last.map(s => Number(s.avg_decision));
+    const pointBg = last.map(s => s.anomaly_flag ? 'rgba(255,184,48,0.98)' : 'rgba(0,212,255,0.96)');
+    const pointRadius = last.map(s => s.anomaly_flag ? 8 : 5);
+    const avgVal = values.length ? (values.reduce((a,b)=>a+b,0)/values.length) : 0;
+    const chartKey = isSports ? 'sportsPatternChart' : 'patternsChart';
+    if(window[chartKey]) try{ window[chartKey].destroy(); }catch(e){}
+    window[chartKey] = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Avg decision',
+            data: values,
+            borderColor: '#00d4ff',
+            backgroundColor: function(context){
+              const grad = context.chart.ctx.createLinearGradient(0,0,0,120);
+              grad.addColorStop(0, 'rgba(0,212,255,0.12)');
+              grad.addColorStop(1, 'rgba(0,212,255,0.02)');
+              return grad;
+            },
+            pointBackgroundColor: pointBg,
+            pointBorderColor: '#051826',
+            pointRadius: pointRadius,
+            pointHoverRadius:12,
+            tension: 0.22,
+            fill: true,
+            borderWidth: 2,
+          },
+          {
+            label: 'Session avg',
+            data: values.map(()=>avgVal),
+            borderColor: (s.trend === 'worsening') ? '#ffb830' : '#7fa8c4',
+            borderDash: [6,6],
+            pointRadius: 0,
+            borderWidth: 1.25,
+            tension: 0,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(ctx){
+                const idx = ctx.dataIndex;
+                const val = ctx.parsed.y;
+                const flag = last[idx].anomaly_flag ? 'Anomaly' : 'Normal';
+                return `Decision: ${val} · ${flag}`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: { display: true, grid: { display: false }, ticks: { color: '#7fa8c4', maxRotation:0 } },
+          y: { display: true, grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#7fa8c4' } }
+        },
+      }
+    });
+  }catch(err){ console.warn('pattern chart error', err); }
+  }
+}
+
+document.getElementById('historyBtn').addEventListener('click', loadHistory);
+document.getElementById('trendsLoadBtn').addEventListener('click', loadPersonalTrends);
+document.getElementById('baselineActionBtn').addEventListener('click', createOrRecalibrateBaseline);
+document.getElementById('trendsRange').addEventListener('change', () => {
+  if(document.getElementById('trendsPerson').value.trim()) loadPersonalTrends();
+});
+document.getElementById('trendsPerson').addEventListener('keydown', event => {
+  if(event.key==='Enter') loadPersonalTrends();
+});
+document.getElementById('goalsAddBtn').addEventListener('click', addDailyGoal);
+document.getElementById('goalsPerson').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') addDailyGoal();
+});
+document.getElementById('goalsInput').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') addDailyGoal();
+});
+window.addEventListener('DOMContentLoaded', () => {
+  bindPatternNameAgeFields();loadDailyGoals();loadHistory();
+  el('folderPick').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+  if(['#sports','#patterns'].includes(location.hash))switchSection(location.hash.slice(1));
+  if(location.hash==='#dashboard')el('dashboardExample').click();
+});
+</script>
+<script src="/static/mannequin.js"></script>
+<script src="/static/lab.js"></script>
+<script src="/static/bit-import.js"></script>
+<script src="/static/bitalino.js"></script>
+<script src="/static/live.js"></script>
+</body>
+</html>

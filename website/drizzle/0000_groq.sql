@@ -1,0 +1,1 @@
+CREATE TABLE groq_config (id INTEGER PRIMARY KEY CHECK (id = 1), sealed TEXT NOT NULL);

@@ -1,0 +1,68 @@
+<section class="app-section" id="sectionLabPanel">
+  <div class="lab-title"><div><span class="lab-eyebrow">Human signals / Lab</span>
+    <h2>Experiment mode</h2></div>
+    <button class="lab-btn" id="labDemo">▷ Play synthetic demo</button></div>
+  <div class="lab-layout">
+    <section class="lab-box">
+      <div class="lab-line"><h3>3D body</h3><span id="labSource" class="lab-chip">Loading sample</span></div>
+      <div class="lab-stage">
+        <canvas tabindex="0" aria-label="Rotatable human figure. Drag or use left and right arrow keys."></canvas>
+        <div class="lab-tools">
+          <button data-zoom=".2" aria-label="Zoom in">+</button>
+          <button data-zoom="-.2" aria-label="Zoom out">−</button>
+          <button data-reset aria-label="Reset view">↺</button>
+        </div>
+        <button class="lab-pin" data-anchor="brain" data-zone="brain" aria-label="Forehead EEG"><span>EEG</span></button>
+        <button class="lab-pin" data-anchor="heart" data-zone="heart" aria-label="Heart ECG"><span>ECG</span></button>
+        <button class="lab-pin" data-anchor="left" data-zone="skin" aria-label="Hand EDA"><span>EDA</span></button>
+        <button class="lab-pin" data-anchor="right" data-zone="skin" aria-label="Other hand EDA"></button>
+        <small class="lab-drag">Drag to rotate · Select a sensor</small>
+      </div>
+      <div class="lab-readings">
+        <button data-zone="brain">EEG · Alpha<b>—</b></button>
+        <button data-zone="heart">ECG · Pulse<b>—</b></button>
+        <button data-zone="skin">EDA · Skin<b>—</b></button>
+      </div>
+      <div id="labExplain"></div>
+      <div id="labJumps" hidden></div>
+      <div class="lab-replay">
+        <button class="lab-btn" id="labPlay">Play</button>
+        <input type="range" aria-label="Replay time" min="0" max="59" value="0" id="labSeek">
+        <output id="labClock"></output>
+        <select id="labSpeed" aria-label="Replay speed"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option></select>
+      </div>
+    </section>
+    <div>
+      <section class="lab-box">
+        <div class="lab-line"><h3>Guided session</h3><span class="lab-chip">60 seconds</span></div>
+        <label class="lab-field">Choose an experiment
+          <select id="labMode"></select>
+        </label>
+        <p id="labHint"></p>
+        <div id="labMusic" hidden><label class="lab-field">Select a local song<input id="labSong" type="file" accept="audio/*"></label></div>
+        <div class="lab-phase">
+          <div class="lab-line"><b id="labPhase">Ready</b><output id="labTimer">01:00</output></div>
+          <div class="lab-progress"><div></div></div>
+          <div class="lab-line"><small id="labBefore"></small><small id="labAfter"></small></div>
+          <div id="labPrompt" aria-live="polite"></div>
+          <div id="labAnswers"></div>
+          <div id="labScore"></div>
+        </div>
+        <button id="labStart" class="lab-btn lab-primary">Start guided session</button>
+        <p class="lab-help">Record in OpenSignals separately. Start the session when recording begins. Keep this tab visible. A tone marks 30 seconds and a double tone marks the end.</p>
+      </section>
+      <section class="lab-box">
+        <h3>Compare your two phases</h3>
+        <p>Use one continuous OpenSignals file. Enter the delay between starting the recording and the guided session.</p>
+        <div class="lab-import">
+          <label class="lab-field">Recording (.txt)<input id="labFile" type="file" accept=".txt"></label>
+          <label class="lab-field">Delay (s)<input id="labOffset" type="number" min="0" required max="86400" step="0.1" value="0"></label>
+        </div>
+        <button class="lab-btn" id="labImport">Analyze recording</button>
+        <p id="labStatus" role="status"></p>
+      </section>
+    </div>
+  </div>
+  <section class="lab-box" id="labResults" hidden></section>
+  <button class="lab-btn" onclick="openChatbot()">Open AI chat</button>
+</section>

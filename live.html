@@ -1,0 +1,53 @@
+<section class="app-section" id="sectionLivePanel">
+  <div class="lv-head">
+    <div><span class="lab-eyebrow">BITalino · Live acquisition</span><h2>Signal monitor</h2></div>
+    <div class="lv-readout"><span id="lvBadge">Offline</span><time id="lvClock">00:00.0</time></div>
+  </div>
+  <div class="lv-box lv-control">
+    <div class="lv-row">
+      <label>Connection<select id="lvMethod"><option value="serial">Direct serial</option><option value="bridge">Python bridge</option></select></label>
+      <label id="lvAuth" hidden>Pairing code<input id="lvCode" placeholder="From terminal" type="password" autocomplete="off" maxlength="32"></label>
+      <label>Sample rate<select id="lvRate"><option value="100">100 Hz</option><option value="1000">1,000 Hz</option></select></label>
+      <div id="lvMap"></div>
+      <div class="lv-actions">
+        <button class="lv-main" id="lvStart">Connect board</button>
+        <button id="lvSim">Try simulator</button>
+        <button id="lvStop" hidden>■ Stop recording</button>
+      </div>
+    </div>
+    <p id="lvStatus" role="status">Loading monitor… Refresh the page if the channel selectors do not appear.</p>
+    <details id="lvHelp"><summary>Pair your BITalino &amp; get the bridge</summary>
+      <ol><li>Use a charged, battery-powered board with approved PLUX leads. Never charge while wearing electrodes. Only record with permission.</li>
+        <li>Pair the board in Bluetooth settings and close OpenSignals. Use a BITalino with a Bluetooth Classic serial port. BLE-only and Wi-Fi boards need other drivers.</li>
+        <li>In desktop Chrome or Edge, check the A1–A4 mapping above, set unused sensors to Off and select <b>Connect board</b>. Choose only the paired BITalino serial port.</li>
+        <li>If your port is missing, <a href="/static/BITalino-Bridge.zip" download id="lvZip">download the Python bridge</a>. Extract the ZIP and follow README.txt. On Windows with Python 3.10+, run start-windows.cmd and enter the outgoing COM port. Select <b>Python bridge</b> above and enter the temporary code shown in the terminal.</li>
+        <li>Allow local network access for this site if prompted. If blocked, use the local recording page at <b>http://127.0.0.1:8765</b> while the bridge is running.</li></ol>
+      <p>Live data stays in this tab. The device samples four analog inputs. Only selected channels are kept for export. Changing sections stops the recording. Keep this tab in front for up to ten minutes.</p>
+    </details>
+  </div>
+  <div class="lv-layout">
+    <div class="lv-box lv-body"><div class="lv-line"><h3>Sensor map</h3><small>3D view</small></div>
+      <div class="lab-stage">
+        <canvas tabindex="0" aria-label="3D body. Drag or use arrow keys to turn."></canvas>
+        <div class="lab-tools"><button data-zoom=".2" aria-label="Zoom in">+</button><button data-zoom="-.2" aria-label="Zoom out">−</button><button data-reset aria-label="Reset rotation">↺</button></div>
+        <div class="lab-pin off" data-anchor="brain" data-zone="brain" data-kind="EEG"><span>EEG</span></div>
+        <div class="lab-pin off" data-anchor="heart" data-zone="heart" data-kind="ECG"><span>ECG</span></div>
+        <div class="lab-pin off" data-anchor="left" data-zone="skin" data-kind="EDA"><span>EDA</span></div>
+        <div class="lab-pin off" data-anchor="right" data-zone="skin" data-kind="EDA"></div>
+        <small class="lab-drag">Drag to rotate</small>
+      </div>
+    </div>
+    <div class="lv-traces" id="lvTraces"></div>
+  </div>
+  <div class="lv-box lv-save" hidden id="lvSave">
+    <h3 id="lvTitle">Recording ready</h3>
+    <div class="lv-row">
+      <label>Person label<input id="lvAlias" value="subject1" maxlength="32" autocomplete="off"></label>
+      <label>Recording type<select id="lvTag"><option value="live">Session</option><option value="calm">Calm reference</option></select></label>
+      <div class="lv-actions"><button id="lvAnalyze" class="lv-main">Send to analysis</button><button id="lvDownload">Download TXT</button><button id="lvClear">Clear</button></div>
+    </div>
+    <p id="lvSaveNote" role="status"></p>
+  </div>
+  <div class="lv-foot"><span id="lvCount">0 samples</span><span>Last 5 seconds · Auto-scaled raw ADC counts</span></div>
+  <p>Sensor markers follow relative signal amplitude. Flat or clipped traces can indicate poor contact. For research and demonstration only.</p>
+</section>

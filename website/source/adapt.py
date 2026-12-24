@@ -1,0 +1,35 @@
+"""Extract the signal engine and selected routes. The browser has no admin or provider code."""
+from pathlib import Path
+import ast, re
+root=Path(__file__).parent
+project=Path(__file__).resolve().parents[2]
+static=root/'static'
+for f in ['coordinator.py','eeg_agent.py','fingerprint.py']:
+ (static/f).write_bytes((project/f).read_bytes())
+s=(project/'app (1).py').read_text()
+def between(start,end):return s[s.index(start):s.index(end,s.index(start))]
+code=between('from __future__','from flask')+between('from scipy.signal','from werkzeug')
+code=code.replace('import smtplib','').replace('import urllib.request','')
+code+="""
+DB_PATH="/home/pyodide/history.db"
+DATABASE_URL=""
+session={"user_id":1}
+"""
+code+=between('class CompatibleCursor','def get_db_connection')
+code+='def get_db_connection():\n    return CompatibleConnection(sqlite3.connect(DB_PATH),False)\n'
+code+=between('def init_database()', 'if not SECRET_KEY:')
+code+="""
+with sqlite3.connect(DB_PATH) as db:
+    db.execute("INSERT OR IGNORE INTO users(id,email,password_hash,display_name,username) VALUES(1,'local@browser.invalid','!','Local visitor','local')")
+db.close()
+"""
+code+=between('def get_today_date','def build_chatbot_context')
+code+=between('def build_adaptive_feedback','def build_pdf_report')
+code+=between('@app.post("/experiment")','@app.route("/report/pdf"')
+code+=between('@app.route("/stats/', 'if __name__ == "__main__"')
+code=re.sub('^@app.*$','',code,flags=re.M)
+code=code.replace('app.logger.exception(', 'discard_error(')
+code+="\n"+(root/'bridge.py').read_text()
+assert 'GROQ' not in code and 'API_KEY' not in code
+ast.parse(code)
+(static/'signals.py').write_text(code)

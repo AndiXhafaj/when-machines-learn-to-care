@@ -1,0 +1,1 @@
+{"name":"when-machines-learn-to-care","private":true,"type":"module","scripts":{"dev":"node source/dev.mjs","build":"python source/build.py","test":"node source/test.mjs"}}

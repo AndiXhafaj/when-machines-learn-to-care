@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>When machines learn to care</title>
+  <title>When Machines Learn to Care</title>
+  <link rel="icon" href="/static/care-logo.png">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <style>
@@ -663,77 +664,6 @@
     }
     .status-icon:hover .click-hint { opacity: 1; }
 
-    /* Joke popup overlay */
-    .joke-overlay {
-      position: fixed; inset: 0; z-index: 1000;
-      display: flex; align-items: center; justify-content: center;
-      background: rgba(0,0,0,.55);
-      backdrop-filter: blur(6px);
-      animation: overlayIn .2s ease;
-    }
-    @keyframes overlayIn { from{opacity:0} to{opacity:1} }
-
-    .joke-popup {
-      position: relative;
-      max-width: 420px; width: 90%;
-      border-radius: 24px;
-      padding: 36px 32px 28px;
-      text-align: center;
-      animation: popIn .3s cubic-bezier(.16,1,.3,1);
-      box-shadow: 0 24px 80px rgba(0,0,0,.7);
-    }
-    @keyframes popIn {
-      from { opacity:0; transform:scale(.8) translateY(20px); }
-      to   { opacity:1; transform:scale(1) translateY(0); }
-    }
-
-    .joke-popup.green {
-      background: linear-gradient(160deg, #061a12, #0a2218);
-      border: 1px solid rgba(0,245,160,.3);
-      box-shadow: 0 24px 80px rgba(0,0,0,.7), 0 0 60px rgba(0,245,160,.12);
-    }
-    .joke-popup.cyan {
-      background: linear-gradient(160deg, #061521, #0a1e2b);
-      border: 1px solid rgba(0,212,255,.3);
-      box-shadow: 0 24px 80px rgba(0,0,0,.7), 0 0 60px rgba(0,212,255,.12);
-    }
-    .joke-popup.amber {
-      background: linear-gradient(160deg, #1b1508, #251c0a);
-      border: 1px solid rgba(255,184,48,.3);
-      box-shadow: 0 24px 80px rgba(0,0,0,.7), 0 0 60px rgba(255,184,48,.12);
-    }
-    .joke-popup.red {
-      background: linear-gradient(160deg, #1a0609, #220a10);
-      border: 1px solid rgba(255,61,90,.3);
-      box-shadow: 0 24px 80px rgba(0,0,0,.7), 0 0 60px rgba(255,61,90,.12);
-    }
-
-    .joke-big-icon { font-size: 3.8rem; line-height: 1; margin-bottom: 14px; }
-
-    .joke-status-word {
-      font-family: var(--fd); font-size: 1.5rem; font-weight: 900;
-      letter-spacing: .12em; margin-bottom: 18px;
-    }
-    .joke-status-word.green { color: var(--green); text-shadow: 0 0 24px rgba(0,245,160,.5); }
-    .joke-status-word.red   { color: var(--red);   text-shadow: 0 0 24px rgba(255,61,90,.5); }
-    .joke-status-word.cyan  { color: var(--cyan);  text-shadow: 0 0 24px rgba(0,212,255,.35); }
-    .joke-status-word.amber { color: var(--amber); text-shadow: 0 0 24px rgba(255,184,48,.35); }
-
-    .joke-text {
-      font-size: 1.15rem; color: var(--text);
-      font-family: var(--fb); line-height: 1.5;
-      margin-bottom: 22px;
-    }
-
-    .joke-close {
-      background: none; border: 1px solid var(--border2);
-      border-radius: 999px; color: var(--text3);
-      font-family: var(--fm); font-size: .72rem;
-      padding: 7px 20px; cursor: pointer;
-      transition: all .18s; letter-spacing: .06em;
-    }
-    .joke-close:hover { color: var(--text); border-color: var(--text2); }
-
     .joke-another {
       background: none; border: none;
       color: var(--text3); font-size: .72rem;
@@ -796,7 +726,36 @@
     .interp-title { font-family:var(--fm); font-size:.62rem; color:var(--text3); text-transform:uppercase; letter-spacing:.1em; margin-bottom:5px; display:block; }
 
     /* Tabs */
-    .tab-bar { display:flex; gap:2px; border-bottom:1px solid var(--border); }
+    #signalDemo { margin:0 0 16px; padding:0 18px; border-radius:16px; border:1px solid #364165; background:linear-gradient(110deg,#0a2034,#17182e); scroll-margin:16px; }
+    #signalDemo summary { padding:16px 0; cursor:pointer; color:#cfbcff; font-weight:600; }
+    #signalDemo summary small { color:#adc6db; margin-left:8px; font-weight:400; }
+    #signalDemo p { color:#b6cbe1; font-size:.9rem; line-height:1.5; }
+    .scene-controls { display:flex; gap:8px; flex-wrap:wrap; padding:14px 0; }
+    .scene-controls button { cursor:pointer; font:600 .85rem system-ui; color:#d5e4f6; border:1px solid #475775; background:#0c162a; padding:10px 15px; border-radius:22px; }
+    .scene-controls [aria-pressed=true] { background:#c6abff; border-color:#c6abff; color:#150e2b; }
+    .signal-tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(176px,100%),1fr)); gap:10px; }
+    .signal-eeg { --accent:#c6abff; background:linear-gradient(120deg,#171731,#0d1728); }
+    .signal-eeg h4 { font-size:1.2rem; }
+    .eeg-details { margin-top:10px; }
+    .eeg-details summary { color:#bbaae4; font:500 .86rem system-ui; padding:10px 0; cursor:pointer; }
+    .eeg-details[open] summary { margin-bottom:10px; }
+    .signal-ecg { --accent:#61deff; }
+    .signal-eda { --accent:#5beaba; }
+    .signal-tile { background:#091525; border:1px solid #223851; border-top:3px solid var(--accent); border-radius:12px; padding:16px; color:#b9cee3; line-height:1.5; font-size:.88rem; overflow-wrap:anywhere; }
+    .signal-tile b { font: .74rem var(--fm); color:var(--accent); text-transform:uppercase; letter-spacing:.06em; }
+    .signal-tile h4 { font-size:1.08rem; margin:6px 0; color:#f2f7ff; }
+    .scene-together { margin:14px 0 18px; color:#cae2f8; line-height:1.6; }
+    .scene-together strong { display:block; color:#fff; }
+    .signal-story { padding:16px 18px; background:linear-gradient(110deg,#08233a,#151832); border:1px solid #254663; border-radius:14px; color:#c6dfef; line-height:1.6; font-size:.94rem; }
+    .story-head, .trace-axis { display:flex; align-items:center; justify-content:space-between; color:var(--cyan); font: .75rem var(--fm); }
+    .story-head span { text-transform:uppercase; letter-spacing:.09em; }
+    .story-head button { color:#dfd1ff; background:#271f47; border:1px solid #60508c; border-radius:20px; padding:8px 14px; font:inherit; cursor:pointer; }
+    .story-head button:hover { background:#403364; }
+    .signal-story h3 { color:#f2f9ff; font-size:1.18rem; margin:6px 0; }
+    .signal-story p { margin-top:10px; color:#88e6ff; }
+    .trace-axis { color:#a6b8cc; margin-bottom:16px; }
+    .tab-bar { display:flex; flex-wrap:wrap; gap:2px; border-bottom:1px solid var(--border); }
+    .tb[data-tab^="eeg-"].on { color:#c7aaff; border-color:#b99aff; }
     .tb {
       padding:7px 13px; background:none; border:none;
       border-bottom:2px solid transparent; color:var(--text3);
@@ -946,83 +905,10 @@
       font-size:.9rem; color:var(--text2); line-height:1.7;
       margin-bottom:22px; text-align:center;
     }
-    .disclaimer-checkbox-group {
-      background:var(--panel2); border:1px solid var(--border);
-      border-radius:12px; padding:14px 16px; margin-bottom:20px;
-      display:flex; align-items:flex-start; gap:10px;
-    }
-    .disclaimer-checkbox {
-      width:20px; height:20px; min-width:20px; margin-top:2px;
-      border:2px solid var(--border2); border-radius:5px;
-      background:none; cursor:pointer; appearance:none;
-      transition:all .2s;
-    }
-    .disclaimer-checkbox:checked {
-      background:var(--cyan); border-color:var(--cyan);
-      box-shadow:0 0 12px rgba(0,212,255,0.4);
-    }
-    .disclaimer-checkbox-label {
-      font-size:.85rem; color:var(--text2); cursor:pointer;
-      user-select:none; line-height:1.5;
-    }
-    .disclaimer-buttons {
-      display:flex; gap:10px; flex-direction:column;
-    }
-    .disclaimer-btn {
-      padding:12px 20px; border-radius:10px; border:none;
-      font-family:var(--fd); font-weight:700; font-size:.9rem;
-      cursor:pointer; transition:all .2s; text-transform:uppercase;
-      letter-spacing:.08em;
-    }
-    .disclaimer-btn-accept {
-      background:linear-gradient(135deg,#004466,#006699);
-      color:var(--cyan); border:1px solid rgba(0,180,255,.5);
-      box-shadow:0 0 22px rgba(0,150,220,.18);
-    }
-    .disclaimer-btn-accept:hover:not(:disabled) {
-      background:linear-gradient(135deg,#005577,#0077aa);
-      box-shadow:0 0 34px rgba(0,180,255,.32);
-      transform:translateY(-2px);
-    }
-    .disclaimer-btn-accept:disabled {
-      opacity:.45; cursor:not-allowed;
-    }
-    .disclaimer-btn-decline {
-      background:none; color:var(--text3);
-      border:1px solid rgba(255,255,255,0.1);
-    }
-    .disclaimer-btn-decline:hover {
-      background:rgba(255,61,90,0.1); color:var(--red);
-      border-color:rgba(255,61,90,0.3);
-    }
-
-    /* ══ TERMS EXPANDABLE ══ */
-    .terms-expandable {
-      margin-top:16px; max-height:0; overflow:hidden; transition:max-height .35s ease;
-    }
-    .terms-expandable.open {
-      max-height:600px;
-    }
-    .terms-toggle {
-      display:flex; align-items:center; gap:8px;
-      background:none; border:none; color:var(--cyan2);
-      font-family:var(--fm); font-size:.78rem; cursor:pointer;
-      text-transform:uppercase; letter-spacing:.08em;
-      padding:0; transition:color .2s;
-      margin-bottom:12px;
-    }
-    .terms-toggle:hover { color:var(--cyan); }
-    .terms-toggle::before {
-      content:'▶'; display:inline-block; transition:transform .3s;
-      font-size:.7rem;
-    }
-    .terms-expandable.open .terms-toggle::before {
-      transform:rotate(90deg);
-    }
     .terms-content {
       background:rgba(0,180,255,0.05); border:1px solid rgba(0,180,255,0.15);
       border-radius:10px; padding:14px 14px; font-size:.8rem;
-      color:var(--text2); line-height:1.7; max-height:520px; overflow-y:auto;
+      color:var(--text2); line-height:1.7;
     }
     .terms-section { margin-bottom:12px; }
     .terms-section-title {
@@ -1034,96 +920,35 @@
     .terms-rule::before { content:'•'; position:absolute; left:0; color:var(--amber); }
 
     /* ══ DATA USAGE MODAL ══ */
-    .data-usage-overlay {
-      position:fixed; inset:0; background:rgba(0,0,0,0.7);
-      display:flex; align-items:center; justify-content:center;
-      z-index:998; backdrop-filter:blur(3px);
+    #consentDialog {
+      margin:auto; padding:0; width:min(540px, 94vw);
+      max-height:94vh; max-height:94dvh; overflow:auto;
+      background:var(--panel); color:var(--text);
+      border:1px solid var(--border2); border-radius:18px;
+      box-shadow:0 20px 80px #0009; color-scheme:dark;
+      font:15px/1.5 system-ui,sans-serif;
     }
-    .data-usage-modal {
-      background:var(--panel); border:1px solid var(--border2);
-      border-radius:20px; padding:40px; max-width:520px; width:90%;
-      box-shadow:0 20px 60px rgba(0,0,0,0.6), 0 0 40px rgba(0,180,255,0.15);
-      animation:slideUp .4s ease;
-    }
-    .data-usage-icon { font-size:3rem; text-align:center; margin-bottom:18px; }
-    .data-usage-title {
-      font-family:var(--fd); font-size:1.3rem; font-weight:900;
-      color:var(--green); text-align:center; margin-bottom:16px;
-      letter-spacing:.04em;
-    }
-    .data-usage-subtitle {
-      font-family:var(--fm); font-size:.75rem; color:var(--text3);
-      text-transform:uppercase; letter-spacing:.1em; text-align:center;
-      margin-bottom:16px;
-    }
-    .data-usage-list {
-      background:var(--panel2); border:1px solid var(--border);
-      border-radius:12px; padding:14px; margin-bottom:18px;
-      max-height:300px; overflow-y:auto;
-    }
-    .data-usage-item {
-      display:flex; gap:10px; margin-bottom:12px; font-size:.85rem;
-      color:var(--text2); line-height:1.6;
-    }
-    .data-usage-item:last-child { margin-bottom:0; }
-    .data-usage-item::before {
-      content:'✓'; color:var(--green); font-weight:700; flex-shrink:0;
-      font-size:.95rem;
-    }
-    .data-usage-warning {
-      background:rgba(255,61,90,.06); border:1px solid rgba(255,61,90,.2);
-      border-radius:10px; padding:12px 14px; margin-bottom:18px;
-      font-size:.8rem; color:#ffaaaa; line-height:1.6;
-    }
-    .data-usage-warning strong { color:var(--red); }
-    .data-usage-checkbox-group {
-      background:var(--panel2); border:1px solid var(--border);
-      border-radius:12px; padding:14px 16px; margin-bottom:18px;
-      display:flex; align-items:flex-start; gap:10px;
-    }
-    .data-usage-checkbox {
-      width:20px; height:20px; min-width:20px; margin-top:2px;
-      border:2px solid var(--border2); border-radius:5px;
-      background:none; cursor:pointer; appearance:none;
-      transition:all .2s;
-    }
-    .data-usage-checkbox:checked {
-      background:var(--green); border-color:var(--green);
-      box-shadow:0 0 12px rgba(0,245,160,0.4);
-    }
-    .data-usage-checkbox-label {
-      font-size:.85rem; color:var(--text2); cursor:pointer;
-      user-select:none; line-height:1.5;
-    }
-    .data-usage-buttons {
-      display:flex; gap:10px; flex-direction:column;
-    }
-    .data-usage-btn {
-      padding:12px 20px; border-radius:10px; border:none;
-      font-family:var(--fd); font-weight:700; font-size:.9rem;
-      cursor:pointer; transition:all .2s; text-transform:uppercase;
-      letter-spacing:.08em;
-    }
-    .data-usage-btn-accept {
-      background:linear-gradient(135deg,#006633,#009944);
-      color:var(--green); border:1px solid rgba(0,245,160,.5);
-      box-shadow:0 0 22px rgba(0,200,160,.18);
-    }
-    .data-usage-btn-accept:hover:not(:disabled) {
-      background:linear-gradient(135deg,#007744,#00bb55);
-      box-shadow:0 0 34px rgba(0,245,160,.32);
-      transform:translateY(-2px);
-    }
-    .data-usage-btn-accept:disabled {
-      opacity:.45; cursor:not-allowed;
-    }
-    .data-usage-btn-decline {
-      background:none; color:var(--text3);
-      border:1px solid rgba(255,255,255,0.1);
-    }
-    .data-usage-btn-decline:hover {
-      background:rgba(255,61,90,0.1); color:var(--red);
-      border-color:rgba(255,61,90,0.3);
+    #consentDialog[open] { display:flex; flex-direction:column; }
+    #consentDialog::backdrop { background:#020813da; backdrop-filter:blur(5px); }
+    html:has(#consentDialog[open]) { overflow:hidden; }
+    .policy-body { padding:clamp(16px,4vw,26px); overflow:auto; min-height:90px; overscroll-behavior:contain; }
+    .policy-body h2 { font-size:1.4rem; line-height:1.2; margin-bottom:14px; }
+    .policy-body p { margin-bottom:12px; color:#b5cbe0; }
+    .policy-body strong { color:#e6f5ff; }
+    .policy-body summary { cursor:pointer; color:var(--cyan); font-weight:600; padding:6px 0; }
+    .policy-body .terms-content { margin-top:10px; color:#b5cbe0; font-size:14px; }
+    .policy-actions { flex:none; padding:16px clamp(16px,4vw,26px); border-top:1px solid var(--border2); background:#0d192a; }
+    .policy-actions label { display:flex; gap:12px; align-items:flex-start; cursor:pointer; }
+    #disclaimerCheckbox { flex:none; width:21px; height:21px; margin:1px 0; accent-color:var(--green); cursor:pointer; }
+    .policy-buttons { display:flex; gap:10px; margin-top:16px; }
+    .policy-buttons button { min-height:46px; padding:8px 12px; border-radius:10px; font:600 15px system-ui; cursor:pointer; }
+    #declineBtn { background:transparent; color:#cbd9ed; border:1px solid #45607b; }
+    #acceptBtn { flex:1; background:#00efb2; color:#03221f; border:0; }
+    #acceptBtn:disabled { background:#253952; color:#afc1d6; cursor:not-allowed; }
+    #consentDialog :focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
+    @media (max-height:440px) {
+      .policy-actions { padding:10px 14px; font-size:14px; }
+      .policy-buttons { margin-top:8px; }
     }
 
     /* ══ CHATBOT MODAL ══ */
@@ -1251,6 +1076,11 @@
       .trend-chart-wrap{height:225px}
     }
   </style>
+  <link rel="stylesheet" href="/static/dashboard.css">
+  <link rel="stylesheet" href="/static/insights.css">
+  <link rel="stylesheet" href="/static/lab.css">
+  <link rel="stylesheet" href="/static/live.css">
+  <link rel="stylesheet" href="/static/bit-import.css">
 </head>
 <body>
 
@@ -1340,17 +1170,14 @@
   ></iframe>
 </dialog>
 
-<!-- ══ DISCLAIMER MODAL ══ -->
-<div class="disclaimer-overlay" id="disclaimerOverlay">
-  <div class="disclaimer-modal">
-    <div class="disclaimer-icon">⚠️</div>
-    <div class="disclaimer-title">Terms & Data Policy</div>
-    <div class="disclaimer-text">
-      This is an <strong>unvalidated research prototype</strong>, not a diagnostic or clinical tool. It can compare measured signals with a selected reference, but it cannot infer stress, fatigue, overtraining, or health risk. Do not use its output for health decisions.
-    </div>
-
-    <!-- EXPANDABLE TERMS & POLICY -->
-    <div class="terms-expandable" id="termsExpandable">
+<dialog id="consentDialog" aria-labelledby="policyTitle">
+  <section class="policy-body" tabindex="0" aria-label="Terms and privacy details">
+    <h2 id="policyTitle">Before you analyze</h2>
+    <p><strong>Research use only.</strong> This prototype compares signals. Its accuracy is unverified. Do not use it for diagnosis or health decisions.</p>
+    <p><strong>Your recordings.</strong> The server deletes temporary uploads after processing. It saves measurements, filenames, person labels, goals and chat history. Keep your browser cookie to access your history.</p>
+    <p><strong>AI chat.</strong> Groq receives your chat messages. Leave out sensitive or identifying information.</p>
+    <details>
+      <summary>Read full terms and data policy</summary>
       <div class="terms-content">
         <div class="terms-section">
           <div class="terms-section-title">📋 Acceptable Use</div>
@@ -1363,7 +1190,7 @@
           <div class="terms-section-title">📊 Data & Privacy</div>
           <div class="terms-rule">Uploaded files are sent to the configured app server; temporary upload copies are deleted after processing</div>
           <div class="terms-rule">Derived measurements, filenames/person identifiers, chat history, and goals are saved in the app database. Keep this browser’s cookie to access your history.</div>
-          <div class="terms-rule">Chat prompts are sent to OpenRouter for AI processing; do not include sensitive or identifying information</div>
+          <div class="terms-rule">Chat prompts are sent to Groq for AI processing; do not include sensitive or identifying information</div>
           <div class="terms-rule">If the server is shared or remotely hosted, its operators may be able to access submitted data</div>
           <div class="terms-rule">Do not upload another person's data without their informed permission</div>
         </div>
@@ -1377,7 +1204,7 @@
         <div class="terms-section">
           <div class="terms-section-title">🔬 Technical Scope</div>
           <div class="terms-rule">Analyzes BITalino sensor data via OpenSignals format only</div>
-          <div class="terms-rule">Basic ECG/EDA suitability checks may exclude noisy or incomplete channels</div>
+          <div class="terms-rule">Basic ECG/EDA/EEG suitability checks may exclude noisy or incomplete channels</div>
           <div class="terms-rule">Comparisons are exploratory and may use recordings from the same upload to fit the reference</div>
           <div class="terms-rule">The app does not currently collect defined ground-truth labels or perform held-out evaluation</div>
         </div>
@@ -1389,54 +1216,18 @@
           <div class="terms-rule">Do not rely solely on this tool for medical decisions</div>
         </div>
       </div>
+    </details>
+  </section>
+  <footer class="policy-actions">
+    <label><input type="checkbox" id="disclaimerCheckbox">
+      <span>I have permission to submit this data and agree to the terms and data use described above.</span>
+    </label>
+    <div class="policy-buttons">
+      <button id="declineBtn" type="button">Decline</button>
+      <button id="acceptBtn" type="button" disabled>Agree and continue</button>
     </div>
-    <button class="terms-toggle" id="termsToggle" onclick="toggleTerms()">View full terms & policy</button>
-
-    <div class="disclaimer-checkbox-group">
-      <input type="checkbox" id="disclaimerCheckbox" class="disclaimer-checkbox">
-      <label for="disclaimerCheckbox" class="disclaimer-checkbox-label">
-        I have permission to submit this data and understand that derived results and chat history are stored by this app; chat prompts are sent to OpenRouter
-      </label>
-    </div>
-    <div class="disclaimer-buttons">
-      <button class="disclaimer-btn disclaimer-btn-accept" id="acceptBtn" disabled>✓ I Agree</button>
-      <button class="disclaimer-btn disclaimer-btn-decline" id="declineBtn">Decline</button>
-    </div>
-  </div>
-</div>
-
-<!-- ══ DATA USAGE MODAL ══ -->
-<div class="data-usage-overlay" id="dataUsageOverlay" style="display:none;">
-  <div class="data-usage-modal">
-    <div class="data-usage-icon">📊</div>
-    <div class="data-usage-title">Your Data Usage</div>
-    <div class="data-usage-subtitle">How your information is processed</div>
-    
-    <div class="data-usage-list">
-      <div class="data-usage-item">Files are submitted to the configured app server; temporary upload copies are deleted after analysis</div>
-      <div class="data-usage-item">Derived measurements, filenames/person identifiers, chat history, and goals are saved in the app database. Keep this browser’s cookie to access your history.</div>
-      <div class="data-usage-item">Chat prompts are sent to OpenRouter for AI processing; avoid including sensitive or identifying information</div>
-      <div class="data-usage-item">Use only data you have permission to process; obtain informed consent before research use</div>
-      <div class="data-usage-item">A filename tag such as "calm" marks a comparison reference, not a verified label</div>
-      <div class="data-usage-item">Signal comparisons are exploratory and have not been independently validated</div>
-    </div>
-
-    <div class="data-usage-warning">
-      <strong>⚠️ Important:</strong> Do not upload data without permission. The app does not currently define ground-truth labels, validate on held-out people/sessions, or measure false alarms and missed detections.
-    </div>
-
-    <div class="data-usage-checkbox-group">
-      <input type="checkbox" id="dataUsageCheckbox" class="data-usage-checkbox">
-      <label for="dataUsageCheckbox" class="data-usage-checkbox-label">
-        I have permission to submit this data and understand that derived data and chat history are stored in the app database; chat prompts are sent to OpenRouter
-      </label>
-    </div>
-    <div class="data-usage-buttons">
-      <button class="data-usage-btn data-usage-btn-accept" id="dataUsageAcceptBtn" disabled>✓ I Consent</button>
-      <button class="data-usage-btn data-usage-btn-decline" id="dataUsageDeclineBtn">Decline</button>
-    </div>
-  </div>
-</div>
+  </footer>
+</dialog>
 
 <!-- ══ CHATBOT MODAL ══ -->
 <div class="chatbot-overlay" id="chatbotOverlay">
@@ -1479,12 +1270,7 @@
     </div>
     <div class="hero-inner">
       <div class="hero-left">
-        <div class="hero-icon">
-          <svg viewBox="0 0 28 28" fill="none">
-            <path d="M2 14 Q5 5 8 14 Q11 23 13 14 Q15 5 18 14 Q21 23 26 14" stroke="#00d4ff" stroke-width="2" stroke-linecap="round"/>
-            <circle cx="13" cy="14" r="2.5" fill="#00f5a0"/>
-          </svg>
-        </div>
+        <img src="/static/care-logo.png" width="64" height="64" alt="" style="flex:none;object-fit:contain">
         <div>
           <div class="hero-title">When machines learn to care</div>
           <div class="hero-sub">
@@ -1516,8 +1302,16 @@
       <span class="section-icon">📊</span>
       <span>
         <span class="section-label">Analyze Sessions</span>
-        <span class="section-desc">Upload or scan OpenSignals files</span>
+        <span class="section-desc">OpenSignals · ECG, EDA and EEG</span>
       </span>
+    </button>
+    <button type="button" class="section-btn" id="sectionLive" onclick="switchSection('live')">
+      <svg class="section-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5de6c6" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M1 12h5l3-9 5 18 3-9h6"/></svg>
+      <span><span class="section-label">Live BITalino</span><span class="section-desc">Connect board · 3D monitor</span></span>
+    </button>
+    <button type="button" class="section-btn" id="sectionLab" onclick="switchSection('lab')">
+      <span class="section-icon">🧪</span>
+      <span><span class="section-label">Experiment mode</span><span class="section-desc">Guided tasks · 3D body replay</span></span>
     </button>
     <button type="button" class="section-btn" id="sectionSports" onclick="switchSection('sports')">
       <span class="section-icon">🏃</span>
@@ -1535,6 +1329,8 @@
     </button>
   </nav>
 
+  {% include 'lab.html' %}
+  {% include 'live.html' %}
   <!-- ══ ANALYZE SESSIONS ══ -->
   <section class="app-section on" id="sectionAnalyzePanel">
   <div style="margin-bottom:12px">
@@ -1543,6 +1339,20 @@
       <button class="mode-tab"    id="tabUpload" onclick="switchMode('upload')">⬆ Upload files</button>
     </div>
   </div>
+
+  <div class="dash-start"><div><strong>Brain &amp; body dashboard</strong>
+    <small>Explore brain–body timing and a personal fingerprint in a synthetic session.</small></div>
+    <button id="dashboardExample" type="button">View dashboard demo →</button></div>
+  <details id="signalDemo">
+    <summary>Fictional stories <small>Three stories · No upload needed</small></summary>
+    <p>Fictional examples with invented readings. You choose the mood. EEG alone cannot identify calmness or overthinking.</p>
+    <div class="scene-controls" role="group" aria-label="Demo story">
+      <button type="button" data-scene="calm">Calm</button>
+      <button type="button" data-scene="thinking">Overthinking</button>
+      <button type="button" data-scene="race">Race day</button>
+    </div>
+    <div class="scene-output" aria-live="polite"></div>
+  </details>
 
   <!-- ══ INPUT PANELS ══ -->
   <div class="input-panels">
@@ -1589,8 +1399,56 @@
 
     <!-- UPLOAD PANEL -->
     <div class="ipanel" id="panelUpload" style="flex-direction:column;align-items:stretch">
+      <div class="bi-heading">
+        <div><span class="bi-kicker">PLUX · OpenSignals</span><h3>BITalino TXT import</h3></div>
+        <div class="bi-switch" role="group" aria-label="How to import">
+          <button type="button" aria-pressed="true" id="biFile">Upload TXT</button>
+          <button type="button" aria-pressed="false" id="biPaste">Paste TXT</button>
+        </div>
+      </div>
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="fileInput" multiple accept=".txt" aria-label="Choose BITalino TXT files" />
+        <svg width="52" height="36" viewBox="0 0 52 36" fill="none" stroke="#70e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="2" width="48" height="32" rx="7" opacity=".45"/><path d="M7 18h9l5-10 7 20 6-15 3 5h8"/>
+        </svg>
+        <div class="drop-title">Drop a BITalino .txt file or click to browse</div>
+        <div class="bi-hint">Keep the OpenSignals header. We’ll read the board, sampling rate and channels.</div>
+      </div>
+      <div id="biEditor" hidden>
+        <label for="biText">Paste the full OpenSignals TXT, including the header, or just the raw BITalino rows.</label>
+        <textarea id="biText" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" rows="5" placeholder="# OpenSignals Text File Format. Version 1&#10;# {…}&#10;# EndOfHeader&#10;0  0  0  0  0  508  422  513  0  0  0"></textarea>
+        <div class="bi-line">
+          <label for="biName">File name</label>
+          <input id="biName" type="text" maxlength="90" placeholder="Optional · alex_test.txt" autocomplete="off">
+          <button type="button" id="biAdd">Add pasted TXT</button>
+        </div>
+      </div>
+      <div id="biAlert" role="alert" hidden></div>
+      <div class="bi-line">
+        <label for="uploadLayout">Signal layout</label>
+        <select id="uploadLayout">
+          <option value="auto">Auto · BITalino labels</option>
+          <option value="a123">A1 ECG · A2 EDA · A3 EEG</option>
+          <option value="eeg3">EEG only · A3</option>
+          <option value="ecg1">ECG only · A1</option>
+          <option value="eda2">EDA only · A2</option>
+        </select>
+        <div class="bi-line" id="biRaw" hidden>
+          <label for="biRate">Rows without a header</label>
+          <select id="biRate"><option value="">Choose Hz</option><option value="100">100 Hz</option><option value="1000">1,000 Hz</option><option value="10">10 Hz</option><option value="1">1 Hz</option></select>
+        </div>
+        <details id="biFormat"><summary>BITalino format guide</summary>
+          <p>In OpenSignals, export raw TXT and keep all three header lines. The importer reads the board’s channel names, resolution and sample rate. Choose a manual layout to override the sensor labels for the whole batch.</p>
+          <p>Without a header, select the original sample rate. Use one sample per line with spaces or tabs. For 8 or 11 columns, the first five are <code>nSeq I1 I2 O1 O2</code>, followed by A1–A3 or A1–A6. Three columns mean A1–A3. For one column, select the matching single input.</p>
+          <p>Raw rows use the preset A1 ECG, A2 EDA, A3 EEG. Use device counts from 0 to 1023 on A1–A4 and 0 to 63 on A5–A6.</p>
+        </details>
+      </div>
+      <div class="drop-file-list" id="fileList"></div>
+      <div id="biPreview" role="status" hidden></div>
+      <details id="biContext">
+        <summary>Optional session details</summary>
       <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;align-items:center;">
-        <input id="uploadAge" type="number" min="10" max="99" placeholder="Age" style="min-width:100px;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);" />
+        <input id="uploadAge" type="number" min="10" max="99" placeholder="Age (optional)" style="min-width:100px;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);" />
         <select id="uploadGender" style="min-width:120px;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);">
           <option value="">Gender (optional)</option>
           <option value="male">Male</option>
@@ -1598,7 +1456,7 @@
           <option value="other">Other</option>
         </select>
         <select id="uploadActivity" style="min-width:170px;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);">
-          <option value="">What were you doing? *</option>
+          <option value="">Activity (optional)</option>
           <option value="sleep">Sleeping</option>
           <option value="rest">Resting / calm</option>
           <option value="sitting">Sitting / desk work</option>
@@ -1619,16 +1477,8 @@
           <option value="yoga">Yoga</option>
         </select>
       </div>
-      <div class="hr-preview" id="hrContextPreview">
-        🧠 <strong>Activity intelligence:</strong> tell us what you were doing — the same heart rate means different things while sleeping vs playing basketball.
-      </div>
-      <div class="drop-zone" id="dropZone">
-        <input type="file" id="fileInput" multiple accept=".txt" />
-        <div class="drop-icon">📂</div>
-        <div class="drop-title">Drag &amp; drop your OpenSignals .txt files here</div>
-        <div class="drop-sub">or click to browse — multiple files supported</div>
-      </div>
-      <div class="drop-file-list" id="fileList"></div>
+        <div class="hr-preview" id="hrContextPreview">Activity adds context to the heart rate summary.</div>
+      </details>
       <div class="upload-actions">
         <span class="upload-hint" id="uploadHint">No files selected</span>
         <button class="run-btn" id="uploadBtn" disabled>▶ ANALYZE FILES</button>
@@ -1638,6 +1488,7 @@
   </div>
 
   <div id="feedback"></div>
+  <div id="sessionDashboard" hidden></div>
   <div class="goals-panel">
     <div class="goals-header">
       <div>
@@ -1661,11 +1512,13 @@
   <div id="aiInsightsSection"></div>
   <div class="history-panel">
     <div class="history-controls">
-      <input id="historyPerson" type="text" placeholder="Filter by person (optional)" />
+      <input id="historyPerson" list="trendsPersonList" type="text" placeholder="Filter by person (optional)" />
+      <button type="button" class="run-btn" id="viewFingerprint">Saved fingerprint</button>
       <button class="run-btn" id="historyBtn">▶ Load History</button>
     </div>
     <div class="history-meta" id="historyMeta">Showing recent history from archive.</div>
   </div>
+  <section class="si-card si-profile" id="savedFingerprint" hidden></section>
   <section class="trends-panel" id="personalTrendsPanel">
     <div class="trends-header">
       <div>
@@ -1825,6 +1678,8 @@
 
 </div>
 
+<script src="/static/insights.js"></script>
+<script src="/static/dashboard.js"></script>
 <script>
 // ═══ UTILS ════════════════════════════════════════════════
 function esc(t){ return String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
@@ -2183,7 +2038,7 @@ async function sendChatMessage() {
     return;
   }
   
-  if (!window.confirm('Send this message to OpenRouter for AI processing? The app saves the message and reply in your chat history. Leave out names, recordings, and other private information.')) return;
+  if (!window.confirm('Send this message to Groq for AI processing? The app saves the message and reply in your chat history. Leave out names, recordings, and other private information.')) return;
   addUserMessage(msg);
   input.value = '';
   sendBtn.disabled = true;
@@ -2336,76 +2191,42 @@ async function toggleDailyGoal(goalId, completed) {
   }
 }
 
-// ═══ DISCLAIMER MODAL ═════════════════════════════════════
-const disclaimerOverlay = document.getElementById('disclaimerOverlay');
-const disclaimerCheckbox = document.getElementById('disclaimerCheckbox');
+// One explicit confirmation covers both terms and data use.
+const consentDialog = document.getElementById('consentDialog');
+const permission = document.getElementById('disclaimerCheckbox');
 const acceptBtn = document.getElementById('acceptBtn');
-const declineBtn = document.getElementById('declineBtn');
-const termsExpandable = document.getElementById('termsExpandable');
-const termsToggle = document.getElementById('termsToggle');
-
-// Check if user has already agreed
-const hasAgreed = localStorage.getItem('disclaimerAgreed') === 'true';
-if (hasAgreed) {
-  disclaimerOverlay.style.display = 'none';
-}
-
-// Toggle terms & policy section
-function toggleTerms() {
-  termsExpandable.classList.toggle('open');
-  termsToggle.textContent = termsExpandable.classList.contains('open') 
-    ? 'Hide terms & policy' 
-    : 'View full terms & policy';
-}
-
-disclaimerCheckbox.addEventListener('change', () => {
-  acceptBtn.disabled = !disclaimerCheckbox.checked;
+let agreed = false;
+try {
+  agreed = localStorage.getItem('disclaimerAgreed') === 'true' &&
+           localStorage.getItem('dataUsageAgreedGroq') === 'true';
+} catch { /* Storage may be blocked in an embedded browser. */ }
+if (!agreed) consentDialog.showModal();
+consentDialog.addEventListener('cancel', event => event.preventDefault());
+permission.addEventListener('change', () => {
+  acceptBtn.disabled = !permission.checked;
 });
-
 acceptBtn.addEventListener('click', () => {
-  // Hide disclaimer modal and show data usage modal
-  disclaimerOverlay.style.display = 'none';
-  dataUsageOverlay.style.display = 'flex';
+  if (!permission.checked) return;
+  try {
+    localStorage.setItem('disclaimerAgreed', 'true');
+    localStorage.setItem('dataUsageAgreedGroq', 'true');
+  } catch { /* Consent applies to this visit only. */ }
+  consentDialog.close();
 });
-
-declineBtn.addEventListener('click', () => {
+document.getElementById('declineBtn').addEventListener('click', () => {
   window.location.href = 'about:blank';
 });
-
-// ═══ DATA USAGE MODAL ══════════════════════════════════════
-const dataUsageOverlay = document.getElementById('dataUsageOverlay');
-const dataUsageCheckbox = document.getElementById('dataUsageCheckbox');
-const dataUsageAcceptBtn = document.getElementById('dataUsageAcceptBtn');
-const dataUsageDeclineBtn = document.getElementById('dataUsageDeclineBtn');
-
-// Check if user has already agreed to data usage
-const hasDataUsageAgreed = localStorage.getItem('dataUsageAgreed') === 'true';
-if (hasDataUsageAgreed && hasAgreed) {
-  dataUsageOverlay.style.display = 'none';
-  disclaimerOverlay.style.display = 'none';
-}
-
-dataUsageCheckbox.addEventListener('change', () => {
-  dataUsageAcceptBtn.disabled = !dataUsageCheckbox.checked;
-});
-
-dataUsageAcceptBtn.addEventListener('click', () => {
-  localStorage.setItem('dataUsageAgreed', 'true');
-  dataUsageOverlay.style.display = 'none';
-});
-
-dataUsageDeclineBtn.addEventListener('click', () => {
-  window.location.href = 'about:blank';
-});
-
 
 // ═══ SECTION MENU ═════════════════════════════════════════
 let currentSection = 'analyze';
 
 function switchSection(section) {
   currentSection = section;
+  window.dispatchEvent(new CustomEvent('sectionchange',{detail:section}));
   const sections = {
     analyze:  { btn: 'sectionAnalyze',  panel: 'sectionAnalyzePanel' },
+    live: { btn: 'sectionLive', panel: 'sectionLivePanel' },
+    lab: { btn: 'sectionLab', panel: 'sectionLabPanel' },
     sports:   { btn: 'sectionSports',   panel: 'sectionSportsPanel' },
     patterns: { btn: 'sectionPatterns', panel: 'sectionPatternsPanel' },
   };
@@ -2442,6 +2263,7 @@ function updateFileList() {
     ? `${selectedFiles.length} file${selectedFiles.length>1?'s':''} ready`
     : 'No files selected';
   uploadBtn.disabled = selectedFiles.length === 0;
+  window.bitImport?.refresh();
 }
 
 function removeFile(idx) {
@@ -2450,11 +2272,13 @@ function removeFile(idx) {
 }
 
 function addFiles(newFiles) {
+  let skipped=false;
   for (const f of newFiles) {
     if (f.name.toLowerCase().endsWith('.txt') && !selectedFiles.find(x=>x.name===f.name)) {
       selectedFiles.push(f);
-    }
+    }else skipped=true;
   }
+  window.bitImport?.alertUser(skipped?'Skipped duplicate names or unsupported files. Use a unique BITalino .txt name.':'');
   updateFileList();
 }
 
@@ -2478,80 +2302,131 @@ function clarityTag(confidence) {
   return `<span class="clarity-tag borderline"><span class="clarity-dot"></span>Borderline</span>`;
 }
 
-// ═══ PLAYFUL SIGNAL QUOTES ═══════════════════════════════
-const SIGNAL_QUOTES = {
-  different: {
-    label: 'Some measurements differ from reference',
-    color: 'cyan',
-    icon: '🎛️',
-    lines: [
-      'Your signals brought a remix today. The measurements show what changed; the sensors don’t know why.',
-      'Plot twist: a few numbers took a different route. Context is still the co-author.',
-      'The charts have entered their remix era. Check the measurements for the actual details.',
-    ],
+// Fictional presentation scenes. Never sent to the analysis, history or PDF endpoints.
+const foreheadDemo = ['You’re overthinking.', 'Your mind has 27 tabs open.'];
+const scenes = {
+  calm: {
+    eeg: ['Calm mode', 'Alpha leads at 48%. Imagine a quiet morning before the first notification.'],
+    ecg: ['Easy tempo', '64 beats per minute. Almost a second between beats.'],
+    eda: ['Still waters', 'One small skin response in a minute.'],
+    together: 'A quiet moment. Alpha leads the EEG, the heart ticks at 64 bpm and the skin sensor catches just one ripple.'
   },
-  similar: {
-    label: 'No broad model deviation flagged',
-    color: 'green',
-    icon: '🔁',
-    lines: [
-      'No big plot twist in the overall model summary. Check the measurements below for the specifics.',
-      'The overall comparison stayed close to its reference; individual measurements can still differ.',
-      'No broad model deviation was flagged. The numbers below show where this recording changed.',
-    ],
+  thinking: {
+    eeg: foreheadDemo,
+    ecg: ['Cruise control', '72 beats per minute, a little over one beat per second.'],
+    eda: ['Two little sparks', 'Two brief rises in skin conductance in one minute.'],
+    together: 'A busy mind, a quieter body. In this story, the thoughts are racing while the heart keeps a 72 bpm pace and the skin sensor picks up only two small peaks.'
   },
-  unavailable: {
-    label: 'Could not compare this recording',
-    color: 'amber',
-    icon: '🕵️',
-    lines: [
-      'The signal is playing hide-and-seek. Check sensor contact and recording length, then try again.',
-      'Not enough usable signal for a story yet. The sensors may need a better encore.',
-      'The comparison is missing a few puzzle pieces. Check the quality notes before retrying.',
-    ],
-  },
+  race: {
+    eeg: ['Calm mode', 'Alpha leads at 44%. Imagine a runner visualizing the finish line.'],
+    ecg: ['Drumroll', '108 beats per minute, nearly two beats a second.'],
+    eda: ['Fireworks', 'Eight skin responses in a minute, about one every 7.5 seconds.'],
+    together: 'Calm at the starting line, ready to move. In this scene the runner feels composed while the heart beats faster and the skin sensor lights up.'
+  }
 };
 
-function jokeFor(state, previousLine = '') {
-  const quoteState = SIGNAL_QUOTES[state] || SIGNAL_QUOTES.unavailable;
-  const choices = quoteState.lines.filter(line => line !== previousLine);
-  const pool = choices.length ? choices : quoteState.lines;
-  return pool[Math.floor(Math.random() * pool.length)];
+function signalTiles(items) {
+  return `<div class="signal-tiles">${items.map(([key,title,detail,caption])=>
+    `<div class="signal-tile signal-${key}"><b>${key.toUpperCase()} · ${esc(caption || ({eeg:'Brain',ecg:'Heart',eda:'Skin'})[key])}</b>
+    <h4>${esc(title)}</h4><span>${esc(detail)}</span></div>`).join('')}</div>`;
 }
 
-function showJoke(state, previousLine = '') {
-  const existing = document.getElementById('jokeOverlay');
-  if (existing) existing.remove();
+const demo = document.getElementById('signalDemo');
+function chooseScene(key) {
+  const scene = scenes[key];
+  demo.querySelectorAll('[data-scene]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.scene===key)));
+  demo.querySelector('.scene-output').innerHTML =
+    signalTiles(['eeg','ecg','eda'].map(k=>[k,...scene[k]])) +
+    `<div class="scene-together"><strong>Combined story</strong> ${esc(scene.together)}</div>`;
+}
+demo.querySelectorAll('[data-scene]').forEach(btn=>btn.addEventListener('click',()=>chooseScene(btn.dataset.scene)));
+chooseScene('thinking');
 
-  const quoteState = SIGNAL_QUOTES[state] || SIGNAL_QUOTES.unavailable;
-  const joke = jokeFor(state, previousLine);
+// Keep the scripted line separate from measurements and model decisions.
+const demoTile = ['eeg', ...foreheadDemo, 'Fictional demo'];
 
-  const overlay = document.createElement('div');
-  overlay.className = 'joke-overlay';
-  overlay.id = 'jokeOverlay';
-  overlay.innerHTML = `
-    <div class="joke-popup ${quoteState.color}" role="dialog" aria-modal="true" aria-labelledby="jokeTitle">
-      <div class="joke-big-icon">${quoteState.icon}</div>
-      <div class="joke-status-word ${quoteState.color}" id="jokeTitle">${quoteState.label}</div>
-      <div class="joke-text" id="jokeText">${joke}</div>
-      <div style="font-size:.78rem;color:var(--text3);margin-bottom:18px">Just for fun — this comparison can’t explain why signals changed or describe a health state.</div>
-      <div>
-        <button class="joke-close" onclick="document.getElementById('jokeOverlay').remove()">Close</button>
-        <button class="joke-another" onclick="document.getElementById('jokeText').textContent=jokeFor('${state}', document.getElementById('jokeText').textContent)">another one 🎲</button>
-      </div>
-    </div>`;
-
-  // Close on backdrop click
-  overlay.addEventListener('click', e => {
-    if (e.target === overlay) overlay.remove();
-  });
-
-  document.body.appendChild(overlay);
+function recordingTiles(rep) {
+  const {ecg,eda}=rep.analysis;
+  const items=[];
+  if(rep.recording_summary){
+    for(const [k,item] of Object.entries(rep.recording_summary.channels)){
+      if(k==='EEG'||!item.usable)items.push([k.toLowerCase(),item.title,item.note,item.label+' · '+(item.usable?'Measured':'Raw only')]);
+    }
+  }else if(rep.eeg_result)items.push(demoTile);
+  if(ecg){
+    const rate=ecg.heart_rate_bpm;
+    items.push(['ecg',`${rate.toFixed(1)} bpm`,`Your average beat landed every ${(60/rate).toFixed(2)} seconds.`]);
+  }
+  if(eda){
+    const count=eda.scr_count;
+    items.push(['eda',count===0?'No distinct peaks':count===1?'One ripple':`${count} ripples`,
+      `The sensor picked up ${eda.scr_per_min.toFixed(1)} skin responses per minute.`]);
+  }
+  for(const key of ['ecg','eda']){
+    if(!rep.recording_summary && rep.detected_channels[key.toUpperCase()] && !rep.analysis[key]){
+      const issues=rep.quality_assessment?.channels?.[key.toUpperCase()]?.issues;
+      items.push([key,'Try another take',issues?.join(' ') || 'This channel could not be read reliably.']);
+    }
+  }
+  return signalTiles(items);
 }
 
-// ═══ SIGNAL COMPARISON TEXT ════════════════════════════════
-function rlText() {
-  return 'This exploratory result compares measured signals with the selected reference; it does not infer a health or emotional state.';
+function signalStory(rep) {
+  const {ecg, eda, eeg} = rep.analysis;
+  const tiles = recordingTiles(rep);
+  const tracks = [], facts = [], tips = [];
+  if (ecg) {
+    const bpm = ecg.heart_rate_bpm;
+    tracks.push(`Your heart set the tempo at ${bpm.toFixed(1)} bpm on average.`);
+    facts.push(`At that pace, the average gap between detected beats was ${(60 / bpm).toFixed(2)} seconds.`);
+    tips.push('ECG · The tall spikes mark electrical activity during a heartbeat. Posture and recent exercise can change the gaps between beats.');
+  }
+  if (eda) {
+    const n = eda.scr_count;
+    tracks.push(n ? `Skin conductance added ${n} short ${n === 1 ? 'rise' : 'rises'}.` : 'Skin conductance played a quiet verse with no distinct peaks detected.');
+    facts.push(`The skin sensor picked up ${eda.scr_per_min.toFixed(1)} responses per minute. Each peak marks a brief change in conductance.`);
+    tips.push('EDA · The tonic line follows slower changes. The phasic line picks out short responses. Temperature, movement and electrode contact can all play a part.');
+  }
+  if (eeg) {
+    const sorted = Object.entries(eeg.relative_power_percent).sort((a,b)=>b[1]-a[1]);
+    const [band, share] = sorted[0];
+    const name = band[0].toUpperCase() + band.slice(1);
+    tracks.push(`${name} ${share === sorted[1][1] ? 'shared the lead' : 'took the lead'} with ${share}% of measured EEG power.`);
+    facts.push(`The top two EEG bands were ${band} (${share}%) and ${sorted[1][0]} (${sorted[1][1]}%). These are averages across ${eeg.usable_windows} usable five-second windows.`);
+    tips.push('EEG · Each band groups waves by how fast they repeat. Try comparing eyes-open and eyes-closed recordings with the same electrode placement. Blinks and jaw movement can also change the signal.');
+  }
+  if (!tracks.length) return tiles;
+  const title = ['One measured signal','Two measured signals','Three measured signals'][tracks.length-1];
+  const brain = rep.eeg_result?.flagged;
+  const body = rep.body_result;
+  const comparison = brain != null && body?.decision_score != null
+    ? (brain === body.is_active
+       ? (brain ? 'Both models flagged a change from their references.' : 'Neither model flagged a broad change from its reference.')
+       : (brain ? 'Only the EEG model flagged a change from its reference.' : 'Only the body model flagged a change from its reference.'))
+    : '';
+  return `${tiles}<section class="signal-story">
+    <div class="story-head"><span>♫ &nbsp; ${tracks.length>1?"Combined reading":"Signal replay"}</span><button type="button" data-remix>↻ Remix</button></div>
+    <div aria-live="polite">
+      <div class="story-version"><h3>${title}</h3>${esc(tracks.join(' '))}</div>
+      <div class="story-version" hidden><h3>Behind the beat</h3>${esc(facts.join(' '))}</div>
+      <div class="story-version" hidden><h3>Listen like a scientist</h3>${esc(tips.join(' '))}</div>
+    </div>
+    ${comparison ? `<p>${comparison}</p>` : ''}
+  </section>`;
+}
+
+function eegTrace(eeg) {
+  if (!eeg?.waveform?.length) return '';
+  const samples = eeg.waveform;
+  const peak = Math.max(1, ...samples.map(Math.abs));
+  const points = samples.map((v,i)=>`${(600*i/(samples.length-1)).toFixed(2)},${(70-64*v/peak).toFixed(2)}`).join(' ');
+  const start = eeg.waveform_start_seconds;
+  return `<div class="cw-lbl">EEG · First usable 5 seconds · Filtered ADC counts</div>
+    <svg viewBox="0 0 600 140" preserveAspectRatio="none" width="100%" height="148" role="img" aria-label="Filtered EEG waveform from ${start} to ${start+5} seconds">
+      <path d="M0 70H600 M120 0V140 M240 0V140 M360 0V140 M480 0V140" stroke="#253552" fill="none"/>
+      <polyline points="${points}" stroke="#b99aff" stroke-width="1.5" vector-effect="non-scaling-stroke" fill="none"/>
+    </svg>
+    <div class="trace-axis">${Array.from({length:6},(_,i)=>`<span>${start+i}s</span>`).join('')}</div>`;
 }
 
 // ═══ RENDER SUMMARY ═══════════════════════════════════════
@@ -2561,7 +2436,7 @@ function renderSummary(s) {
     { label: 'Differ from reference', count: counts['Signals differ from the comparison baseline'] ?? 0 },
     { label: 'Similar to reference', count: counts['No notable difference from the comparison baseline'] ?? 0 },
     { label: 'Not compared', count: counts['Insufficient data for comparison'] ?? 0 },
-    { label: 'Quality excluded', count: s.unsuitable_files ?? 0 },
+    { label: 'Raw only', count: s.unsuitable_files ?? 0 },
   ];
 
   document.getElementById('summaryStrip').innerHTML = `
@@ -2570,7 +2445,7 @@ function renderSummary(s) {
       <div class="sc" style="animation-delay:.08s"><div class="sc-val">${s.analyzed_files}</div><div class="sc-label">Analyzed</div></div>
       <div class="sc" style="animation-delay:.12s"><div class="sc-val">${s.baseline_files}</div><div class="sc-label">Baseline</div></div>
       ${comparisonCards.map((card, idx) => `<div class="sc" style="animation-delay:${0.16 + idx * 0.03}s"><div class="sc-val">${card.count}</div><div class="sc-label">${esc(card.label)}</div></div>`).join('')}
-      <div class="sc" style="animation-delay:.3s"><div class="sc-val">${esc(s.baseline_reference?.sample_count ?? 0)}</div><div class="sc-label">Reference recordings</div></div>
+      <div class="sc" style="animation-delay:.3s"><div class="sc-val">${esc(s.baseline_reference?.sample_count ?? 0)}</div><div class="sc-label">Body reference files</div></div>
     </div>`;
 
   const people = s.people || [];
@@ -2583,7 +2458,7 @@ function renderSummary(s) {
             <div class="p-name">${esc(p.name)}</div>
             <div class="p-meta">${p.files} file${p.files>1?'s':''} · ${p.different} differ · ${p.similar} similar</div>
             <span class="p-tag ${p.has_personal_baseline?'personal':'population'}">
-              ${p.has_personal_baseline?'🎯 personal':'👥 population'}
+              ${p.has_personal_baseline?'🎯 personal':'Check file reference'}
             </span>
           </div>
         </div>`).join('')}
@@ -2673,7 +2548,7 @@ function renderAiInsights(s) {
           <ul style="margin:0;padding-left:18px;line-height:1.55;color:var(--text2);">${messages}</ul>
         </div>
         <div style="padding:14px;background:rgba(0,245,160,0.08);border-radius:14px;">
-dations</div>
+          <div style="font-weight:700;margin-bottom:8px">Suggestions</div>
           <ul style="margin:0;padding-left:18px;line-height:1.55;color:var(--text2);">${recommendations}</ul>
         </div>
       </div>
@@ -2692,9 +2567,81 @@ function friendlyComparisonStatus(status) {
   const labels = {
     'Signals differ from the comparison baseline': 'Some measurements differ from reference',
     'No notable difference from the comparison baseline': 'No broad model deviation flagged',
-    'Insufficient data for comparison': 'Could not compare this recording',
+    'Insufficient data for comparison': 'Recording only · No model score',
   };
   return labels[status] || status || 'Comparison unavailable';
+}
+
+function renderEEG(rep) {
+  const summary = rep.analysis.eeg ? 'View EEG waveform and measurements' : 'Raw EEG · View signal checks';
+  return `${rep.recording_summary?'':signalTiles([demoTile])}
+    <details class="eeg-details"><summary>${summary}</summary>
+      ${eegTrace(rep.analysis.eeg)}${eegMeasurements(rep)}
+    </details>`;
+}
+
+function eegMeasurements(rep) {
+  const result = rep.eeg_result;
+  if (!result) return '';
+  const eeg = rep.analysis.eeg;
+  if (!eeg) {
+    const issues = rep.quality_assessment?.channels?.EEG?.issues || [];
+    return `<div class="info-box"><div class="ib-title">EEG · Raw signal only</div>
+      <p>${esc(issues.join(' ') || result.message)}</p>
+      <p style="margin:12px 0">Check the forehead electrodes and record at least 10 seconds at 100 Hz or more. Keep your jaw relaxed and your head still.</p>
+    </div>`;
+  }
+  const bands = Object.entries(eeg?.relative_power_percent || {}).map(([name, value]) =>
+    `<div style="display:grid;grid-template-columns:5em 1fr 5em;align-items:center;gap:12px;margin:8px 0">
+      <span style="text-transform:capitalize">${esc(name)}</span>
+      <progress aria-label="${esc(name)} power" style="width:100%;accent-color:var(--cyan)" max="100" value="${Number(value)}"></progress>
+      <strong>${esc(value)}%</strong></div>`).join('');
+  return `<div class="info-box">
+    <div class="ib-title">EEG · ${result.flagged == null ? 'Band analysis' : 'Isolation Forest'}</div>
+    <div class="ib-item"><strong>${esc(result.message)}</strong><span>${esc(result.reference_count)} distinct reference files</span></div>
+    ${eeg ? `<div class="ib-title">Relative power · 0.5–45 Hz</div>${bands}
+    <div class="ib-item"><span>${esc(eeg.usable_windows)} of ${esc(eeg.total_windows)} five-second windows used</span>
+    <strong>${result.flagged_windows == null ? '' : esc(result.flagged_windows) + ' flagged'}</strong></div>` : ''}
+    <p>Eye and muscle movement can affect forehead EEG. These results cannot establish mental state or health.</p>
+  </div>`;
+}
+
+function signalTabs(rep, id, ecgM='', edaM='') {
+  const {ecg, eda, eeg} = rep.analysis;
+  const firstEEG = rep.eeg_result && !ecg && !eda ? 'on' : '';
+  const eegM = eeg ? `<div class="cw-lbl">EEG · Relative power</div>
+    <div class="mgrid">${Object.entries(eeg.relative_power_percent).map(([band,value])=>mt(band,value+'%')).join('')}</div>` : '';
+  return `        <div class="tab-bar" id="tb-${id}">
+          ${ecg?`<button class="tb on" data-tab="ecg-${id}">ECG</button>`:''}
+          ${eda?`<button class="tb ${ecg?'':'on'}" data-tab="eda-${id}">EDA</button>`:''}
+          <button class="tb ${firstEEG}" data-tab="eeg-${id}">EEG</button>
+          ${rep.sub_scores?.radar_data?.length?`<button class="tb" data-tab="rad-${id}">Radar</button>`:''}
+          ${ecg||eda||eeg?`<button class="tb" data-tab="met-${id}">Metrics</button>`:''}
+          <button class="tb" data-tab="rl-${id}">Real Life</button>
+        </div>
+        ${ecg?`<div class="tp on" id="ecg-${id}">
+          <div class="cw-lbl">ECG · Filtered waveform</div>
+          <div class="cw"><canvas id="ecg-cv-${id}"></canvas></div>
+        </div>`:''}
+        ${eda?`<div class="tp ${ecg?'':'on'}" id="eda-${id}">
+          <div class="cw-lbl">EDA · Raw / Tonic / Phasic decomposition</div>
+          <div class="cw"><canvas id="eda-cv-${id}"></canvas></div>
+        </div>`:''}
+        <div class="tp ${firstEEG}" id="eeg-${id}">
+          ${rep.eeg_result ? renderEEG(rep) :
+            '<div class="rl-box"><div class="rl-title">No EEG in this file</div><div class="rl-text">For a brainwave trace, select EEG on the connected channel (for example A3) in OpenSignals and export at least 10 seconds at 100 Hz or higher. Record it alongside ECG or EDA for a combined view.</div></div>'}
+        </div>
+        <div class="tp" id="rad-${id}"><div class="radar-wrap"><canvas id="rad-cv-${id}"></canvas></div></div>
+        <div class="tp" id="met-${id}">${ecgM}${edaM}${eegM}</div>
+        <div class="tp" id="rl-${id}">
+          <div class="rl-box">
+            <div class="rl-title">Try it next time</div>
+            ${ecg?'<p class="rl-text">Compare two seated recordings after the same rest period. Check how the spacing between heartbeats changes.</p>':''}
+            ${eda?'<p class="rl-text">Keep your hand still and the room temperature similar. Look for brief peaks above the slower drift in skin conductance.</p>':''}
+            ${eeg?'<p class="rl-text">Record with your eyes open, then closed. Compare the alpha share in each file and watch for blinks or jaw movement.</p>':''}
+            <div class="rl-text">This is an exploratory signal comparison, not a validated inference about stress, fatigue, overtraining, or health risk. Activity, sensor placement, and other context may affect the measurements.</div>
+          </div>
+        </div>`;
 }
 
 function renderCard(rep, idx) {
@@ -2704,9 +2651,6 @@ function renderCard(rep, idx) {
   const eda = rep.analysis.eda||null;
   const quality = rep.quality_assessment || {};
   const col = r.color;
-  const quoteState = !quality.suitable || r.signal_band === 'unavailable'
-    ? 'unavailable'
-    : (r.signal_band ? r.signal_band === 'close' : !r.is_active) ? 'similar' : 'different';
   const id  = `rc-${idx}`;
   const d   = (idx*.07).toFixed(2);
   const isBaseline = rep.is_baseline ? 'User-marked reference' : 'No';
@@ -2733,13 +2677,14 @@ function renderCard(rep, idx) {
   const secondaryDriver = (sub.top_drivers?.[1] ? `${esc(sub.top_drivers[1].label)} (${esc(sub.top_drivers[1].deviation)})` : 'None');
   const statusReason = r.status;
 
-  const modeLabel = r.baseline_mode==='personal' ? 'Personal reference' : r.baseline_mode==='population' ? 'Batch reference' : 'Unavailable';
+  const modeLabel = r.baseline_mode==='personal' ? 'Personal reference' : r.baseline_mode==='population' ? 'Batch reference' : 'Recording only';
   const activityContextLabel = r.hr_intelligence?.context_label || String(r.activity_context || '').replace(/_/g, ' ');
   const activityContextHTML = r.activity_context && r.activity_context !== 'unknown'
     ? `<div class="status-context">Activity context: ${esc(activityContextLabel)}</div>`
     : '';
 
   const tags = `
+    ${rep.detected_channels.EEG?`<span class="tag cyan">EEG · ${esc(rep.detected_channels.EEG.label)}</span>`:''}
     ${rep.detected_channels.ECG?`<span class="tag cyan">ECG · ${esc(rep.detected_channels.ECG.label)}</span>`:''}
     ${rep.detected_channels.EDA?`<span class="tag cyan">EDA · ${esc(rep.detected_channels.EDA.label)}</span>`:''}
     ${rep.is_baseline?`<span class="tag green">User-marked reference</span>`:''}
@@ -2800,10 +2745,17 @@ function renderCard(rep, idx) {
         : ''}
     </div>`;
 
+  if (rep.eeg_result && !ecg && !eda) {
+    return `<article class="rcard ${col}" id="${id}" style="animation-delay:${d}s">
+      <div class="card-bar"><div class="card-file">${esc(rep.file)}</div><div class="card-person">${esc(rep.person)} · ${channels} · ${esc(rep.sampling_rate_hz)} Hz</div></div>
+      <div class="content-panel">${signalTabs(rep,id)}
+        <details class="eeg-details"><summary>Signal quality</summary>${qualityHTML}</details>
+      </div></article>`;
+  }
   const drivers = sub.top_drivers||[];
   const drvHTML = drivers.length ? `
     <div class="drv-wrap">
-      <div class="drv-title">Top drivers</div>
+      <div class="drv-title">Body signal drivers</div>
       <div class="drv-pills">${drivers.map(d=>`<span class="drv-pill">${esc(d.label)}</span>`).join('')}</div>
     </div>` : '';
 
@@ -2843,6 +2795,7 @@ function renderCard(rep, idx) {
         <div class="tags">${tags}</div>
       </div>
     </div>
+    <div class="content-panel">${signalStory(rep)}</div>
     <div class="card-body">
 
       <div class="status-panel">
@@ -2850,7 +2803,6 @@ function renderCard(rep, idx) {
           <div class="status-icon ${col}" aria-hidden="true">${quality.suitable?'◉':'!'}</div>
           <div class="status-word ${col}">${esc(r.display_status || friendlyComparisonStatus(r.status))}</div>
           ${activityContextHTML}
-          <button type="button" class="joke-another" style="margin-top:10px" onclick="showJoke('${quoteState}')" aria-label="Show a playful quote for this comparison">🎲 Add a little fun</button>
         </div>
         <div class="mode-badge">
           <span class="mode-icon">📊</span>
@@ -2863,10 +2815,10 @@ function renderCard(rep, idx) {
       </div>
 
       <div class="content-panel">
-        <div class="interp">
-          <span class="interp-title">Interpretation</span>
-          ${esc(rep.interpretation)}
-        </div>
+        ${rep.eeg_result
+          ? `<details class="eeg-details"><summary>Recording analysis</summary><div class="interp">${esc(rep.interpretation)}</div></details>`
+          : `<div class="interp"><span class="interp-title">Interpretation</span>${esc(rep.interpretation)}</div>`}
+        ${signalTabs(rep,id,ecgM,edaM)}
         ${hrIntelHTML}
         ${trainingLoadHTML}
         ${personalHistoryHTML}
@@ -2893,29 +2845,7 @@ function renderCard(rep, idx) {
             <div class="ib-item"><span>Reference source</span><strong>${esc(r.baseline_reference?.source || 'Unavailable')}</strong></div>
           </div>
         </div>
-        <div class="tab-bar" id="tb-${id}">
-          ${ecg?`<button class="tb on" data-tab="ecg-${id}">ECG</button>`:''}
-          ${eda?`<button class="tb ${ecg?'':'on'}" data-tab="eda-${id}">EDA</button>`:''}
-          <button class="tb" data-tab="rad-${id}">Radar</button>
-          <button class="tb" data-tab="met-${id}">Metrics</button>
-          <button class="tb" data-tab="rl-${id}">Real Life</button>
-        </div>
-        ${ecg?`<div class="tp on" id="ecg-${id}">
-          <div class="cw-lbl">ECG · Filtered waveform</div>
-          <div class="cw"><canvas id="ecg-cv-${id}"></canvas></div>
-        </div>`:''}
-        ${eda?`<div class="tp ${ecg?'':'on'}" id="eda-${id}">
-          <div class="cw-lbl">EDA · Raw / Tonic / Phasic decomposition</div>
-          <div class="cw"><canvas id="eda-cv-${id}"></canvas></div>
-        </div>`:''}
-        <div class="tp" id="rad-${id}"><div class="radar-wrap"><canvas id="rad-cv-${id}"></canvas></div></div>
-        <div class="tp" id="met-${id}">${ecgM}${edaM}</div>
-        <div class="tp" id="rl-${id}">
-          <div class="rl-box">
-            <div class="rl-title">Interpretation limits</div>
-            <div class="rl-text">This is an exploratory signal comparison, not a validated inference about stress, fatigue, overtraining, or health risk. Activity, sensor placement, and other context may affect the measurements.</div>
-          </div>
-        </div>
+
       </div>
 
     </div>
@@ -2943,6 +2873,12 @@ function radarChart(cid,sub){
 
 // ═══ TABS ══════════════════════════════════════════════════
 function initTabs(id){
+  const card = document.getElementById(id);
+  card.querySelector('[data-remix]')?.addEventListener('click', () => {
+    const versions = [...card.querySelectorAll('.story-version')];
+    const next = (versions.findIndex(item=>!item.hidden)+1) % versions.length;
+    versions.forEach((item,i)=>item.hidden=i!==next);
+  });
   const bar=document.getElementById(`tb-${id}`); if(!bar) return;
   bar.addEventListener('click',e=>{
     const btn=e.target.closest('.tb'); if(!btn) return;
@@ -3277,9 +3213,13 @@ async function loadHistory(){
 }
 
 function renderResults(data){
+  Object.values(charts).forEach(chart=>chart.destroy());
+  charts={};
+  window._rm={};
   latestAnalysisData = data;
   document.getElementById('downloadReportBtn').disabled = !data?.reports?.length;
   document.getElementById('feedback').innerHTML='';
+  sessionDashboard.show(data.reports);
   renderSummary(data.summary);
   const res=document.getElementById('results');
   res.innerHTML=data.reports.map((r,i)=>renderCard(r,i)).join('');
@@ -3292,11 +3232,13 @@ function renderResults(data){
   });
   renderSkipped(data.skipped||[]);
   document.getElementById('sysDot').className='sys-dot live';
-  document.getElementById('sysTxt').textContent=`${data.summary.analyzed_files} analyzed · ${data.summary.signal_comparison_counts?.['Signals differ from the comparison baseline'] || 0} differ from reference · ${data.summary.unsuitable_files || 0} quality-excluded`;
+  document.getElementById('sysTxt').textContent=`${data.summary.analyzed_files} analyzed · ${data.summary.signal_comparison_counts?.['Signals differ from the comparison baseline'] || 0} differ from reference · ${data.summary.unsuitable_files || 0} raw only`;
   loadHistory();
   refreshPatternNameLists();
   const firstPerson=data.reports?.[0]?.person;
   if(firstPerson){
+    document.getElementById('savedFingerprint').hidden=true;
+    document.getElementById('historyPerson').value=firstPerson;
     document.getElementById('trendsPerson').value=firstPerson;
     const uploaded=data.summary?.folder==='uploaded files';
     document.getElementById('trendsActivity').value=uploaded
@@ -3344,13 +3286,18 @@ async function downloadMedicalReport(){
 
 function setLoading(on){
   if(on){
-    document.getElementById('feedback').innerHTML=`<div class="fb loading"><div class="spin"></div>Processing signals and training ML model…</div>`;
+    latestAnalysisData=null;
+    document.getElementById('downloadReportBtn').disabled=true;
+    document.getElementById('aiInsightsSection').replaceChildren();
+    sessionDashboard.show([]);
+    document.getElementById('feedback').innerHTML=`<div class="fb loading"><div class="spin"></div>Reading your recording and calculating signal measurements…</div>`;
     document.getElementById('summaryStrip').innerHTML='';
     document.getElementById('peopleStrip').innerHTML='';
     document.getElementById('results').innerHTML='';
     document.getElementById('skippedSection').innerHTML='';
     document.getElementById('sysDot').className='sys-dot live';
     document.getElementById('sysTxt').textContent='Processing…';
+    Object.values(charts).forEach(chart=>chart.destroy());
     charts={}; window._rm={};
   }
 }
@@ -3372,7 +3319,7 @@ document.getElementById('analyzeBtn').addEventListener('click', async()=>{
       renderSkipped(data.skipped||[]); return;
     }
     renderResults(data);
-    document.getElementById('results').scrollIntoView({behavior:'smooth', block:'start'});
+    document.getElementById('sessionDashboard').scrollIntoView({behavior:'smooth', block:'start'});
   }catch(err){
     document.getElementById('feedback').innerHTML=`<div class="fb error">⚠ Request failed: ${esc(err.message)}</div>`;
   }finally{
@@ -3383,15 +3330,19 @@ document.getElementById('analyzeBtn').addEventListener('click', async()=>{
 // ═══ FILE UPLOAD ANALYSIS ══════════════════════════════════
 uploadBtn.addEventListener('click', async()=>{
   if(!selectedFiles.length) return;
-  const activity=document.getElementById('uploadActivity').value.trim();
-  if(!activity && !document.getElementById('uploadSport').value.trim()){
-    document.getElementById('feedback').innerHTML=`<div class="fb error">⚠ Select what you were doing (activity or sport) so heart rate can be judged intelligently.</div>`;
+  const rate=document.getElementById('biRate');
+  if(!document.getElementById('biRaw').hidden&&!rate.value){
+    window.bitImport.alertUser('Choose the original sampling rate for the rows without a header.');
+    rate.focus();
     return;
   }
+  const activity=document.getElementById('uploadActivity').value.trim();
   setLoading(true);
   uploadBtn.disabled=true;
 
   const form=new FormData();
+  form.append('layout',document.getElementById('uploadLayout').value);
+  form.append('raw_rate',document.getElementById('biRate').value);
   selectedFiles.forEach(f=>form.append('files',f));
   const age=document.getElementById('uploadAge').value.trim();
   const gender=document.getElementById('uploadGender').value;
@@ -3415,7 +3366,7 @@ uploadBtn.addEventListener('click', async()=>{
     renderResults(data);
     const firstHr = data.reports?.[0]?.analysis?.ecg?.heart_rate_bpm;
     if (firstHr) refreshHrContextPreview(Math.round(firstHr));
-    document.getElementById('results').scrollIntoView({behavior:'smooth', block:'start'});
+    document.getElementById('sessionDashboard').scrollIntoView({behavior:'smooth', block:'start'});
   }catch(err){
     document.getElementById('feedback').innerHTML=`<div class="fb error">⚠ Upload failed: ${esc(err.message)}</div>`;
   }finally{
@@ -4031,5 +3982,10 @@ window.addEventListener('DOMContentLoaded', () => {
   checkAccountSession();
 });
 </script>
+<script src="/static/mannequin.js"></script>
+<script src="/static/lab.js"></script>
+<script src="/static/bit-import.js"></script>
+<script src="/static/bitalino.js"></script>
+<script src="/static/live.js"></script>
 </body>
 </html>
