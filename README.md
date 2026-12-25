@@ -1,12 +1,12 @@
 # When Machines Learn to Care
 
-A BITalino research demo for exploring how brain, heart and skin signals change over time. **Kreshnik** is the website’s AI guide. His name refers to a heroic warrior in Albanian folklore.
+A BITalino research demo for exploring how brain, heart and skin signals change over time. **Medaur** is the website’s AI guide. His name is inspired by Medaurus, the Illyrian guardian deity of ancient Rhizon.
 
 [Open the website](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/) · [Analyze a session](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/#analyze) · [Try the live simulator](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/#live)
 
-<img src="assets/Kreshnik.svg" width="88" alt="Kreshnik, a smiling robot with the Albanian double-headed eagle">
+<img src="assets/Medaur.svg" width="88" alt="Medaur, a smiling robot with the Albanian double-headed eagle">
 
-**Release 18** includes the hosted interface, the standalone Flask application, and the live BITalino bridge. Clone the repository or download and extract the ZIP before following the instructions.
+**Release 19** includes the hosted interface, the standalone Flask application, and the live BITalino bridge. Clone the repository or download and extract the ZIP before following the instructions.
 
 ## What you can explore
 
@@ -14,7 +14,7 @@ A BITalino research demo for exploring how brain, heart and skin signals change 
 - **Experiment mode** guides a timed activity and replays it with a 3D human model.
 - **Live BITalino** streams from a compatible board or a simulator and exports TXT files.
 - **Pattern analysis** compares sessions against a personal baseline. Sports mode adds activity context.
-- **Kreshnik** answers project questions through Groq and offers built-in recording tips.
+- **Medaur** answers project questions through Groq and offers built-in recording tips.
 
 ## Start here
 
@@ -23,8 +23,8 @@ A BITalino research demo for exploring how brain, heart and skin signals change 
 | Show the project without hardware | On the website choose **Analyze Sessions → Instant demo**. Choose **Run sample analysis** to run the engine on synthetic recordings. |
 | Run the published interface locally | Use the Node steps below. The compiled website is included. |
 | Work on Python signal processing | Start with `app (1).py`, `eeg_agent.py`, `coordinator.py` and `fingerprint.py` in the repository root. Regenerate the website after changing shared code. |
-| Change Kreshnik | Edit `website/source/policy.js` for his voice, `website/source/page.py` for his dialog and `website/source/static/local.js` for the chat interaction. |
-| Find the logos | Open `assets/` for the project logo and Kreshnik in PNG and SVG. |
+| Change Medaur | Edit `website/source/policy.js` for his voice, `website/source/page.py` for his dialog and `website/source/static/local.js` for the chat interaction. |
+| Find the logos | Open `assets/` for the project logo and Medaur in PNG and SVG. |
 
 ## Get the code
 
@@ -87,13 +87,13 @@ python -m pip install -r requirements.txt
 python "app (1).py"
 ```
 
-Open [localhost on port 5000](http://127.0.0.1:5000). Flask has its own database and account flow. It uses a different chat interface from the hosted Kreshnik version. See [Flask chat setup](GROQ.md) for environment variables. The example file lists variable names only. Keep real secrets outside the project.
+Open [localhost on port 5000](http://127.0.0.1:5000). Flask has its own database and account flow. It uses a different chat interface from the hosted Medaur version. See [Flask chat setup](GROQ.md) for environment variables. The example file lists variable names only. Keep real secrets outside the project.
 
-## Kreshnik and Groq
+## Medaur and Groq
 
 The [existing owner setup page](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/setup) manages the published site. Downloading this folder does not change that connection. The archive contains no production key, owner authorization, database or visitor history.
 
-The website Worker handles `/setup`, `/chat/status` and `/chat`. Signed-in users confirm each message before it goes to Groq. Kreshnik receives the question and assistant instructions. He cannot read the recording or previous messages. Signed-in visitors share the owner’s quota, so set provider limits.
+The website Worker handles `/setup`, `/chat/status` and `/chat`. Signed-in users confirm each message before it goes to Groq. Medaur receives the question and assistant instructions. He cannot read the recording or previous messages. Signed-in visitors share the owner’s quota, so set provider limits.
 
 For a separate deployment, copy `website/.openai/hosting.example.json` to `website/.openai/hosting.json` and supply your Sites project ID. Keep your local hosting file out of Git. Preserve trusted Sites authentication and the D1 binding named `DB`. The schema is in `website/drizzle/`. Never trust client-provided identity headers on an unprotected server.
 

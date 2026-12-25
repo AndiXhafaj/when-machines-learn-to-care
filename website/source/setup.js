@@ -27,7 +27,7 @@ async function storedKey(env,read){
 function setupPage(body,status=200){
   return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Groq setup · When Machines Learn to Care</title>
 <style>*{box-sizing:border-box}body{background:#060f1e;color:#ebf5ff;font:16px/1.55 system-ui;margin:0;padding:10vh 16px}main{max-width:530px;margin:auto;padding:clamp(18px,5vw,36px);background:#0c1d31;border:1px solid #25425e;border-radius:20px}h1{letter-spacing:-.04em;margin:10px 0}p{color:#b8cde0}small,a{color:#75ebdd}small{letter-spacing:.12em}code,input{display:block;width:100%;border:1px solid #3c627e;background:#061323;color:#beecff;padding:12px;border-radius:9px;margin:8px 0 16px;overflow-wrap:anywhere;font-size:16px}button,.go{display:inline-block;background:#62e6d4;color:#031b23;font:600 16px system-ui;border:0;border-radius:10px;padding:12px 18px;cursor:pointer;text-decoration:none}footer{margin-top:32px}</style>
-<main><small>KRESHNIK · BITALINO ASSISTANT</small><h1>Groq setup</h1>${body}<footer><a href="/#analyze">Back to analysis</a></footer></main></html>`,{status,headers:{
+<main><small>MEDAUR · BITALINO ASSISTANT</small><h1>Groq setup</h1>${body}<footer><a href="/#analyze">Back to analysis</a></footer></main></html>`,{status,headers:{
     'Content-Type':'text/html;charset=UTF-8','Cache-Control':'private, no-store','Referrer-Policy':'same-origin',
     'X-Frame-Options':'DENY','X-Content-Type-Options':'nosniff',
     'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"

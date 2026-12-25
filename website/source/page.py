@@ -26,9 +26,9 @@ sub('<!-- ══ ACCOUNT SIGN-IN','<!-- ══ CHATBOT FAB', '''<dialog id="priv
 </dialog>
 <dialog id="chatWindow" class="infoPanel" aria-labelledby="assistantTitle">
 <button onclick="this.closest('dialog').close()" class="joke-another" style="float:right">Close</button>
-<div class="kreshnikHeader"><img src="/static/kreshnik.svg" alt="" width="62" height="62">
+<div class="medaurHeader"><img src="/static/medaur.svg" alt="" width="62" height="62">
 <div><small class="careLabel">BITALINO ASSISTANT</small>
-<h2 id="assistantTitle">Kreshnik</h2><small>A heroic warrior in Albanian folklore</small></div></div>
+<h2 id="assistantTitle">Medaur</h2><small>Inspired by the Illyrian guardian Medaurus</small></div></div>
 <div id="chatIntro"><p>Përshëndetje! 👋 What are you curious about?</p>
 <div id="chatTopics" hidden>
 <button type="button" data-question="How does the system combine EEG, ECG and EDA to understand the relationship between the brain and body?">🧠 Brain &amp; body</button>
@@ -58,8 +58,8 @@ sub('<!-- ══ ACCOUNT SIGN-IN','<!-- ══ CHATBOT FAB', '''<dialog id="priv
 <div id="printArea"></div>
 ''')
 sub('<div class="chatbot-button" id="chatbotFab"', '<div class="page">', """
-<button type="button" class="chatbot-button" id="chatbotFab" onclick="openChatbot()" aria-label="Open Kreshnik, your BITalino assistant" title="Ask Kreshnik">
-<img src="/static/kreshnik.svg" alt="" width="52" height="52">
+<button type="button" class="chatbot-button" id="chatbotFab" onclick="openChatbot()" aria-label="Open Medaur, your BITalino assistant" title="Ask Medaur">
+<img src="/static/medaur.svg" alt="" width="52" height="52">
 </button>
 """)
 sub('      <div id="accountControls"','    </div>\n  </div>\n\n  <div class="validation-notice"', '''      <button type="button" class="privacyLink" onclick="el('privacySecurityDialog').showModal()">Privacy &amp; data</button>

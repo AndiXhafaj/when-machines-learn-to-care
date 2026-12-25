@@ -92,7 +92,7 @@ function addChatTurn(question,answer){
   const response=document.createElement('div');
   response.className='careAnswer';
   const badge=document.createElement('small');
-  badge.textContent='Kreshnik';
+  badge.textContent='Medaur';
   response.append(badge);
   let list;
   for(const raw of answer.split(/\r?\n/)){
@@ -159,7 +159,7 @@ el('ask').onsubmit=async event=>{
   }
   if(!msg||box.disabled||!confirm('Send this message to Groq? Do not include identifying or sensitive details.'))return;
   box.disabled=true;
-  el('chatState').textContent='Kreshnik is typing…';
+  el('chatState').textContent='Medaur is typing…';
   try{
     const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,consent_to_external_processing:true})});
     const data=await r.json();

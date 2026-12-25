@@ -86,9 +86,9 @@ select,.lab-field select,.lab-replay select,#sessionDashboard select{appearance:
 #chatbotFab{width:54px;height:54px;background:transparent;border:0;border-radius:50%;box-shadow:0 4px 14px #0006}
 #chatbotFab img{display:block;width:100%;height:100%}
 #chatbotFab:hover,#chatbotFab:focus-visible{box-shadow:0 0 18px #31decf66;outline:2px solid #80efe2;outline-offset:2px}
-.kreshnikHeader{display:flex;align-items:center;gap:13px;padding-right:56px}
-#chatWindow .kreshnikHeader .careLabel{padding:0}
-#chatWindow .kreshnikHeader h2{margin:0;font-size:26px}
+.medaurHeader{display:flex;align-items:center;gap:13px;padding-right:56px}
+#chatWindow .medaurHeader .careLabel{padding:0}
+#chatWindow .medaurHeader h2{margin:0;font-size:26px}
 #chatWindow .careAnswer small{display:flex;align-items:center;gap:7px}
-#chatWindow .careAnswer small::before{content:"";width:29px;height:29px;background:url('/static/kreshnik.svg') center/contain no-repeat}
-@media(max-width:580px){#chatbotFab{width:44px;height:44px}.kreshnikHeader img{width:48px;height:48px}}
+#chatWindow .careAnswer small::before{content:"";width:29px;height:29px;background:url('/static/medaur.svg') center/contain no-repeat}
+@media(max-width:580px){#chatbotFab{width:44px;height:44px}.medaurHeader img{width:48px;height:48px}}

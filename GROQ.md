@@ -1,6 +1,6 @@
 # Groq configuration
 
-For the hosted Kreshnik assistant, see [the root README](README.md#kreshnik-and-groq).
+For the hosted Medaur assistant, see [the root README](README.md#medaur-and-groq).
 
 ## Standalone Flask app
 
