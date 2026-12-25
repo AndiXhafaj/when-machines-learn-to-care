@@ -76,7 +76,7 @@ app.config.update(
 app.permanent_session_lifetime = timedelta(days=365)
 
 CHAT_SECRET = re.compile(r"(?:sk-|gsk_)[a-z0-9_-]{12,}", re.I)
-OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini").strip()
+OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-6-luna").strip()
 OPENAI_TIMEOUT_SECONDS = int(os.environ.get("OPENAI_TIMEOUT_SECONDS", "60"))
 SMTP_HOST = os.environ.get("SMTP_HOST", "").strip()
 SMTP_PORT = int(os.environ.get("SMTP_PORT", "587"))
@@ -1457,8 +1457,10 @@ def generate_chatbot_response(user_message: str) -> str:
     payload = {
         "model": OPENAI_MODEL,
         "store": False,
-        "max_completion_tokens": 180,
-        "messages": [
+        "max_output_tokens": 1024,
+        "reasoning": {"effort": "low"},
+        "text": {"verbosity": "low"},
+        "input": [
             {
                 "role": "system",
                 "content": (
@@ -1481,7 +1483,7 @@ def generate_chatbot_response(user_message: str) -> str:
     }
     try:
         request_data = urllib.request.Request(
-            "https://api.openai.com/v1/chat/completions",
+            "https://api.openai.com/v1/responses",
             data=json.dumps(payload).encode("utf-8"),
             headers={
                 "Content-Type": "application/json",
@@ -1505,7 +1507,13 @@ def generate_chatbot_response(user_message: str) -> str:
         raise ChatbotProviderError("OpenAI returned an invalid response.") from exc
 
     try:
-        answer = result["choices"][0]["message"]["content"]
+        if result["status"] != "completed":
+            raise ChatbotProviderError("OpenAI did not complete the response.")
+        answer = "\n".join(
+            part["text"] for item in result["output"]
+            if item["type"] == "message" and item["role"] == "assistant"
+            for part in item["content"] if part["type"] == "output_text"
+        )
     except (KeyError, IndexError, TypeError) as exc:
         raise ChatbotProviderError("OpenAI returned an unexpected response.") from exc
     if not isinstance(answer, str) or not answer.strip() or api_key in answer or CHAT_SECRET.search(answer):

@@ -24,17 +24,22 @@ async function chat(req,env,path){
   if(emergency.test(message))return reply({ok:true,bot_response:'If you or someone else may be in immediate danger, contact your local emergency services now.'});
   if(medical.test(message)||(measurement.test(message)&&!educationalQuestion(message)))return reply({ok:true,bot_response:'I can explain how the sensors work, but I can’t assess personal readings or symptoms. For health concerns, talk with a healthcare professional.'});
   try{
-    const result=await fetch('https://api.openai.com/v1/chat/completions',{
+    const result=await fetch('https://api.openai.com/v1/responses',{
       method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),
       headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
       body:JSON.stringify({
-        model:env.OPENAI_MODEL?.trim()||'gpt-4o-mini',store:false,max_completion_tokens:300,
-        messages:[{role:'system',content:instructions},{role:'user',content:message}]
+        model:env.OPENAI_MODEL?.trim()||'gpt-6-luna',store:false,max_output_tokens:1024,
+        reasoning:{effort:'low'},text:{verbosity:'low'},
+        input:[{role:'system',content:instructions},{role:'user',content:message}]
       })
     });
     if(result.status===429)return fail('Chat is busy. Try again shortly.',429);
     if(result.ok){
-      const answer=(await result.json())?.choices?.[0]?.message?.content;
+      const data=await result.json();
+      if(data.status!=='completed')return fail('The assistant could not finish. Try again.',503);
+      const answer=data.output.filter(item=>item.type==='message'&&item.role==='assistant')
+        .flatMap(item=>item.content).filter(part=>part.type==='output_text'&&typeof part.text==='string')
+        .map(part=>part.text).join('\n');
       if(typeof answer==='string'&&answer.trim()&&!answer.includes(key)&&!/(?:sk-|gsk_)[a-z0-9_-]{12,}/i.test(answer))return reply({ok:true,bot_response:answer.trim()});
     }
   }catch{}

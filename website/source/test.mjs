@@ -10,19 +10,24 @@ assert.equal((await read('/static/physio_history.db')).status,404);
 assert.equal((await read('/source/worker.js')).status,404);
 const token=randomUUID(),env={OPENAI_API_KEY:token};
 const post=(msg,consent=true,config=env,signed=true)=>w.fetch(new Request(origin+'/chat',{method:'POST',headers:{origin,'content-type':'application/json',...(signed?{'oai-authenticated-user-id':'test'}:{})},body:JSON.stringify({message:msg,person:'private',consent_to_external_processing:consent})}),config);
+const responseBody=text=>({status:'completed',output:[
+ {type:'reasoning'},{type:'message',role:'assistant',content:[{type:'output_text',text}]}
+]});
 let calls=0;
 globalThis.fetch=async(url,options)=>{
  calls++;
- assert.equal(url,'https://api.openai.com/v1/chat/completions');
- const {messages,model,store}=JSON.parse(options.body);
- assert.equal(model,'gpt-4o-mini');
+ assert.equal(url,'https://api.openai.com/v1/responses');
+ const {input:messages,model,store,reasoning,text}=JSON.parse(options.body);
+ assert.equal(model,'gpt-6-luna');
  assert.equal(store,false);
+ assert.deepEqual(reasoning,{effort:'low'});
+ assert.deepEqual(text,{verbosity:'low'});
  assert.equal(messages.length,2);
  assert.match(messages[0].content,/Medaur, the BITalino assistant/);
  assert.equal(messages[1].role,'user');
  assert(options.headers.Authorization==='Bearer '+token);
  assert(!options.body.includes('private')&&!options.body.includes(token));
- return Response.json({choices:[{message:{content:'Hello!'}}]});
+ return Response.json(responseBody('Hello!'));
 };
 assert.equal((await post('Hi',true,{})).status,503);
 assert.equal((await post('Hi',false)).status,400);
@@ -48,7 +53,9 @@ assert.deepEqual(await status.json(),{configured:true,signedIn:false});
 assert.equal(status.headers.get('cache-control'),'no-store');
 assert.equal((await (await read('/chat/status')).json()).configured,false);
 assert(html.includes('Open Medaur, your BITalino assistant')&&html.includes('Which channel is my EEG?'));
-globalThis.fetch=async()=>Response.json({choices:[{message:{content:token}}]});
+globalThis.fetch=async()=>Response.json(responseBody(token));
+assert.equal((await post('Hello')).status,503);
+globalThis.fetch=async()=>Response.json({...responseBody('Partial'),status:'incomplete'});
 assert.equal((await post('Hello')).status,503);
 globalThis.fetch=async()=>new Response(null,{status:429});
 assert.equal((await post('Hello')).status,429);
@@ -108,7 +115,7 @@ assert.equal((await post('sk-'+randomUUID())).status,400);
 assert.equal((await w.fetch(new Request(origin+'/setup',{method:'POST'}),env)).status,405);
 globalThis.fetch=async(url,options)=>{
  assert.equal(JSON.parse(options.body).model,'custom-model');
- return Response.json({choices:[{message:{content:'OK'}}]});
+ return Response.json(responseBody('OK'));
 };
 assert.equal((await (await post('Help',true,{...env,OPENAI_MODEL:'custom-model'})).json()).bot_response,'OK');
 const localSource=await (await read('/static/local.js')).text();

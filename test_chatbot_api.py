@@ -39,7 +39,9 @@ class ChatbotApiTest(unittest.TestCase):
         module = self.app_module
         response = MagicMock()
         response.read.return_value = json.dumps({
-            "choices": [{"message": {"content": "Hello there."}}],
+            "status": "completed",
+            "output": [{"type": "reasoning"}, {"type": "message", "role": "assistant",
+                        "content": [{"type": "output_text", "text": "Hello there."}]}],
         }).encode("utf-8")
         response.__enter__.return_value = response
 
@@ -50,13 +52,16 @@ class ChatbotApiTest(unittest.TestCase):
 
         request = urlopen.call_args.args[0]
         self.assertEqual(answer, "Hello there.")
-        self.assertEqual(request.full_url, "https://api.openai.com/v1/chat/completions")
+        self.assertEqual(request.full_url, "https://api.openai.com/v1/responses")
         self.assertTrue(request.get_header("Authorization") == "Bearer " + token)
-        self.assertIs(json.loads(request.data)["store"], False)
+        body = json.loads(request.data)
+        self.assertIs(body["store"], False)
+        self.assertEqual(body["reasoning"], {"effort": "low"})
+        self.assertEqual(body["text"], {"verbosity": "low"})
         self.assertFalse(token.encode() in request.data)
         self.assertEqual(json.loads(request.data)["model"], "test-model")
         self.assertEqual(urlopen.call_args.kwargs["timeout"], 12)
-        self.assertEqual(json.loads(request.data)["messages"][-1]["content"], "Say hello")
+        self.assertEqual(json.loads(request.data)["input"][-1]["content"], "Say hello")
 
     def test_requires_api_key_without_making_a_request(self):
         module = self.app_module
@@ -84,7 +89,8 @@ class ChatbotApiTest(unittest.TestCase):
         module = self.app_module
         token = secrets.token_hex(24)
         with patch.dict(os.environ, OPENAI_API_KEY=token), patch.object(module.urllib.request, "urlopen") as send:
-            for value in (b"invalid", b"{}", b'{"choices":[]}', json.dumps({"choices":[{"message":{"content":token}}]}).encode()):
+            for value in (b"invalid", b"{}", b'{"status":"completed","output":[]}', json.dumps({"status":"completed","output":[
+                    {"type":"message","role":"assistant","content":[{"type":"output_text","text":token}]}]}).encode()):
                 send.return_value.__enter__.return_value.read.return_value = value
                 with self.assertRaises(module.ChatbotProviderError):
                     module.generate_chatbot_response("Say hello")

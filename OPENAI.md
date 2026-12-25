@@ -18,6 +18,6 @@ python 'app (1).py'
 unset OPENAI_API_KEY
 ```
 
-Both servers use OpenAI Chat Completions with `gpt-4o-mini` by default. Set `OPENAI_MODEL` to another compatible model if needed. Flask also accepts `OPENAI_TIMEOUT_SECONDS` (default 60). The Worker waits up to 30 seconds.
+Both servers use the OpenAI Responses API with `gpt-6-luna` by default. Set `OPENAI_MODEL` to another model that supports low reasoning effort and low text verbosity if needed. Flask also accepts `OPENAI_TIMEOUT_SECONDS` (default 60). The Worker waits up to 30 seconds.
 
 Both send the current question and assistant instructions with `store: false`. OpenAI's data retention policies still apply. Flask saves successful conversations in its own database. The hosted version keeps conversation turns in the current tab. Never enter API keys in chat, source files or the browser console.
