@@ -1175,7 +1175,7 @@
     <h2 id="policyTitle">Before you analyze</h2>
     <p><strong>Research use only.</strong> This prototype compares signals. Its accuracy is unverified. Do not use it for diagnosis or health decisions.</p>
     <p><strong>Your recordings.</strong> The server deletes temporary uploads after processing. It saves measurements, filenames, person labels, goals and chat history. Keep your browser cookie to access your history.</p>
-    <p><strong>AI chat.</strong> Groq receives your chat messages. Leave out sensitive or identifying information.</p>
+    <p><strong>AI chat.</strong> OpenAI receives your chat messages. Leave out sensitive or identifying information.</p>
     <details>
       <summary>Read full terms and data policy</summary>
       <div class="terms-content">
@@ -1190,7 +1190,7 @@
           <div class="terms-section-title">📊 Data & Privacy</div>
           <div class="terms-rule">Uploaded files are sent to the configured app server; temporary upload copies are deleted after processing</div>
           <div class="terms-rule">Derived measurements, filenames/person identifiers, chat history, and goals are saved in the app database. Keep this browser’s cookie to access your history.</div>
-          <div class="terms-rule">Chat prompts are sent to Groq for AI processing; do not include sensitive or identifying information</div>
+          <div class="terms-rule">Chat prompts are sent to OpenAI for AI processing; do not include sensitive or identifying information</div>
           <div class="terms-rule">If the server is shared or remotely hosted, its operators may be able to access submitted data</div>
           <div class="terms-rule">Do not upload another person's data without their informed permission</div>
         </div>
@@ -2038,7 +2038,7 @@ async function sendChatMessage() {
     return;
   }
   
-  if (!window.confirm('Send this message to Groq for AI processing? The app saves the message and reply in your chat history. Leave out names, recordings, and other private information.')) return;
+  if (!window.confirm('Send this message to OpenAI for AI processing? The app saves the message and reply in your chat history. Leave out names, recordings, and other private information.')) return;
   addUserMessage(msg);
   input.value = '';
   sendBtn.disabled = true;
@@ -2198,7 +2198,7 @@ const acceptBtn = document.getElementById('acceptBtn');
 let agreed = false;
 try {
   agreed = localStorage.getItem('disclaimerAgreed') === 'true' &&
-           localStorage.getItem('dataUsageAgreedGroq') === 'true';
+           localStorage.getItem('dataUsageAgreedOpenAI') === 'true';
 } catch { /* Storage may be blocked in an embedded browser. */ }
 if (!agreed) consentDialog.showModal();
 consentDialog.addEventListener('cancel', event => event.preventDefault());
@@ -2209,7 +2209,7 @@ acceptBtn.addEventListener('click', () => {
   if (!permission.checked) return;
   try {
     localStorage.setItem('disclaimerAgreed', 'true');
-    localStorage.setItem('dataUsageAgreedGroq', 'true');
+    localStorage.setItem('dataUsageAgreedOpenAI', 'true');
   } catch { /* Consent applies to this visit only. */ }
   consentDialog.close();
 });

@@ -1,31 +1,41 @@
+function openAIKey(env){
+  const key=env.OPENAI_API_KEY?.trim();
+  if(!key||/[^!-~]/.test(key)||env.OPENAI_MODEL?.includes(key))return '';
+  return key;
+}
 // Only the chat handler runs remotely. The asset map contains no configuration.
 const reply=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store'}});
 const fail=(error,status)=>reply({ok:false,error},status);
 async function chat(req,env,path){
   const user=req.headers.get('oai-authenticated-user-id');
   if(path==='/chat/status'&&req.method==='GET'){
-    const configured=!!(await storedKey(env,false));
-    const owner=!configured && user && env.CARE_OWNER_ID && await setupID(user)===env.CARE_OWNER_ID;
-    return reply({configured,signedIn:!!user,...(owner?{owner:true}:{})});
+    return reply({configured:!!openAIKey(env),signedIn:!!user});
   }
   if(path!=='/chat'||req.method!=='POST')return fail('Unsupported request.',405);
   if(!user)return fail('Please sign in to use chat.',401);
-  const {key,model}=await storedKey(env,true)||{};
+  const key=openAIKey(env);
   if(!key)return fail('Chat is awaiting setup by the site owner.',503);
   if(req.headers.get('origin')!==new URL(req.url).origin||!req.headers.get('content-type')?.startsWith('application/json'))return fail('Use the site chat form.',403);
   if(Number(req.headers.get('content-length')||0)>8192)return fail('Message too long.',413);
   const data=await req.json().catch(()=>null);
-  if(data?.consent_to_external_processing!==true)return fail('Confirm Groq processing first.',400);
+  if(data?.consent_to_external_processing!==true)return fail('Confirm OpenAI processing first.',400);
   const message=typeof data.message==='string'?data.message.trim():'';
-  if(!message||message.length>1000||message.includes(key)||/\bgsk_[a-z0-9_-]+/i.test(message))return fail('Use a general question up to 1,000 characters.',400);
+  if(!message||message.length>1000||message.includes(key)||/(?:sk-|gsk_)[a-z0-9_-]{12,}/i.test(message))return fail('Use a general question up to 1,000 characters.',400);
   if(emergency.test(message))return reply({ok:true,bot_response:'If you or someone else may be in immediate danger, contact your local emergency services now.'});
   if(medical.test(message)||(measurement.test(message)&&!educationalQuestion(message)))return reply({ok:true,bot_response:'I can explain how the sensors work, but I can’t assess personal readings or symptoms. For health concerns, talk with a healthcare professional.'});
   try{
-    const {result}=await groqRequest(env,key,[{role:'system',content:instructions},{role:'user',content:message}],300,env.GROQ_MODEL?[env.GROQ_MODEL]:model?[model]:preferred);
+    const result=await fetch('https://api.openai.com/v1/chat/completions',{
+      method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),
+      headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:env.OPENAI_MODEL?.trim()||'gpt-4o-mini',store:false,max_completion_tokens:300,
+        messages:[{role:'system',content:instructions},{role:'user',content:message}]
+      })
+    });
     if(result.status===429)return fail('Chat is busy. Try again shortly.',429);
     if(result.ok){
       const answer=(await result.json())?.choices?.[0]?.message?.content;
-      if(typeof answer==='string'&&answer.trim()&&!answer.includes(key)&&!/\bgsk_[a-z0-9_-]+/i.test(answer))return reply({ok:true,bot_response:answer.trim()});
+      if(typeof answer==='string'&&answer.trim()&&!answer.includes(key)&&!/(?:sk-|gsk_)[a-z0-9_-]{12,}/i.test(answer))return reply({ok:true,bot_response:answer.trim()});
     }
   }catch{}
   return fail('The assistant is temporarily unavailable.',503);
@@ -34,7 +44,7 @@ export default {
   async fetch(request,env){
     const path=new URL(request.url).pathname;
     try{
-      if(path==='/setup')return await setup(request,env);
+      if(path==='/setup'&&request.method==='GET')return Response.redirect(new URL('/',request.url),302);
       if(path==='/chat'||path==='/chat/status')return await chat(request,env,path);
     }catch{return fail('Secure configuration unavailable. Please try again.',503)}
     if(!['GET','HEAD'].includes(request.method))return fail('Unavailable route.',405);

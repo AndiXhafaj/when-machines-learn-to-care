@@ -14,7 +14,7 @@ A BITalino research demo for exploring how brain, heart and skin signals change 
 - **Experiment mode** guides a timed activity and replays it with a 3D human model.
 - **Live BITalino** streams from a compatible board or a simulator and exports TXT files.
 - **Pattern analysis** compares sessions against a personal baseline. Sports mode adds activity context.
-- **Medaur** answers project questions through Groq and offers built-in recording tips.
+- **Medaur** answers project questions through OpenAI and offers built-in recording tips.
 
 ## Start here
 
@@ -42,7 +42,7 @@ cd website
 node source/dev.mjs
 ```
 
-Open [localhost on port 4173](http://localhost:4173). Press Ctrl+C to stop. The development server listens on all network interfaces, so use a trusted network. The first full analysis needs internet access to load Python and scientific packages. This preview serves the interface and browser analysis. Production sign-in, encrypted storage and Groq chat require the hosted environment.
+Open [localhost on port 4173](http://localhost:4173). Press Ctrl+C to stop. The development server listens on all network interfaces, so use a trusted network. The first full analysis needs internet access to load Python and scientific packages. This preview serves the interface and browser analysis. Production sign-in and OpenAI chat require the hosted environment.
 
 ## Try your BITalino recording
 
@@ -87,19 +87,15 @@ python -m pip install -r requirements.txt
 python "app (1).py"
 ```
 
-Open [localhost on port 5000](http://127.0.0.1:5000). Flask has its own database and account flow. It uses a different chat interface from the hosted Medaur version. See [Flask chat setup](GROQ.md) for environment variables. The example file lists variable names only. Keep real secrets outside the project.
+Open [localhost on port 5000](http://127.0.0.1:5000). Flask has its own database and account flow. It uses a different chat interface from the hosted Medaur version. See [Flask chat setup](OPENAI.md) for environment variables. The example file lists variable names only. Keep real secrets outside the project.
 
-## Medaur and Groq
+## Medaur and OpenAI
 
-The [existing owner setup page](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/setup) manages the published site. Downloading this folder does not change that connection. The archive contains no production key, owner authorization, database or visitor history.
+Set `OPENAI_API_KEY` as a production secret for the Sites Worker before deploying this version. See [OpenAI setup](OPENAI.md) for setup and testing. The previous setup form is retired. The Worker ignores legacy encrypted credentials.
 
-The website Worker handles `/setup`, `/chat/status` and `/chat`. Signed-in users confirm each message before it goes to Groq. Medaur receives the question and assistant instructions. He cannot read the recording or previous messages. Signed-in visitors share the owner’s quota, so set provider limits.
+Signed-in visitors share the owner’s quota. After confirmation, only the current question and Medaur’s instructions go to OpenAI. Recordings and conversation history stay out of the request.
 
-For a separate deployment, copy `website/.openai/hosting.example.json` to `website/.openai/hosting.json` and supply your Sites project ID. Keep your local hosting file out of Git. Preserve trusted Sites authentication and the D1 binding named `DB`. The schema is in `website/drizzle/`. Never trust client-provided identity headers on an unprotected server.
-
-- For owner setup, sign in at the new deployment’s `/setup`. An administrator must verify the owner's setup ID and set it as `CARE_OWNER_ID`. Set `CARE_VAULT_KEY` to a securely generated 32-byte random value encoded as Base64. Store both as production secrets and redeploy. Keep the vault key stable to decrypt saved credentials.
-- Use the approved setup page to verify a fresh Groq key. The Worker stores the key and selected model encrypted after a successful test reply.
-- Alternatively, provision `GROQ_API_KEY` directly as a server secret. It takes precedence over owner setup. `GROQ_MODEL` optionally pins a model. Never paste credentials into chat, browser developer tools or source files.
+For another deployment, copy `website/.openai/hosting.example.json` to `website/.openai/hosting.json` and supply your Sites project ID. Keep this file out of Git. Preserve trusted Sites authentication. Never trust client-provided identity headers on an unprotected server.
 
 ## Build and test
 
@@ -112,7 +108,7 @@ python source/build.py
 node source/test.mjs
 ```
 
-Use `python3` if required by your system. The first two scripts regenerate the web engine and page from the Flask files at the repository root. Edit their inputs before regenerating. The build packs the page and static files into `dist/server/index.js`. Website tests simulate Groq and use in-memory SQLite.
+Use `python3` if required by your system. The first two scripts regenerate the web engine and page from the Flask files at the repository root. Edit their inputs before regenerating. The build packs the page and static files into `dist/server/index.js`. Website tests simulate OpenAI.
 
 From the repository root with the Python environment active, run
 

@@ -75,8 +75,9 @@ app.config.update(
 )
 app.permanent_session_lifetime = timedelta(days=365)
 
-GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
-GROQ_TIMEOUT_SECONDS = int(os.environ.get("GROQ_TIMEOUT_SECONDS", "60"))
+CHAT_SECRET = re.compile(r"(?:sk-|gsk_)[a-z0-9_-]{12,}", re.I)
+OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini").strip()
+OPENAI_TIMEOUT_SECONDS = int(os.environ.get("OPENAI_TIMEOUT_SECONDS", "60"))
 SMTP_HOST = os.environ.get("SMTP_HOST", "").strip()
 SMTP_PORT = int(os.environ.get("SMTP_PORT", "587"))
 SMTP_USERNAME = os.environ.get("SMTP_USERNAME", "").strip()
@@ -1427,7 +1428,10 @@ SIGNAL_INTERPRETATION_PATTERN = re.compile(
 
 
 def generate_chatbot_response(user_message: str) -> str:
-    """Generate general, non-clinical answers with the configured Groq model."""
+    """Generate general, non-clinical answers with the configured OpenAI model."""
+    api_key = os.environ.get("OPENAI_API_KEY", "").strip()
+    if (api_key and api_key in user_message) or CHAT_SECRET.search(user_message):
+        raise ChatbotProviderError("Remove API keys from your message.")
     if EMERGENCY_REQUEST_PATTERN.search(user_message):
         return (
             "If you or someone else may be in immediate danger, contact your local emergency "
@@ -1445,15 +1449,14 @@ def generate_chatbot_response(user_message: str) -> str:
             "I can still help with general, non-medical questions."
         )
 
-    api_key = os.environ.get("GROQ_API_KEY", "").strip()
     if not api_key:
         raise ChatbotProviderError("Chat is not configured on this server.")
 
-    if api_key in user_message or api_key in GROQ_MODEL or not api_key.isascii() or any(c.isspace() for c in api_key):
+    if api_key in OPENAI_MODEL or not api_key.isascii() or any(c.isspace() for c in api_key):
         raise ChatbotProviderError("Unable to send this message.")
     payload = {
-        "model": GROQ_MODEL,
-        "temperature": 0.4,
+        "model": OPENAI_MODEL,
+        "store": False,
         "max_completion_tokens": 180,
         "messages": [
             {
@@ -1478,7 +1481,7 @@ def generate_chatbot_response(user_message: str) -> str:
     }
     try:
         request_data = urllib.request.Request(
-            "https://api.groq.com/openai/v1/chat/completions",
+            "https://api.openai.com/v1/chat/completions",
             data=json.dumps(payload).encode("utf-8"),
             headers={
                 "Content-Type": "application/json",
@@ -1486,27 +1489,27 @@ def generate_chatbot_response(user_message: str) -> str:
             method="POST",
         )
         request_data.add_unredirected_header("Authorization", f"Bearer {api_key}")
-        with urllib.request.urlopen(request_data, timeout=GROQ_TIMEOUT_SECONDS) as response:
+        with urllib.request.urlopen(request_data, timeout=OPENAI_TIMEOUT_SECONDS) as response:
             result = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         raise ChatbotProviderError(
-            f"Groq returned HTTP {exc.code}; check the API key, account limits, and configured model."
+            f"OpenAI returned HTTP {exc.code}; check the API key, account limits, and configured model."
         ) from exc
     except urllib.error.URLError as exc:
-        raise ChatbotProviderError("Cannot connect to Groq. Check the app server's network connection.") from exc
+        raise ChatbotProviderError("Cannot connect to OpenAI. Check the app server's network connection.") from exc
     except TimeoutError as exc:
         raise ChatbotProviderError(
-            f"Groq took longer than {GROQ_TIMEOUT_SECONDS} seconds. Please try again."
+            f"OpenAI took longer than {OPENAI_TIMEOUT_SECONDS} seconds. Please try again."
         ) from exc
     except (ValueError, UnicodeError) as exc:
-        raise ChatbotProviderError("Groq returned an invalid response.") from exc
+        raise ChatbotProviderError("OpenAI returned an invalid response.") from exc
 
     try:
         answer = result["choices"][0]["message"]["content"]
     except (KeyError, IndexError, TypeError) as exc:
-        raise ChatbotProviderError("Groq returned an unexpected response.") from exc
-    if not isinstance(answer, str) or not answer.strip() or api_key in answer:
-        raise ChatbotProviderError("Groq returned an unusable response.")
+        raise ChatbotProviderError("OpenAI returned an unexpected response.") from exc
+    if not isinstance(answer, str) or not answer.strip() or api_key in answer or CHAT_SECRET.search(answer):
+        raise ChatbotProviderError("OpenAI returned an unusable response.")
     return answer.strip()
 
 
@@ -4496,11 +4499,11 @@ def build_pdf_comparison(report: Dict[str, Any]) -> str:
 
 @app.route("/chat", methods=["POST"])
 def chat():
-    """Groq chatbot for general, non-clinical conversations."""
+    """OpenAI chatbot for general, non-clinical conversations."""
     try:
         data = request.get_json(silent=True) or {}
         if data.get("consent_to_external_processing") is not True:
-            return jsonify({"ok": False, "error": "Confirm Groq processing before sending a message."}), 400
+            return jsonify({"ok": False, "error": "Confirm OpenAI processing before sending a message."}), 400
         person = str(data.get("person") or "").strip()
         user_message = str(data.get("message") or "").strip()
         

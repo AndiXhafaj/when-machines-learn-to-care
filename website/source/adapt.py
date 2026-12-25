@@ -30,6 +30,6 @@ code+=between('@app.route("/stats/', 'if __name__ == "__main__"')
 code=re.sub('^@app.*$','',code,flags=re.M)
 code=code.replace('app.logger.exception(', 'discard_error(')
 code+="\n"+(root/'bridge.py').read_text()
-assert 'GROQ' not in code and 'API_KEY' not in code
+assert 'OPENAI' not in code and 'API_KEY' not in code
 ast.parse(code)
 (static/'signals.py').write_text(code)

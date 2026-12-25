@@ -137,27 +137,21 @@ async function openChatbot(){
   try{
     const status=await fetch('/chat/status',{cache:'no-store'});
     if(!status.ok)throw new Error('Status unavailable');
-    const {configured,signedIn,owner}=await status.json();
+    const {configured,signedIn}=await status.json();
     el('chatTopics').hidden=el('ask').hidden=!configured||!signedIn;
     el('signin').hidden=!configured||signedIn;
-    el('chatState').textContent=!configured?'Groq chat is awaiting setup by the site owner. Try Quick answers above.':signedIn?(el('chatIntro').hidden?'':'Choose a topic or type your own question.'):'Sign in to use AI chat. Signal analysis is open to everyone.';
-    if(!configured&&owner){
-      const link=document.createElement('a');
-      link.href='/setup';link.target='_top';link.style.color='inherit';
-      link.textContent='Open Groq setup';
-      el('chatState').replaceChildren('No key is saved yet. ',link,' and choose Verify and activate. Look for Connected before returning here.');
-    }
+    el('chatState').textContent=!configured?'OpenAI chat is awaiting setup by the site owner. Try Quick answers above.':signedIn?(el('chatIntro').hidden?'':'Choose a topic or type your own question.'):'Sign in to use AI chat. Signal analysis is open to everyone.';
   }catch{el('chatState').textContent='Chat is temporarily unavailable.'}
 }
 el('ask').onsubmit=async event=>{
   event.preventDefault();
   const box=el('chatText'),msg=box.value.trim();
-  if(/\bgsk_[a-z0-9_-]+/i.test(msg)){
+  if(/(?:sk-|gsk_)[a-z0-9_-]{12,}/i.test(msg)){
     box.value='';
     el('chatState').textContent='That looks like an API key. It was removed and was not sent.';
     return;
   }
-  if(!msg||box.disabled||!confirm('Send this message to Groq? Do not include identifying or sensitive details.'))return;
+  if(!msg||box.disabled||!confirm('Send this message to OpenAI? Do not include identifying or sensitive details.'))return;
   box.disabled=true;
   el('chatState').textContent='Medaur is typing…';
   try{

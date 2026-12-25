@@ -19,7 +19,7 @@ sub('<!-- ══ ACCOUNT SIGN-IN','<!-- ══ CHATBOT FAB', '''<dialog id="priv
 <h2>Privacy and analysis</h2>
 <p>Only analyze recordings you have permission to use. Your OpenSignals files, live samples and audio stay on your device. Live mode can read your selected serial port or the paired bridge on this computer. TXT downloads contain raw measurements. This site loads Python and scientific tools from jsDelivr on first use. The download is about 42 MB.</p>
 <p>Analysis saves derived measurements, filenames, profile labels, baselines, goals, channel fingerprints and duplicate checks in this browser. Anyone using this browser profile can see them. Clear them below or delete this site’s browser data. Experiment comparisons stay in memory until you reload. Downloaded reports remain on your device.</p>
-<p>Optional AI chat requires sign-in and a configured server. After you confirm, only your message and project assistant instructions go to Groq. Groq’s processing terms apply. Leave out personal information. Chat is kept in this tab until you reload.</p>
+<p>Optional AI chat requires sign-in and a configured server. After you confirm, only your message and project assistant instructions go to OpenAI. OpenAI’s processing terms apply. Leave out personal information. Chat is kept in this tab until you reload.</p>
 <p>Signal changes are exploratory. Movement, contact and recording conditions affect the readings. This tool cannot determine a mental state or diagnose illness.</p>
 <a href="/static/mesh-license.txt" style="color:var(--cyan)">MakeHuman model credits</a>
 <button onclick="clearLocal()" class="joke-another">Clear local data</button>
@@ -52,7 +52,7 @@ sub('<!-- ══ ACCOUNT SIGN-IN','<!-- ══ CHATBOT FAB', '''<dialog id="priv
 <a id="signin" hidden target="_top" style="color:var(--cyan)" href="/signin-with-chatgpt?return_to=%2F">Sign in for AI chat</a>
 
 <form id="ask" hidden><input id="chatText" placeholder="Ask about a signal or an experiment…" required maxlength="1000" aria-label="Message"><button class="run-btn">Send ↗</button></form>
-<small id="chatNote">Each question goes to Groq separately after you confirm. Leave out personal details, recordings and keys.</small>
+<small id="chatNote">Each question goes to OpenAI separately after you confirm. Leave out personal details, recordings and keys.</small>
 </dialog>
 <div id="engineState" role="status" hidden></div>
 <div id="printArea"></div>

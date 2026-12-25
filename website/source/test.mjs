@@ -8,13 +8,15 @@ for(const path of html.matchAll(/(?:src|href)="(\/static\/[^"]+)"/g))assert.equa
 for(const name of ['sectionLab','sectionAnalyze','sectionPatterns','sectionSports','uploadBtn','historyBtn','trainSample','labStart'])assert(html.includes('id="'+name+'"'));
 assert.equal((await read('/static/physio_history.db')).status,404);
 assert.equal((await read('/source/worker.js')).status,404);
-const token=randomUUID(),env={GROQ_API_KEY:token};
+const token=randomUUID(),env={OPENAI_API_KEY:token};
 const post=(msg,consent=true,config=env,signed=true)=>w.fetch(new Request(origin+'/chat',{method:'POST',headers:{origin,'content-type':'application/json',...(signed?{'oai-authenticated-user-id':'test'}:{})},body:JSON.stringify({message:msg,person:'private',consent_to_external_processing:consent})}),config);
 let calls=0;
 globalThis.fetch=async(url,options)=>{
  calls++;
- assert.equal(url,'https://api.groq.com/openai/v1/chat/completions');
- const {messages}=JSON.parse(options.body);
+ assert.equal(url,'https://api.openai.com/v1/chat/completions');
+ const {messages,model,store}=JSON.parse(options.body);
+ assert.equal(model,'gpt-4o-mini');
+ assert.equal(store,false);
  assert.equal(messages.length,2);
  assert.match(messages[0].content,/Medaur, the BITalino assistant/);
  assert.equal(messages[1].role,'user');
@@ -53,7 +55,7 @@ assert.equal((await post('Hello')).status,429);
 globalThis.fetch=async()=>{throw Error(token)};
 const err=await post('Hi');
 assert.equal(err.status,503);assert(!(await err.text()).includes(token));
-console.log('Site assets, navigation, privacy, Groq auth, consent and failure tests passed.');
+console.log('Site assets, navigation, privacy, OpenAI auth, consent and failure tests passed.');
 assert(html.includes('id="viewFingerprint"'));
 assert(html.indexOf('/static/insights.js') < html.indexOf('/static/dashboard.js'));
 const sample=(await (await read('/static/session-demo.json')).json())[0].dashboard;
@@ -102,79 +104,13 @@ assert(board('500','auto','').warning);
 assert(board('512 420 521','auto','100').bare);
 assert.equal(board('0 1 1 0 0 512 420 521 0 1 1','auto','100').chips.length,3);
 console.log('BITalino TXT preview and paste controls verified');
-import {DatabaseSync} from 'node:sqlite';
-import {readFileSync} from 'node:fs';
-import {randomBytes} from 'node:crypto';
-const db=new DatabaseSync(':memory:');
-db.exec(readFileSync('drizzle/0000_groq.sql','utf8'));
-const secure={CARE_VAULT_KEY:randomBytes(32).toString('base64'),DB:{prepare(sql){
-  const statement=db.prepare(sql);
-  return {first:()=>statement.get(),run:()=>statement.run(),bind:value=>({run:()=>statement.run(value)})};
-}}};
-const visit=(user,body,from=origin)=>w.fetch(new Request(origin+'/setup',{headers:{...(user?{'oai-authenticated-user-id':user}:{}),origin:from,'content-type':'application/x-www-form-urlencoded'},method:body?'POST':'GET',body}),secure);
-assert.match(await (await visit()).text(),/Sign in with ChatGPT/);
-const pairing=await (await visit('a')).text();
-secure.CARE_OWNER_ID=pairing.match(/<code>([a-f0-9]{24})<\/code>/)[1];
-const dummy='gsk_'+randomUUID();
-assert(!pairing.includes('type="password"'));
-assert.equal((await visit('b')).status,403);
-assert.equal((await visit('b','key='+dummy)).status,403);
-assert.equal((await visit('a','key='+dummy,'https://other.example')).status,403);
-const ownerForm=await visit('a');
-assert.equal(ownerForm.headers.get('referrer-policy'),'same-origin');
-assert.match(ownerForm.headers.get('content-security-policy'),/form-action 'self'/);
-assert.match(await ownerForm.text(),/type="password"/);
-const hiddenOrigin=await visit('a','key='+dummy,'null');
-assert.equal(hiddenOrigin.status,403);
-assert.match(await hiddenOrigin.text(),/Reopen setup/);
-assert.equal(db.prepare('SELECT count(*) AS n FROM groq_config').get().n,0);
-globalThis.fetch=async(url,opts)=>{
- assert.equal(opts.headers.Authorization,'Bearer '+dummy);
- if(url.endsWith('/models'))return Response.json({data:[{id:'whisper-large-v3'},{id:'llama-guard-3'},{id:'llama-3.3-70b-versatile'},{id:'new/chat-model'}]});
- assert.equal(url,'https://api.groq.com/openai/v1/chat/completions');
- const body=JSON.parse(opts.body);
- assert(!opts.body.includes(dummy));
- if(body.max_completion_tokens===128)assert.deepEqual(body.messages,[{role:'user',content:'Reply OK.'}]);
- if(body.model==='llama-3.3-70b-versatile'){assert.equal(body.max_completion_tokens,128);return new Response(null,{status:404});}
- assert.equal(body.model,'new/chat-model');
- return Response.json({choices:[{message:{content:'Test answer'}}]});
-};
-assert.equal((await visit('a','key='+dummy)).status,303);
-assert(!db.prepare('SELECT sealed FROM groq_config').get().sealed.includes(dummy));
-const activePage=await (await visit('a')).text();
-assert(activePage.includes('Connected')&&!activePage.includes(dummy));
-assert.equal((await (await post('Help',true,secure)).json()).bot_response,'Test answer');
-for(const status of [401,402,403,404,429,500]){
- globalThis.fetch=async()=>new Response(dummy,{status});
- const html=await (await visit('a','key='+dummy)).text();
- assert(html.includes(String(status))&&!html.includes(dummy));
-}
-globalThis.fetch=async()=>new Response(null,{status:401});
-assert.equal((await visit('a','key=gsk_'+randomUUID())).status,400);
-assert.equal((await visit('b','remove=yes')).status,403);
-assert.match(await (await visit('a')).text(),/Connected/);
-assert.equal((await visit('a','remove=yes')).status,303);
-assert.equal((await post('Help',true,secure)).status,503);
-console.log('Pairing, authorization, encryption, chat, replacement and disconnect passed');
-for (const user of ['a','b']){
- const r=await w.fetch(new Request(origin+'/chat/status',{headers:{'oai-authenticated-user-id':user}}),secure);
- const result=await r.json();
- assert.equal(result.configured,false);
- assert.equal(!!result.owner,user==='a');
-}
-
-globalThis.fetch=async url=>url.endsWith('/models')?Response.json({data:[{id:'whisper-large-v3'}]}):Response.json({});
-assert.match(await (await visit('a','key='+dummy)).text(),/no compatible/);
-globalThis.fetch=async(url,opts)=>{
- if(url.endsWith('/models'))return new Response(null,{status:403});
- const body=JSON.parse(opts.body);
- assert.equal(body.model,'openai/gpt-oss-20b');
- assert.equal(body.reasoning_effort,'low');
+assert.equal((await post('sk-'+randomUUID())).status,400);
+assert.equal((await w.fetch(new Request(origin+'/setup',{method:'POST'}),env)).status,405);
+globalThis.fetch=async(url,options)=>{
+ assert.equal(JSON.parse(options.body).model,'custom-model');
  return Response.json({choices:[{message:{content:'OK'}}]});
 };
-assert.equal((await visit('a','key='+dummy)).status,303);
-assert.equal((await (await post('Help',true,secure)).json()).bot_response,'OK');
-console.log('Model discovery, encrypted selection and restricted catalog fallback passed');
+assert.equal((await (await post('Help',true,{...env,OPENAI_MODEL:'custom-model'})).json()).bot_response,'OK');
 const localSource=await (await read('/static/local.js')).text();
 const makeNode=localName=>({localName,children:[],append(...nodes){this.children.push(...nodes)}});
 const nodes={chatLog:makeNode('div'),chatIntro:{},careHelp:{open:true}};
