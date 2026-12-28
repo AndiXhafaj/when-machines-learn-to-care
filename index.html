@@ -1399,6 +1399,12 @@
 
     <!-- UPLOAD PANEL -->
     <div class="ipanel" id="panelUpload" style="flex-direction:column;align-items:stretch">
+      <div class="profile-entry">
+        <div><label for="uploadPerson">Your name or nickname</label>
+        <small id="personHelp">Use the same name to compare sessions. All files in this batch belong to one person.</small></div>
+        <div><input id="uploadPerson" type="text" required maxlength="48" autocomplete="off" placeholder="e.g. Ardi" aria-describedby="personHelp personError">
+        <small id="personError" role="alert"></small></div>
+      </div>
       <div class="bi-heading">
         <div><span class="bi-kicker">PLUX · OpenSignals</span><h3>BITalino TXT import</h3></div>
         <div class="bi-switch" role="group" aria-label="How to import">
@@ -3328,8 +3334,27 @@ document.getElementById('analyzeBtn').addEventListener('click', async()=>{
 });
 
 // ═══ FILE UPLOAD ANALYSIS ══════════════════════════════════
+const demoRecordings = new WeakSet();
+const nameField = document.getElementById('uploadPerson');
+const nameError = document.getElementById('personError');
+nameField.addEventListener('input',()=>{
+  nameError.textContent='';
+  nameField.removeAttribute('aria-invalid');
+});
 uploadBtn.addEventListener('click', async()=>{
   if(!selectedFiles.length) return;
+  const demoBatch = selectedFiles.every(file=>demoRecordings.has(file));
+  if(!demoBatch && selectedFiles.some(file=>demoRecordings.has(file))){
+    window.bitImport.alertUser('Remove the sample files before analyzing your own recordings.');
+    return;
+  }
+  const person = demoBatch ? 'synthetic' : nameField.value.trim().replace(/\s+/g,' ');
+  if(!demoBatch && (!/^[\p{L}\p{N}][\p{L}\p{M}\p{N} ._’'-]{0,47}$/u.test(person) || person.toLowerCase()==='synthetic')){
+    nameError.textContent=person?'Use a different nickname starting with a letter or number.':'Enter your name or nickname to start analysis.';
+    nameField.setAttribute('aria-invalid','true');
+    nameField.focus();
+    return;
+  }
   const rate=document.getElementById('biRate');
   if(!document.getElementById('biRaw').hidden&&!rate.value){
     window.bitImport.alertUser('Choose the original sampling rate for the rows without a header.');
@@ -3341,6 +3366,7 @@ uploadBtn.addEventListener('click', async()=>{
   uploadBtn.disabled=true;
 
   const form=new FormData();
+  form.append('person',person);
   form.append('layout',document.getElementById('uploadLayout').value);
   form.append('raw_rate',document.getElementById('biRate').value);
   selectedFiles.forEach(f=>form.append('files',f));
@@ -3349,8 +3375,7 @@ uploadBtn.addEventListener('click', async()=>{
   const sport=document.getElementById('uploadSport').value.trim();
   if(age) {
     form.append('age', age);
-    const firstPerson = selectedFiles[0]?.name?.split('_')[0]?.toLowerCase();
-    if (firstPerson) savePatternProfile(firstPerson, age);
+    savePatternProfile(person.toLowerCase(), age);
   }
   if(gender) form.append('gender',gender);
   if(sport) form.append('sport',sport);

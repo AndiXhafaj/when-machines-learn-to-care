@@ -1,3 +1,12 @@
+.profile-entry{display:grid;grid-template-columns:1fr minmax(200px,38%);align-items:center;gap:16px;padding:16px;background:#0b2134;border:1px solid #214761;border-radius:14px}
+.profile-entry label{font:650 17px/1.35 system-ui;color:var(--text)}
+.profile-entry small{display:block;margin-top:4px;color:#aec8df;line-height:1.5}
+#uploadPerson{box-sizing:border-box;width:100%;border:1px solid #42637b;border-radius:10px;background:#071423;color:#eefaff;font:16px system-ui;padding:12px}
+#uploadPerson:focus{outline:2px solid #55e8ce;outline-offset:2px}
+#uploadPerson[aria-invalid=true]{border-color:#ff939f}
+#personError{color:#ffabb5}
+#personError:empty{display:none}
+@media(max-width:620px){.profile-entry{grid-template-columns:1fr;gap:10px}}
 #panelUpload [hidden]{display:none!important}
 #panelUpload.ipanel.on{flex-wrap:nowrap}
 .bi-heading,.bi-line,.bi-switch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}

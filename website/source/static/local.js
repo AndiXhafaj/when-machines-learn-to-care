@@ -60,7 +60,9 @@ async function runSample(){
     const response=await fetch('/static/training.gz');
     const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
     const data=await new Response(stream).json();
-    el('uploadLayout').value='auto';selectedFiles=[];addFiles(Object.entries(data).map(([name,contents])=>new File([contents],name)));
+    el('uploadLayout').value='auto';selectedFiles=[];
+    const samples=Object.entries(data).map(([name,contents])=>new File([contents],name));
+    samples.forEach(file=>demoRecordings.add(file));addFiles(samples);
     el('uploadActivity').value='rest';el('uploadAge').value='25';
     el('uploadSport').value='';el('uploadGender').value='';
     el('uploadBtn').click();

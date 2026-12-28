@@ -176,6 +176,7 @@
           if(!confirm('The file list contains a different source. Replace that list to keep simulated and real recordings separate?'))return;
           selectedFiles=[];
         }
+        if(capture.simulation)demoRecordings.add(file);
         if(!selectedFiles.some(f=>f.name===file.name))addFiles([file]);
         document.getElementById('uploadLayout').value='auto';
         switchSection('analyze');

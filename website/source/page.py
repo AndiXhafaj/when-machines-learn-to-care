@@ -38,7 +38,7 @@ sub('<!-- ══ ACCOUNT SIGN-IN','<!-- ══ CHATBOT FAB', '''<dialog id="priv
 <details id="careHelp"><summary>Quick answers · on this device</summary>
 <div class="careTips">
 <details><summary>How do I import a recording?</summary>
-<p>Open Analyze Sessions. Choose Upload TXT or Paste TXT and keep all three OpenSignals header lines. For pasted text, press Add pasted TXT. Check the preview and choose Analyze files. If you pasted numeric rows only, select the original sample rate.</p></details>
+<p>Open Analyze Sessions and enter your name or nickname. Choose Upload TXT or Paste TXT and keep all three OpenSignals header lines. For pasted text, press Add pasted TXT. Check the preview and choose Analyze files. If you pasted numeric rows only, select the original sample rate.</p></details>
 <details><summary>Which channel is my EEG?</summary>
 <p>The default setup uses A1 for ECG, A2 for EDA and A3 for EEG. Check the wiring and OpenSignals labels first. If only the forehead sensor was connected to A3, choose EEG only · A3 in Signal layout.</p></details>
 <details><summary>Why does a signal say “Raw only”?</summary>
@@ -98,7 +98,7 @@ s=s.replace('  checkAccountSession();',"""  bindPatternNameAgeFields();loadDaily
   if(location.hash==='#dashboard')el('dashboardExample').click();""")
 s=s.replace('  currentSection = section;',"""  currentSection = section;
   history.replaceState(null,'','#'+section);""")
-s=s.replace('  setLoading(true);',"""  if(!selectedFiles.every(f=>f.name.startsWith('synthetic_')) && !confirm('I have permission to analyze these recordings and save derived results and file names in this browser.'))return;
+s=s.replace('  setLoading(true);',"""  if(!demoBatch && !confirm('I have permission to analyze these recordings and save derived results and file names in this browser.'))return;
   setLoading(true);""")
 s=s.replace("    uploadBtn.disabled=false;", """    uploadBtn.disabled=false;
     if(el('sysTxt').textContent==='Processing…')el('sysTxt').textContent='Local analysis';""")

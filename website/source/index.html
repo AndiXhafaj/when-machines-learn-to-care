@@ -1108,7 +1108,7 @@
 <details id="careHelp"><summary>Quick answers · on this device</summary>
 <div class="careTips">
 <details><summary>How do I import a recording?</summary>
-<p>Open Analyze Sessions. Choose Upload TXT or Paste TXT and keep all three OpenSignals header lines. For pasted text, press Add pasted TXT. Check the preview and choose Analyze files. If you pasted numeric rows only, select the original sample rate.</p></details>
+<p>Open Analyze Sessions and enter your name or nickname. Choose Upload TXT or Paste TXT and keep all three OpenSignals header lines. For pasted text, press Add pasted TXT. Check the preview and choose Analyze files. If you pasted numeric rows only, select the original sample rate.</p></details>
 <details><summary>Which channel is my EEG?</summary>
 <p>The default setup uses A1 for ECG, A2 for EDA and A3 for EEG. Check the wiring and OpenSignals labels first. If only the forehead sensor was connected to A3, choose EEG only · A3 in Signal layout.</p></details>
 <details><summary>Why does a signal say “Raw only”?</summary>
@@ -1343,6 +1343,12 @@
 
     <!-- UPLOAD PANEL -->
     <div class="ipanel on" id="panelUpload" style="flex-direction:column;align-items:stretch">
+      <div class="profile-entry">
+        <div><label for="uploadPerson">Your name or nickname</label>
+        <small id="personHelp">Use the same name to compare sessions. All files in this batch belong to one person.</small></div>
+        <div><input id="uploadPerson" type="text" required maxlength="48" autocomplete="off" placeholder="e.g. Ardi" aria-describedby="personHelp personError">
+        <small id="personError" role="alert"></small></div>
+      </div>
       <div class="bi-heading">
         <div><span class="bi-kicker">PLUX · OpenSignals</span><h3>BITalino TXT import</h3></div>
         <div class="bi-switch" role="group" aria-label="How to import">
@@ -2788,8 +2794,27 @@ function setLoading(on){
 document.getElementById('downloadReportBtn').addEventListener('click', downloadMedicalReport);
 
 // ═══ FILE UPLOAD ANALYSIS ══════════════════════════════════
+const demoRecordings = new WeakSet();
+const nameField = document.getElementById('uploadPerson');
+const nameError = document.getElementById('personError');
+nameField.addEventListener('input',()=>{
+  nameError.textContent='';
+  nameField.removeAttribute('aria-invalid');
+});
 uploadBtn.addEventListener('click', async()=>{
   if(!selectedFiles.length) return;
+  const demoBatch = selectedFiles.every(file=>demoRecordings.has(file));
+  if(!demoBatch && selectedFiles.some(file=>demoRecordings.has(file))){
+    window.bitImport.alertUser('Remove the sample files before analyzing your own recordings.');
+    return;
+  }
+  const person = demoBatch ? 'synthetic' : nameField.value.trim().replace(/\s+/g,' ');
+  if(!demoBatch && (!/^[\p{L}\p{N}][\p{L}\p{M}\p{N} ._’'-]{0,47}$/u.test(person) || person.toLowerCase()==='synthetic')){
+    nameError.textContent=person?'Use a different nickname starting with a letter or number.':'Enter your name or nickname to start analysis.';
+    nameField.setAttribute('aria-invalid','true');
+    nameField.focus();
+    return;
+  }
   const rate=document.getElementById('biRate');
   if(!document.getElementById('biRaw').hidden&&!rate.value){
     window.bitImport.alertUser('Choose the original sampling rate for the rows without a header.');
@@ -2797,11 +2822,12 @@ uploadBtn.addEventListener('click', async()=>{
     return;
   }
   const activity=document.getElementById('uploadActivity').value.trim();
-  if(!selectedFiles.every(f=>f.name.startsWith('synthetic_')) && !confirm('I have permission to analyze these recordings and save derived results and file names in this browser.'))return;
+  if(!demoBatch && !confirm('I have permission to analyze these recordings and save derived results and file names in this browser.'))return;
   setLoading(true);
   uploadBtn.disabled=true;
 
   const form=new FormData();
+  form.append('person',person);
   form.append('layout',document.getElementById('uploadLayout').value);
   form.append('raw_rate',document.getElementById('biRate').value);
   selectedFiles.forEach(f=>form.append('files',f));
@@ -2810,8 +2836,7 @@ uploadBtn.addEventListener('click', async()=>{
   const sport=document.getElementById('uploadSport').value.trim();
   if(age) {
     form.append('age', age);
-    const firstPerson = selectedFiles[0]?.name?.split('_')[0]?.toLowerCase();
-    if (firstPerson) savePatternProfile(firstPerson, age);
+    savePatternProfile(person.toLowerCase(), age);
   }
   if(gender) form.append('gender',gender);
   if(sport) form.append('sport',sport);

@@ -32,6 +32,13 @@ class UploadSummary(unittest.TestCase):
         self.assertEqual(res.status_code,200,res.data[:200])
         return res.json['reports'][0]
 
+    def test_named_session(self):
+        result=self.upload(recording('other_calm'),person='  Ardi   Çela ')
+        self.assertEqual(result['person'],'ardi çela')
+        self.assertEqual(result['tag'],'calm')
+        for invalid in ('   ', '<script>', 'a'*49):
+            self.assertEqual(self.client.post('/upload',data={'person':invalid,'files':[recording('anon_test')]}).status_code,400)
+
     def test_standalone_measured_without_context(self):
         result=self.upload(recording('anon_test',('ECGBIT','EDABIT','EEGBIT')))
         channels=result['recording_summary']['channels']

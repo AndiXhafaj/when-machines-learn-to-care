@@ -140,3 +140,7 @@ assert.match(logo.headers.get('content-type'),/^image\/svg\+xml/);
 assert((await logo.text()).includes('Medaur'));
 console.log('Medaur identity and logo verified');
 assert(html.includes('Inspired by the Illyrian guardian Medaurus'));
+assert.match(html,/id="uploadPerson"[^>]+required/);
+assert(html.includes("form.append('person',person)"));
+assert(html.includes('nameField.focus()'));
+assert((await (await read('/static/local.js')).text()).includes('demoRecordings.add(file)'));

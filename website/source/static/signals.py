@@ -3766,6 +3766,13 @@ def upload():
     """
     try:
         user_id = int(session["user_id"])
+        # Older API clients omit person and retain filename-based grouping.
+        person = " ".join(request.form.get("person", "").split())
+        if "person" in request.form and (
+            not person or len(person) > 48 or not person[0].isalnum()
+            or any(not (c.isalnum() or c in " ._’'-" or "\u0300" <= c <= "\u036f") for c in person)
+        ):
+            return jsonify({"ok": False, "error": "Enter a valid name or nickname."}), 400
         files = request.files.getlist("files")
         if not files:
             return jsonify({"ok": False, "error": "No files received."}), 400
@@ -3797,6 +3804,8 @@ def upload():
                 try:
                     reports.append(analyze_file(file_path, layout=request.form.get("layout","auto"),
                                                 raw_rate=request.form.get("raw_rate")))
+                    if person:
+                        reports[-1]["person"] = person.lower()
                 except Exception as exc:
                     skipped.append({"file": os.path.basename(file_path), "error": str(exc)})
 
