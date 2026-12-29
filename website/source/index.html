@@ -1209,6 +1209,12 @@
       <p>This research demo cannot diagnose illness or determine mental state. Motion and sensor contact can change readings.</p>
       <a href="/static/mesh-license.txt">MakeHuman model credits</a>
     </details>
+    <section><strong>Account &amp; shared results</strong>
+      <p>The site owner can see your signed-in account email and first and latest visits. Analysis history stays local unless you share a summary from History. Shared readings are linked to your account and stored on the server until withdrawn.</p>
+      <p>Deleting local data or signing out does not remove shared results. Withdraw them here separately.</p>
+      <button id="manageShares" type="button">Manage shared results</button>
+      <div id="myShares" aria-live="polite"></div>
+    </section>
     <section class="pvDelete"><strong>Delete local data</strong>
       <p>Erase analysis history, profile details, goals and baselines for this site in this browser. Reloading also ends this session. Downloads and other devices are unaffected.</p>
       <button type="button" id="eraseData">Delete local data…</button>
@@ -2849,6 +2855,7 @@ async function loadHistory(){
       return;
     }
     renderHistory(data.history, person);
+    if(data.history?.length)enableReportSharing(el('historySection'),data.history);
     refreshPatternNameLists();
   } catch(err) {
     document.getElementById('feedback').innerHTML = `<div class="fb error">⚠ History load failed: ${esc(err.message)}</div>`;
@@ -3599,5 +3606,5 @@ window.addEventListener('DOMContentLoaded', () => {
 <script src="/static/bit-import.js"></script>
 <script src="/static/bitalino.js"></script>
 <script src="/static/live.js"></script>
-<script src="/static/home.js"></script><script src="/static/tour.js"></script></body>
+<script src="/static/home.js"></script><script src="/static/tour.js"></script><script src="/static/sharing.js"></script></body>
 </html>

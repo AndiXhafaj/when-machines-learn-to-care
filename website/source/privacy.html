@@ -20,6 +20,12 @@
       <p>This research demo cannot diagnose illness or determine mental state. Motion and sensor contact can change readings.</p>
       <a href="/static/mesh-license.txt">MakeHuman model credits</a>
     </details>
+    <section><strong>Account &amp; shared results</strong>
+      <p>The site owner can see your signed-in account email and first and latest visits. Analysis history stays local unless you share a summary from History. Shared readings are linked to your account and stored on the server until withdrawn.</p>
+      <p>Deleting local data or signing out does not remove shared results. Withdraw them here separately.</p>
+      <button id="manageShares" type="button">Manage shared results</button>
+      <div id="myShares" aria-live="polite"></div>
+    </section>
     <section class="pvDelete"><strong>Delete local data</strong>
       <p>Erase analysis history, profile details, goals and baselines for this site in this browser. Reloading also ends this session. Downloads and other devices are unaffected.</p>
       <button type="button" id="eraseData">Delete local data…</button>

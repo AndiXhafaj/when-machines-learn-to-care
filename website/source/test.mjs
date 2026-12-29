@@ -204,3 +204,54 @@ for(const member of [false,true]){
 }
 assert.equal((await w.fetch(new Request(origin+'/login',{method:'POST'}),{})).status,405);
 console.log('Hosted login, guest access and signed-in view verified');
+
+// In-memory equivalent of the hosted D1 binding, with synthetic identities only.
+{
+ const {DatabaseSync}=await import('node:sqlite');
+ const {readFileSync}=await import('node:fs');
+ const {createHash}=await import('node:crypto');
+ const hash=value=>createHash('sha256').update(value).digest('hex');
+ const database=new DatabaseSync(':memory:');
+ database.exec(readFileSync('drizzle/0001_admin.sql','utf8'));
+ const password=randomUUID();
+ const env={CARE_OWNER_ID:hash('care-groq-setup-v1/owner').slice(0,24),CARE_ADMIN_DIGEST:hash(password),
+   DB:{prepare(sql){
+     const stmt=database.prepare(sql);
+     function bound(...args){return {bind:bound,first:()=>stmt.get(...args),all:()=>({results:stmt.all(...args)}),run:()=>({meta:stmt.run(...args)})}}
+     return bound();
+   }}};
+ const call=(path,user,data,from=origin)=>w.fetch(new Request(origin+path,{
+   method:data?'POST':'GET',headers:{origin:from,'content-type':'application/json',...(user?{'oai-authenticated-user-id':user,'oai-authenticated-user-email':user+'@example.invalid'}:{})},
+   body:data?JSON.stringify(data):undefined}),env);
+ assert.equal((await call('/admin')).status,302);
+ assert.equal((await call('/admin.html','owner')).status,404);
+ assert.equal((await call('/admin','visitor')).status,403);
+ assert.equal((await call('/admin','owner')).status,200);
+ for(const user of ['one','two','one'])await call('/',user);
+ assert.equal((await call('/admin/unlock','one',{password})).status,403);
+ assert.equal((await call('/admin/unlock','owner',{password},'https://other.invalid')).status,403);
+ assert.equal((await call('/admin/unlock','owner',{password:'wrong'})).status,403);
+ const {token}=await (await call('/admin/unlock','owner',{password})).json();
+ assert(token);
+ const report={action:'share',summary:{heart_rate:73,alpha:24,file_name:'omit',message:'omit'},member:1};
+ assert.equal((await call('/sharing','one',report)).status,400);
+ report.consent=true;
+ const shared=await (await call('/sharing','one',report)).json();
+ assert.equal(shared.items.length,1);
+ assert.equal((await call('/sharing','two',report)).status,400);
+ const remove={action:'remove',key:shared.items[0].digest};
+ await call('/sharing','two',remove);
+ assert.equal((await call('/admin/data','two',{token})).status,403);
+ const result=await (await call('/admin/data','owner',{token})).json();
+ assert.deepEqual(result.totals,{members:2,shared:1});
+ assert.equal(result.items.find(r=>r.id===1).shares,1);
+ const history=await (await call('/admin/data','owner',{action:'history',member:1,token})).json();
+ assert.deepEqual(JSON.parse(history.items[0].summary),{heart_rate:73,alpha:24});
+ assert.equal((await (await call('/sharing','one',remove)).json()).items.length,0);
+ await call('/admin/data','owner',{action:'lock',token});
+ assert.equal((await call('/admin/data','owner',{token})).status,403);
+ for(let i=0;i<5;i++)await call('/admin/unlock','owner',{password:'wrong'});
+ assert.equal((await call('/admin/unlock','owner',{password})).status,429);
+ database.close();
+ console.log('Owner checks, lockout, sharing consent, data minimization and withdrawal verified');
+}

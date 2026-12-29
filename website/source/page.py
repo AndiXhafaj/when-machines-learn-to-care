@@ -104,7 +104,7 @@ s=s.replace('<body>',"""<body class="landing">
 <script>if(/^#(analyze|live|lab|sports|patterns|dashboard)$/.test(location.hash))document.body.classList.remove('landing')</script>
 """+home)
 s=s.replace('<div class="sys-pill">','''<a class="siteAccount" href="/login"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Log in</span></a><button id="launchBack" type="button"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v10h-6v-7H9v7H3Z"/></svg>Home</button><div class="sys-pill">''',1)
-s=s.replace('</body>','<script src="/static/home.js"></script><script src="/static/tour.js"></script></body>')
+s=s.replace('</body>','<script src="/static/home.js"></script><script src="/static/tour.js"></script><script src="/static/sharing.js"></script></body>')
 for i,(ident,label) in enumerate(zip(['Analyze','Live','Lab','Sports','Patterns'],['Analyze','Live','Experiment','Sports','Patterns'])):
  icon=re.findall(r'data-mode="\w+">(<svg.*?</svg>)',home)[i]
  s=s.replace('id="section'+ident+'"','data-short="'+label+'" aria-label="'+label+'" id="section'+ident+'"',1)
@@ -114,5 +114,7 @@ s=s.replace('üèÉ Sports pattern analysis','Sports pattern analysis').replace('
 s=s.replace('localStorage.getItem(PATTERN_PROFILE_KEY)', 'carePrivacy.profiles.getItem(PATTERN_PROFILE_KEY)').replace('localStorage.setItem(PATTERN_PROFILE_KEY','carePrivacy.profiles.setItem(PATTERN_PROFILE_KEY')
 s=s.replace('</head>','<link rel="stylesheet" href="/static/privacy.css"></head>')
 s=s.replace('<script src="/static/local.js">','<script src="/static/privacy.js"></script><script src="/static/local.js">')
+s=s.replace('    renderHistory(data.history, person);',"""    renderHistory(data.history, person);
+    if(data.history?.length)enableReportSharing(el('historySection'),data.history);""")
 assert '{{' not in s and '{%' not in s
 Path('source/index.html').write_text(s)

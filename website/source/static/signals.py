@@ -565,7 +565,7 @@ def get_history(limit: int = 50, person: Optional[str] = None, user_id: Optional
             SELECT ar.session_id, s.timestamp, ar.person, ar.file_name, ar.status, ar.confidence,
                    ar.heart_rate, ar.rmssd, ar.sdnn, ar.mean_eda, ar.scr_per_min,
                    ar.recording_timestamp, ar.recording_duration_seconds, ar.activity, ar.sport,
-                   ar.ecg_score, ar.eda_score, ar.interpretation, ar.tag, ar.decision_score
+                   ar.ecg_score, ar.eda_score, ar.interpretation, ar.tag, ar.decision_score, ar.fingerprint_json
             FROM analysis_result AS ar
             JOIN analysis_session AS s ON ar.session_id = s.session_id
             WHERE ar.person = ? AND ar.user_id = ?
@@ -577,7 +577,7 @@ def get_history(limit: int = 50, person: Optional[str] = None, user_id: Optional
             SELECT ar.session_id, s.timestamp, ar.person, ar.file_name, ar.status, ar.confidence,
                    ar.heart_rate, ar.rmssd, ar.sdnn, ar.mean_eda, ar.scr_per_min,
                    ar.recording_timestamp, ar.recording_duration_seconds, ar.activity, ar.sport,
-                   ar.ecg_score, ar.eda_score, ar.interpretation, ar.tag, ar.decision_score
+                   ar.ecg_score, ar.eda_score, ar.interpretation, ar.tag, ar.decision_score, ar.fingerprint_json
             FROM analysis_result AS ar
             JOIN analysis_session AS s ON ar.session_id = s.session_id
             WHERE ar.user_id = ?
@@ -623,6 +623,7 @@ def get_history(limit: int = 50, person: Optional[str] = None, user_id: Optional
             ),
             "tag": row[18],
             "decision_score": row[19],
+            "eeg_bands": (json.loads(row[20] or 'null') or {}).get('channels', {}).get('eeg', {}).get('values', {}),
         })
     
     return results

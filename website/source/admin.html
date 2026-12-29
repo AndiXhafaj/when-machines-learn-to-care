@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Owner dashboard · Medaur</title><link rel="stylesheet" href="/static/admin.css"><script src="/static/admin-ui.js" defer></script></head>
+<body><main><header><a href="/">← Home</a><button id="lock" hidden>Lock now</button></header>
+<small>MEDAUR · OWNER ACCESS</small><h1>Admin dashboard</h1>
+<form id="gate" method="post" action="/admin/unlock">
+<label for="pass">Admin password</label><input required type="password" maxlength="128" id="pass" autocomplete="current-password"><button>Unlock for 10 minutes</button>
+</form>
+<p id="message" role="status"></p>
+<section hidden id="directory"><div id="counts"></div>
+<h2>Signed-in users</h2><p>Visits since the directory launched. Select an account to see the results they chose to share.</p>
+<div id="people"></div><nav><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></nav>
+</section>
+<dialog id="detail"><button id="closeDetail">Close</button><h2 id="who"></h2><div id="records"></div></dialog>
+</main></body></html>

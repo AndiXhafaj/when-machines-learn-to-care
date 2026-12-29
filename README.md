@@ -39,6 +39,16 @@ Open **Log in** or visit [the account page](https://when-machines-learn-to-care.
 
 Guest analysis remains available. Sign-in enables access to configured AI chat and does not sync or isolate the browser's local analysis history. Use separate browser profiles on shared computers. Sign in before starting a session to avoid losing unsaved work.
 
+## Owner dashboard and shared results
+
+The hosted [admin page](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/admin) requires the approved Sites owner identity and a separate generated password. Five failed attempts block further attempts for the rest of the ten-minute window. The dashboard locks after ten minutes. Use **Lock now** before leaving a shared computer.
+
+Signed-in homepage and account page visits update a directory with account email and first and latest visit times. It cannot list historical visitors from before the feature launched. Guests are excluded. Select a member to see their voluntarily shared summaries. These are user-submitted measurements and may be inaccurate.
+
+- Under History, select **Review & share with owner** and check the account and measurements before confirming. Each account can share up to 100 distinct summaries. The server keeps the shared values and sharing time until withdrawn. Raw files, filenames, free text, nicknames and conversations are excluded.
+- Use **Privacy & data → Manage shared results** to withdraw a summary. Clearing local history does not delete server copies. Withdrawal cannot recall information the owner has already seen.
+- Hosting requires the D1 binding `DB`, migrations under `website/drizzle`, trusted Sites identity headers and the server secrets `CARE_OWNER_ID` (the existing approved owner pairing ID) and `CARE_ADMIN_DIGEST` (hex SHA-256 of a machine-generated random password with at least 192 bits of entropy). Never use a human-chosen password with this verifier. Rotate by provisioning a fresh random password and replacing the digest, then redeploying. Never commit the password or digest. The local dev server lacks trusted identity and production storage.
+
 ## Run the website locally
 
 Install Node.js 24. From the repository root run

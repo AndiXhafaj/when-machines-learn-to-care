@@ -3,7 +3,7 @@ function openAIKey(env){
   if(!key||/[^!-~]/.test(key)||env.OPENAI_MODEL?.includes(key))return '';
   return key;
 }
-// Only the chat handler runs remotely. The asset map contains no configuration.
+// Signal analysis stays local. Account, sharing and chat handlers run on the server.
 const reply=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store'}});
 const fail=(error,status)=>reply({ok:false,error},status);
 async function chat(req,env,path){
@@ -49,6 +49,8 @@ export default {
   async fetch(request,env){
     const path=new URL(request.url).pathname;
     try{
+      if(['/admin','/admin/unlock','/admin/data','/sharing'].includes(path))return await adminRoute(request,env,path);
+      if(path==='/admin.html')return fail('Not found.',404);
       if(path==='/setup'&&request.method==='GET')return Response.redirect(new URL('/',request.url),302);
       if(path==='/chat'||path==='/chat/status')return await chat(request,env,path);
     }catch{return fail('Secure configuration unavailable. Please try again.',503)}
@@ -56,7 +58,10 @@ export default {
     const route=path==='/'?'/index.html':path==='/login'?'/login.html':path;
     if(route==='/login.html'||route==='/index.html'){
       const signedIn=!!request.headers.get('oai-authenticated-user-id');
+      if(signedIn&&request.method==='GET')await registerVisit(request,env).catch(()=>{});
+      const owner=route==='/login.html'&&await ownerAccess(request.headers.get('oai-authenticated-user-id'),env);
       const html=assets[route][2]
+        .replace('<!--OWNER-->',owner?'<a href="/admin" class="secondary">Admin dashboard</a>':'')
         .replace('__GUEST__',signedIn?'hidden':'')
         .replace('__MEMBER__',signedIn?'':'hidden')
         .replaceAll('<span>Log in</span>',signedIn?'<span>Account</span>':'<span>Log in</span>');
