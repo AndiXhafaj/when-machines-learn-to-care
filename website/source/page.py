@@ -114,7 +114,7 @@ s=s.replace('<body>',"""<body class="landing">
 <script>if(/^#(analyze|live|lab|sports|patterns|dashboard)$/.test(location.hash))document.body.classList.remove('landing')</script>
 """+home)
 s=s.replace('<div class="sys-pill">','''<button id="launchBack" type="button"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v10h-6v-7H9v7H3Z"/></svg>Home</button><div class="sys-pill">''',1)
-s=s.replace('</body>','<script src="/static/home.js"></script></body>')
+s=s.replace('</body>','<script src="/static/home.js"></script><script src="/static/tour.js"></script></body>')
 for i,(ident,label) in enumerate(zip(['Analyze','Live','Lab','Sports','Patterns'],['Analyze','Live','Experiment','Sports','Patterns'])):
  icon=re.findall(r'data-mode="\w+">(<svg.*?</svg>)',home)[i]
  s=s.replace('id="section'+ident+'"','data-short="'+label+'" aria-label="'+label+'" id="section'+ident+'"',1)

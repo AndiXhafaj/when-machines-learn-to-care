@@ -138,3 +138,50 @@ dialog.infoPanel::backdrop{backdrop-filter:blur(12px);background:#020915af}
 @media(prefers-reduced-motion:reduce){
  #launch button,.page .section-btn,#launchBack{transition:none}
 }
+
+/* Scroll-driven mode tour */
+body:not(.landing) #explore{display:none}
+#launch:after{background:linear-gradient(transparent 76%,#02102366 88%,#031020)}
+#launch footer{bottom:.4%}
+#launch #exploreDown{padding:9px 20px;font-size:14px;color:#dcfcff}
+#exploreDown span{display:inline-block;margin-left:6px;color:#7dffe5}
+#explore{position:relative;display:grid;isolation:isolate;background:linear-gradient(#031020,#020916 16%,#04172a 88%,#00131e);color:#f1faff}
+#explore .orbit,#explore .tour{grid-area:1/1;min-width:0}
+.orbit{position:sticky;align-self:start;top:0;height:100svh;display:grid;place-items:center end;padding-right:6vw;pointer-events:none;background:radial-gradient(ellipse 45% 58% at 70% 50%,#07405b90,transparent),radial-gradient(ellipse 32% 48% at 91% 80%,#07596159,transparent)}
+.orbit canvas{width:min(49vw,79svh);aspect-ratio:1;height:auto}
+.tour{z-index:1}
+.tour article{min-height:max(520px,100svh);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:44px 52% 44px 9%;transform-origin:left center}
+.tour small{font:600 13px/1.5 var(--fm);color:#62efda;letter-spacing:.13em;text-transform:uppercase}
+.tour h2{font:600 clamp(44px,6.4vw,106px)/.99 system-ui;letter-spacing:-.055em;margin:22px 0;background:linear-gradient(115deg,#fff 22%,#8adbff);background-clip:text;color:transparent}
+.tour p{max-width:420px;color:#b7cfe1;line-height:1.6;font-size:clamp(16px,1.4vw,20px)}
+#explore button{cursor:pointer;font:600 15px system-ui;border:0}
+.tour button{margin-top:30px;padding:15px 24px;border-radius:40px;color:#021727;background:linear-gradient(110deg,#72f8d6,#7ddaff);box-shadow:0 8px 38px #38d8e229}
+.tour button:after{content:'';display:inline-block;width:7px;height:7px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);margin-left:14px}
+.tour button:hover{box-shadow:0 5px 40px #33e1cc66}
+.tourControls{position:fixed;z-index:2;inset:0;pointer-events:none;visibility:hidden}
+#explore.inView .tourControls{visibility:visible}
+.tourControls button{pointer-events:auto;color:#caf3ff;background:none}
+#tourTop{position:absolute;top:4%;left:5%;background:#071b30bb;border:1px solid #87e5ff42!important;border-radius:32px;padding:10px 18px}
+.tourControls nav{position:absolute;right:2%;top:50%;transform:translateY(-50%);display:grid}
+.tourControls nav button{width:40px;height:40px;display:grid;place-items:center}
+.tourControls nav button:before{content:'';width:8px;height:8px;border:1px solid #93e2f2;border-radius:50%}
+.tourControls nav button:is(:hover,[aria-current=true]):before{background:#67ffdf;box-shadow:0 0 16px #54e8fc;transform:scale(1.35)}
+#explore :focus-visible{outline:3px solid white;outline-offset:4px}
+@media(max-width:760px){
+ .orbit{height:46svh;padding:0;place-items:center;z-index:2;background:radial-gradient(ellipse at center,#093651,transparent 70%),linear-gradient(#021021 80%,transparent)}
+ .orbit canvas{width:min(81vw,44svh)}
+ .tour article{min-height:max(100svh,630px);padding:45svh 11% 6svh 7%;justify-content:center}
+ .tour h2{font-size:clamp(36px,6svh,64px);margin:12px 0}
+ .tour h2 br{display:none}
+ .tour p{font-size:15px}.tour small{font-size:11px}
+ .tour button{margin-top:18px;padding:12px 18px}
+ .tourControls nav{right:0;top:68%}
+ #tourTop{top:2%;left:3%;font-size:13px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ #exploreDown span{animation:hint 1.2s ease-in-out infinite alternate}
+ @keyframes hint{to{transform:translateY(4px)}}
+ .tourControls nav button:before{transition:.3s}
+}
+
+html:has(body.landing){overscroll-behavior-y:contain}

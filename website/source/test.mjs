@@ -153,3 +153,7 @@ for(const mode of ['analyze','live','lab','sports','patterns'])assert(html.inclu
 assert(html.includes('id="launchDrop"') && html.includes('id="launchBack"'));
 assert.equal((await read('/static/phone.webp')).status,404);
 assert(html.includes('class="ribbon"'));
+const tourModes=Array.from(html.matchAll(/data-open="(\w+)"/g),match=>match[1]);
+assert.deepEqual(tourModes,['analyze','live','lab','sports','patterns']);
+assert(html.includes('id="exploreDown"'));
+assert.equal((await read('/static/tour.js')).status,200);

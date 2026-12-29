@@ -55,7 +55,7 @@
   </button>
   <div class="launchCopy">
     <h1 id="launchTitle">Read your <span>BITalino</span><br>recording</h1>
-    <p>Free. Nothing to install.</p>
+    <p>Free research demo. Nothing to install.</p>
     <button id="launchDemo"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8Z"/></svg>Try instant demo</button>
   </div>
   <nav aria-label="Choose a mode">
@@ -65,5 +65,36 @@
     <button data-mode="sports"><svg viewBox="0 0 24 24"><circle cx="16" cy="4" r="2"/><path d="m4 10 5-4 6 3 2 3h5M13 8l-4 6 5 2 1 6M2 20h4l3-4"/></svg>Sports<span> Patterns</span></button>
     <button data-mode="patterns"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="8.5"/><path d="m17 17 5 5M5 12l3-3 3 3 4-5"/></svg>Pattern<span> Analysis</span></button>
   </nav>
-  <footer>Research demo only</footer>
+  <footer><button id="exploreDown" aria-controls="explore">Scroll to explore <span aria-hidden="true">↓</span></button></footer>
 </main>
+<section id="explore" aria-label="Explore all five modes">
+  <div class="orbit" aria-hidden="true"><canvas></canvas></div>
+  <div class="tour">
+    <article data-open="analyze">
+      <small>01 / 05 · Recordings</small><h2>Analyze <br>sessions</h2>
+      <p>Upload or paste a BITalino recording. Follow your heartbeat, skin conductance and brain waves on one timeline.</p>
+      <button>Analyze a recording</button>
+    </article>
+    <article data-open="live">
+      <small>02 / 05 · Real time</small><h2>Live <br>BITalino</h2>
+      <p>Watch signals arrive from your board in real time. Try the simulator to see the 3D sensor map without a device.</p>
+      <button>Open live monitor</button>
+    </article>
+    <article data-open="lab">
+      <small>03 / 05 · Guided tasks</small><h2>Experiment <br>mode</h2>
+      <p>Try a timed task, then replay your recording on a 3D body to see what changed between rest and activity.</p>
+      <button>Choose a task</button>
+    </article>
+    <article data-open="sports">
+      <small>04 / 05 · Training</small><h2>Sports <br>patterns</h2>
+      <p>Compare sessions from the same sport and see how your measurements varied across workouts.</p>
+      <button>Compare workouts</button>
+    </article>
+    <article data-open="patterns">
+      <small>05 / 05 · Personal history</small><h2>Pattern <br>analysis</h2>
+      <p>Explore your saved sessions over time. See which measurements stayed close to your usual range and which stood out.</p>
+      <button>Explore my history</button>
+    </article>
+  </div>
+  <div class="tourControls"><button id="tourTop">↑ Home</button><nav aria-label="Jump to an option"></nav></div>
+</section>
