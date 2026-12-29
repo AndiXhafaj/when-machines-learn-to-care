@@ -1081,8 +1081,35 @@
   <link rel="stylesheet" href="/static/lab.css">
   <link rel="stylesheet" href="/static/live.css">
   <link rel="stylesheet" href="/static/bit-import.css">
-<link rel="stylesheet" href="/static/public.css"></head>
-<body>
+<link rel="stylesheet" href="/static/public.css"><link rel="stylesheet" href="/static/home.css"></head>
+<body class="landing">
+<script>if(/^#(analyze|live|lab|sports|patterns|dashboard)$/.test(location.hash))document.body.classList.remove('landing')</script>
+<main id="launch" aria-labelledby="launchTitle">
+  <header>
+    <div class="launchBrand"><img alt="" width="44" height="44" src="/static/care-logo.png"><span>When Machines Learn to Care</span></div>
+    <button class="launchPrivacy" onclick="el('privacySecurityDialog').showModal()" aria-label="Privacy &amp; data"><svg viewBox="0 0 24 24"><path d="M12 2 3.5 5v6c0 5 4 9 8.5 11 4.5-2 8.5-6 8.5-11V5Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>Privacy &amp; data</span></button>
+    <button class="launchAsk" onclick="openChatbot()"><img alt="" src="/static/medaur.svg" width="27" height="27">Ask Medaur</button>
+  </header>
+  <button id="launchDrop" type="button">
+    <svg viewBox="0 0 60 42"><rect x="2" y="2" width="56" height="38" rx="8" opacity=".55"/><path d="M8 22h9l6-13 9 24 6-18 4 7h10"/></svg>
+    <span>Drop a BITalino .txt file or <b>click to browse</b></span>
+    <small>Keep the OpenSignals header. We’ll read the board, sampling rate and channels.</small>
+  </button>
+  <div class="launchCopy">
+    <h1 id="launchTitle">Read your<br>BITalino<br>recording</h1>
+    <p>Free. Nothing to install.</p>
+    <button id="launchDemo"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8Z"/></svg>Try instant demo</button>
+  </div>
+  <nav aria-label="Choose a mode">
+    <button data-mode="analyze"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>Analyze<span> Sessions</span></button>
+    <button data-mode="live"><svg viewBox="0 0 24 24"><path d="M1 12h5l3-9 6 18 3-9h5"/></svg>Live<span> BITalino</span></button>
+    <button data-mode="lab"><svg viewBox="0 0 24 24"><path d="M8 2h8m-6 0v7L3 19q-1 3 2 3h14q3 0 2-3L14 9V2M7 14h10"/></svg>Experiment<span> Mode</span></button>
+    <button data-mode="sports"><svg viewBox="0 0 24 24"><circle cx="16" cy="4" r="2"/><path d="m4 10 5-4 6 3 2 3h5M13 8l-4 6 5 2 1 6M2 20h4l3-4"/></svg>Sports<span> Patterns</span></button>
+    <button data-mode="patterns"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="8.5"/><path d="m17 17 5 5M5 12l3-3 3 3 4-5"/></svg>Pattern<span> Analysis</span></button>
+  </nav>
+  <footer>Research demo only</footer>
+</main>
+
 
 <dialog id="privacySecurityDialog" class="infoPanel">
 <button onclick="this.closest('dialog').close()" class="joke-another" style="float:right">Close</button>
@@ -1153,7 +1180,7 @@
           </div>
         </div>
       </div>
-      <div class="sys-pill">
+      <button id="launchBack" type="button"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v10h-6v-7H9v7H3Z"/></svg>Home</button><div class="sys-pill">
         <div class="sys-dot" id="sysDot"></div>
         <span id="sysTxt">Local analysis</span>
       </div>
@@ -1164,29 +1191,29 @@
   <p id="storageIssue" class="validation-notice" hidden>History could not be saved. Keep one analysis tab open and enable site storage.</p>
   <!-- ══ MAIN MENU ══ -->
   <nav class="section-menu" aria-label="Main menu">
-    <button type="button" class="section-btn on" id="sectionAnalyze" onclick="switchSection('analyze')">
+    <button type="button" class="section-btn on" data-short="Analyze" aria-label="Analyze" id="sectionAnalyze" onclick="switchSection('analyze')"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>
       <span class="section-icon">📊</span>
       <span>
         <span class="section-label">Analyze Sessions</span>
         <span class="section-desc">OpenSignals · ECG, EDA and EEG</span>
       </span>
     </button>
-    <button type="button" class="section-btn" id="sectionLive" onclick="switchSection('live')">
+    <button type="button" class="section-btn" data-short="Live" aria-label="Live" id="sectionLive" onclick="switchSection('live')"><svg viewBox="0 0 24 24"><path d="M1 12h5l3-9 6 18 3-9h5"/></svg>
       <svg class="section-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5de6c6" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M1 12h5l3-9 5 18 3-9h6"/></svg>
       <span><span class="section-label">Live BITalino</span><span class="section-desc">Connect board · 3D monitor</span></span>
     </button>
-    <button type="button" class="section-btn" id="sectionLab" onclick="switchSection('lab')">
+    <button type="button" class="section-btn" data-short="Experiment" aria-label="Experiment" id="sectionLab" onclick="switchSection('lab')"><svg viewBox="0 0 24 24"><path d="M8 2h8m-6 0v7L3 19q-1 3 2 3h14q3 0 2-3L14 9V2M7 14h10"/></svg>
       <span class="section-icon">🧪</span>
       <span><span class="section-label">Experiment mode</span><span class="section-desc">Guided tasks · 3D body replay</span></span>
     </button>
-    <button type="button" class="section-btn" id="sectionSports" onclick="switchSection('sports')">
+    <button type="button" class="section-btn" data-short="Sports" aria-label="Sports" id="sectionSports" onclick="switchSection('sports')"><svg viewBox="0 0 24 24"><circle cx="16" cy="4" r="2"/><path d="m4 10 5-4 6 3 2 3h5M13 8l-4 6 5 2 1 6M2 20h4l3-4"/></svg>
       <span class="section-icon">🏃</span>
       <span>
         <span class="section-label">Sports Patterns</span>
         <span class="section-desc">Signal comparisons with sport context</span>
       </span>
     </button>
-    <button type="button" class="section-btn" id="sectionPatterns" onclick="switchSection('patterns')">
+    <button type="button" class="section-btn" data-short="Patterns" aria-label="Patterns" id="sectionPatterns" onclick="switchSection('patterns')"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="8.5"/><path d="m17 17 5 5M5 12l3-3 3 3 4-5"/></svg>
       <span class="section-icon">🔍</span>
       <span>
         <span class="section-label">Pattern Analysis</span>
@@ -1442,7 +1469,7 @@
   <div class="goals-panel">
     <div class="goals-header">
       <div>
-        <div class="goals-title">🌟 Daily goals</div>
+        <div class="goals-title">Daily goals</div>
         <div class="goals-sub">Track one simple goal for today and mark it done when you finish it.</div>
       </div>
       <div class="goals-sub" id="goalsSummary">Pick a person to manage goals.</div>
@@ -1542,7 +1569,7 @@
   <!-- ══ SPORTS PATTERNS ══ -->
   <section class="app-section" id="sectionSportsPanel">
     <div class="pattern-panel">
-      <div class="pattern-panel-title">🏃 Sports pattern analysis</div>
+      <div class="pattern-panel-title">Sports pattern analysis</div>
       <div class="pattern-panel-sub">
         Track how physiological patterns change across sessions for an athlete. Include sport and activity so recovery time and training load are factored in. Pattern intelligence interprets trends with sport-aware heart-rate context.
       </div>
@@ -1582,7 +1609,7 @@
   <!-- ══ GENERAL PATTERN ANALYSIS ══ -->
   <section class="app-section" id="sectionPatternsPanel">
     <div class="pattern-panel">
-      <div class="pattern-panel-title">🔍 Pattern analysis</div>
+      <div class="pattern-panel-title">Pattern analysis</div>
       <div class="pattern-panel-sub">
         Detect anomalies and trends in ECG/EDA history over recent sessions — without sport-specific context. Pattern intelligence classifies what the trend means and suggests next steps.
       </div>
@@ -3477,5 +3504,5 @@ window.addEventListener('DOMContentLoaded', () => {
 <script src="/static/bit-import.js"></script>
 <script src="/static/bitalino.js"></script>
 <script src="/static/live.js"></script>
-</body>
+<script src="/static/home.js"></script></body>
 </html>

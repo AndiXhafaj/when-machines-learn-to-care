@@ -1,0 +1,127 @@
+/* Phone composition scales with height so the screen and controls stay aligned. */
+body{--glass:linear-gradient(125deg,#0d2338e6,#071425d9 62%,#092234cc);--edge:#88dfff3d;--cyan:#77eaff;--green:#6af4d6;--border:#28445b;--panel:#0a1a2c;--panel2:#071727;--text:#eff9ff;background:radial-gradient(ellipse at 0 92%,#09766e88,transparent 47%),radial-gradient(ellipse at 100% 80%,#07589688,transparent 48%),linear-gradient(#020914,#041426) fixed;background-attachment:fixed}
+body::before{background-size:64px 64px}
+body.landing .page,body.landing #chatbotFab,body:not(.landing) #launch{display:none!important}
+#launch{height:100svh;min-height:680px;position:relative;isolation:isolate;overflow:hidden;background:#010913 url(phone.webp) center/100% 100% no-repeat;text-align:center;color:#f3fbff;container-type:size}
+#launch:before,#launch:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1}
+#launch:before{background:url(phone.webp) center/auto 100% no-repeat;mask-image:linear-gradient(90deg,transparent calc(50% - 80cqh),black calc(50% - 48cqh),black calc(50% + 48cqh),transparent calc(50% + 80cqh))}
+#launch:after{background:linear-gradient(transparent 77%,#00122633 89%,#00122580)}
+#launch button,#launchBack{font:inherit;color:inherit;border:0;background:none;cursor:pointer;transition:background .22s,color .22s,box-shadow .22s}
+#launch button:focus-visible,#launchBack:focus-visible{outline:3px solid #66ffdf;outline-offset:4px}
+#launch svg,.section-btn svg,#launchBack svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;width:23px;height:23px;color:#79eaff;flex:none}
+#launch header,.launchBrand,#launch header button,#launchDemo,#launchBack{display:flex;align-items:center;gap:10px}
+#launch header{padding:clamp(14px,2.5cqh,32px) 3.5vw;font-size:14px;gap:24px}
+.launchBrand{margin-right:auto;font-size:19px;font-weight:600;letter-spacing:-.035em;text-align:left}
+#launch header .launchAsk,#launchBack{padding:9px 17px;border-radius:40px;border:1px solid var(--edge);background:#12243888;font-weight:500}
+#launch .launchPrivacy{color:#bad3e4}
+#launch .launchPrivacy svg{width:18px}
+#launch header button:hover,#launchBack:hover{color:#7ff9e9}
+#launch #launchDrop{position:absolute;top:23%;left:50%;transform:translateX(-50%);width:min(90vw,86cqh,880px);height:19.5%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1cqh;border:2px dashed #258fca;border-radius:clamp(19px,2.5cqh,32px);background:radial-gradient(ellipse 36% 120% at 61% 62%,#5ceadd4d,transparent),linear-gradient(118deg,#09182ee8,#0a2137b8,#07172fe8);backdrop-filter:blur(20px);box-shadow:0 20px 64px #0005,inset 0 1px 26px #228aca0a;padding:10px 18px}
+#launch #launchDrop:is(:hover,.over){border-color:#6cfbe5;box-shadow:0 0 45px #4bf3ee35,inset 0 0 38px #5effdf20}
+#launchDrop svg{width:6.2cqh;height:4.4cqh;stroke-width:2.3;filter:drop-shadow(0 0 10px #43d9ff80)}
+#launchDrop span{font-size:clamp(18px,2.65cqh,30px);letter-spacing:-.02em;font-weight:450}
+#launchDrop b{font-weight:inherit;color:#a3f7ff}
+#launchDrop small{font-size:clamp(14px,1.78cqh,20px);color:#bad9ef}
+.launchCopy{position:absolute;top:47%;width:100%}
+#launchTitle{font:550 5.1cqh/1.03 system-ui;letter-spacing:-.042em;margin:0}
+.launchCopy p{margin:1.9cqh 0 2.3cqh;color:#b1c6d8;font-size:1.72cqh}
+#launch #launchDemo{margin:auto;color:#83f7e7;border:1px solid #50ded584;background:linear-gradient(110deg,#0b3639,#0c243a);padding:1.15cqh 2.2cqh;border-radius:30px;font-size:1.75cqh;font-weight:550;gap:.85cqh}
+#launchDemo svg{width:1.8cqh;height:1.8cqh;color:inherit}
+#launch #launchDemo:hover{box-shadow:0 0 30px #57e8e73b;background:#11474b}
+#launch nav,.page .section-menu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:23px;border:1px solid #9fedff52;box-shadow:0 14px 44px #0010204d,inset 0 1px #ffffff0f;padding:7px;gap:3px;backdrop-filter:blur(23px);background:linear-gradient(120deg,#062433e8,#061425cf,#092442e0)}
+#launch nav{position:absolute;bottom:6.5%;left:50%;transform:translateX(-50%);width:min(94%,1020px)}
+#launch nav button,.page .section-btn{display:block;text-align:center;font-size:clamp(13px,1.15vw,16px);line-height:1.3;font-weight:500;border:1px solid transparent;min-height:0;background:none;border-radius:16px;color:#e1f4ff;padding:12px 0;white-space:nowrap}
+#launch nav svg,.page .section-btn svg{display:block;margin:0 auto 7px}
+#launch nav button:first-child svg,#launch nav button:nth-child(4) svg,.page .section-btn.on svg{color:#70f6d9}
+#launch nav button:hover,.page .section-btn:is(.on,:hover){background:#60e8eb18;border-color:#8fefff4d;box-shadow:inset 0 0 20px #38f0ef09;color:#8affea}
+#launch footer{position:absolute;bottom:1.9%;width:100%;font-size:13px;color:#def6ff;text-shadow:0 1px 5px #000}
+/* Shared workspace surfaces */
+.page .hero{background:none;border:0}
+.page .hero .ecg-bg,.page .section-btn .section-desc,.page .section-icon{display:none}
+.page .hero-title{font-size:clamp(19px,2vw,26px);font-weight:600}
+.page .hero-left img{height:50px;width:50px}
+.page .section-btn .section-label{font-size:inherit;color:inherit;font-weight:500}
+.page .section-menu{margin:0 0 26px}
+#launchBack{font-size:14px;gap:6px}
+#launchBack svg{width:17px;height:17px}
+.page :is(.lv-box,.lab-box,.pattern-panel,.trends-panel,.history-panel,.goals-panel,.card,.ipanel,.dash-start,.dh-card,.dh-time,.rs-summary,.si-card),#sessionDashboard,dialog.infoPanel{
+ background:var(--glass);border:1px solid var(--edge);border-radius:20px;box-shadow:inset 0 1px #bfefff09,0 12px 36px #0002}
+.page :is(.pattern-panel,.trends-panel,.goals-panel,.ipanel,.lv-control,.dash-start,.lab-box),dialog.infoPanel{background:radial-gradient(ellipse at top right,#10647836,transparent 58%),var(--glass)}
+.page :is(.pattern-panel-title,.trends-title,.goals-title,.history-title,.bi-heading h3,.dash-start strong,.lab-title h2),#sectionLivePanel h2{font-family:system-ui,sans-serif;color:#edfaff;text-transform:none;letter-spacing:-.028em;font-weight:550}
+.page :is(.pattern-panel-title,.trends-title,.goals-title,.history-title){font-size:23px}
+.page .dash-start strong{font-size:clamp(24px,3vw,32px)}
+.page :is(.lab-eyebrow,.bi-kicker,.dh-kicker,.si-id),.infoPanel .careLabel{color:#69f2da;letter-spacing:.09em}
+.page :is(.profile-entry,.dh-measures>div,.dh-steps button,.rs-card,.pattern-fields,.trends-status-card),#chatWindow :is(details,.chatTurn){background:linear-gradient(130deg,#13364c8c,#09192fcc);border-color:#38607988}
+.page :is(input:not([type=range],[type=file],[type=checkbox],[type=radio]),select,textarea):focus,#chatWindow textarea:focus{outline:2px solid #69efe0;outline-offset:2px;box-shadow:0 0 18px #25e5ef24}
+.page :is(.run-btn,#trainSample,#labStart,#lvStart,.pattern-run-btn):not(:disabled),#chatWindow button[type=submit]{background:linear-gradient(105deg,#6cf6cd,#68d9fa);color:#032036;border:1px solid #8dfff3;border-radius:12px;box-shadow:0 4px 24px #43cdda26;font:650 15px system-ui;letter-spacing:0;text-transform:none}
+.page #dropZone{border:2px dashed #248abc;border-radius:19px;background:radial-gradient(ellipse at 56% 40%,#17787764,transparent 63%),linear-gradient(116deg,#07162b,#102b43);padding-block:32px}
+.page #dropZone:is(:hover,.dragover){border-color:#75f6da;box-shadow:inset 0 0 42px #60ffe123}
+.page .drop-title{font:500 clamp(17px,2vw,23px) system-ui;color:#f2faff}
+.page .dh-plot{background-color:#061326;box-shadow:inset 0 0 26px #00c4f70e}
+.page .dh-plot svg{filter:drop-shadow(0 0 4px #64dcff46)}
+.page .dh-steps button:hover{border-color:#67ffdc}
+.page :is(.lab-stage,.lv-stage){background:radial-gradient(ellipse at 50% 85%,#12676a73,transparent 65%),#040f20}
+dialog.infoPanel{background:radial-gradient(ellipse at top left,#123a50,transparent 60%),#061426fa;border-color:#91f4ff50}
+dialog.infoPanel::backdrop{backdrop-filter:blur(12px);background:#020915af}
+@media(max-width:900px){
+ #launch nav button span,.page .section-btn .section-label{display:none}
+ #launch nav button:last-child{font-size:0}
+ #launch nav button:last-child:after{content:"Patterns";font-size:13px}
+ .page .section-btn:after{content:attr(data-short)}
+ #launch header{gap:14px}.launchBrand{font-size:16px}
+ #launch .launchPrivacy span{display:none}
+ #launch .launchPrivacy{padding:8px}
+ #launch .launchPrivacy svg{width:21px}
+}
+@media(max-width:600px){
+ #launch header{gap:5px;padding:14px 4vw}
+ .launchBrand{gap:7px;font-size:14px;line-height:1.16}
+ .launchBrand span{max-width:125px}
+ .launchBrand img{width:34px;height:34px}
+ #launch header .launchAsk{font-size:12px;padding:7px 9px;gap:5px}
+ #launch header .launchAsk img{width:21px;height:21px}
+ #launch #launchDrop{top:22%;height:21%;padding:12px;width:92%}
+ #launchDrop span{font-size:clamp(16px,4.7vw,21px);max-width:290px}
+ #launchDrop small{font-size:13px;max-width:315px}
+ #launchDrop svg{width:43px;height:30px}
+ #launch nav,.page .section-menu{gap:0;padding:4px;border-radius:18px;grid-template-columns:1fr .8fr 1.42fr .9fr 1fr}
+ #launch nav button,.page .section-btn,#launch nav button:last-child:after{font-size:clamp(10px,2.8vw,13px);letter-spacing:-.025em}
+ #launch nav svg,.page .section-btn svg{width:20px;height:20px}
+ .page .section-btn{min-width:0;width:100%;white-space:normal}
+ .page .hero-inner{gap:10px}
+ .page .section-menu{margin-bottom:16px}
+ #launchBack,.page .sys-pill,.page .privacyLink{font-size:12px;padding:7px}
+ .page .hero-sub{font-size:11px}
+}
+@media(max-height:740px){#launch nav button{padding:8px 0}}
+@media(prefers-reduced-motion:no-preference){
+ #launchDrop svg{animation:signalGlow 4s ease-in-out infinite}
+ @keyframes signalGlow{50%{filter:drop-shadow(0 0 12px #4ee4ff)}}
+}
+.page .section-menu .section-btn:last-child:nth-child(odd){grid-column:auto}
+.page .section-menu .section-icon{display:none}
+#launchDrop>*{pointer-events:none}
+#panelUpload{scroll-margin-top:16px}
+@media(max-width:600px){
+ #launch:before{background-size:auto 90%;background-position:center bottom;mask-image:linear-gradient(transparent 2%,black 14%)}
+ #launch{background-image:linear-gradient(#020812,#011326)}
+ #launch #launchDrop{top:25%;height:19.5%}
+ .launchCopy{top:49%}
+ #launchTitle{font-size:min(4.8cqh,10vw)}
+ #launchDrop span{max-width:260px}
+ #launchDrop svg{flex-shrink:1;min-height:22px}
+}
+#sessionDashboard #chatbotFab{padding:0;border:none;background:transparent;width:44px;height:44px;flex:none}
+#sessionDashboard .dh-steps button{display:flex;justify-content:flex-start;text-align:left;color:#c8edff;border:1px solid #346079;background:linear-gradient(130deg,#0b3445,#0b203a)}
+#sessionDashboard .dh-steps button:hover{border-color:#71ffdf}
+@media(max-width:600px){
+ #sessionDashboard .dh-measures{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #sessionDashboard .dh-measures>div{padding:10px}
+ #sessionDashboard .dh-measures strong{font-size:17px}
+ #sessionDashboard .dh-measures small{font-size:12px}
+}
+@media(max-width:365px){
+ .launchBrand{font-size:12px}
+ #launch #launchDrop{padding:7px;gap:5px}
+ #launchDrop small{font-size:12px}
+}

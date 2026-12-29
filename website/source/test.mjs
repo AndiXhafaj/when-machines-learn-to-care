@@ -138,7 +138,7 @@ console.log('Chat topics, personal measurement handling and formatted replies pa
 
 assert.equal(answer.children[0].textContent,'Medaur');
 assert(html.includes('id="assistantTitle">Medaur</h2>'));
-assert.equal(html.split('src="/static/medaur.svg"').length,3);
+assert.equal(html.split('src="/static/medaur.svg"').length,4);
 const logo=await read('/static/medaur.svg');
 assert.match(logo.headers.get('content-type'),/^image\/svg\+xml/);
 assert((await logo.text()).includes('Medaur'));
@@ -148,3 +148,7 @@ assert.match(html,/id="uploadPerson"[^>]+required/);
 assert(html.includes("form.append('person',person)"));
 assert(html.includes('nameField.focus()'));
 assert((await (await read('/static/local.js')).text()).includes('demoRecordings.add(file)'));
+assert.equal(html.match(/data-mode="/g).length,5);
+for(const mode of ['analyze','live','lab','sports','patterns'])assert(html.includes('data-mode="'+mode+'"'));
+assert(html.includes('id="launchDrop"') && html.includes('id="launchBack"'));
+assert.equal((await read('/static/phone.webp')).headers.get('content-type'),'image/webp');

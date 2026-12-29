@@ -3,7 +3,7 @@ root=pathlib.Path(__file__).parent
 assets={}
 for f in [root/'index.html',*sorted((root/'static').glob('*'))]:
  if not f.is_file():continue
- binary=f.suffix in ('.png','.bin','.gz','.zip')
+ binary=f.suffix in ('.webp','.png','.bin','.gz','.zip')
  mime={'.zip':'application/zip','.js':'application/javascript','.py':'text/plain','.gz':'application/octet-stream','.bin':'application/octet-stream'}.get(f.suffix,mimetypes.guess_type(f)[0])
  assert mime,f
  body=base64.b64encode(f.read_bytes()).decode('ascii') if binary else f.read_text()

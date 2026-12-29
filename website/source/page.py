@@ -108,5 +108,18 @@ s=s.replace('onclick="fillPatternFromPerson(${JSON.stringify(p.name)})"', 'data-
 s=s.replace('id="uploadGender"','aria-label="Gender" id="uploadGender"').replace('id="uploadActivity"','aria-label="Activity" id="uploadActivity"').replace('id="uploadSport"','aria-label="Sport" id="uploadSport"')
 s=s.replace('</head>','<link rel="stylesheet" href="/static/public.css"></head>')
 s=s.replace('View in 3D ↑','View in 3D').replace('→','·')
+home=Path('source/home.html').read_text()
+s=s.replace('</head>','<link rel="stylesheet" href="/static/home.css"></head>')
+s=s.replace('<body>',"""<body class="landing">
+<script>if(/^#(analyze|live|lab|sports|patterns|dashboard)$/.test(location.hash))document.body.classList.remove('landing')</script>
+"""+home)
+s=s.replace('<div class="sys-pill">','''<button id="launchBack" type="button"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v10h-6v-7H9v7H3Z"/></svg>Home</button><div class="sys-pill">''',1)
+s=s.replace('</body>','<script src="/static/home.js"></script></body>')
+for i,(ident,label) in enumerate(zip(['Analyze','Live','Lab','Sports','Patterns'],['Analyze','Live','Experiment','Sports','Patterns'])):
+ icon=re.findall(r'data-mode="\w+">(<svg.*?</svg>)',home)[i]
+ s=s.replace('id="section'+ident+'"','data-short="'+label+'" aria-label="'+label+'" id="section'+ident+'"',1)
+ pos=s.index('>',s.index('id="section'+ident+'"'))+1
+ s=s[:pos]+icon+s[pos:]
+s=s.replace('🏃 Sports pattern analysis','Sports pattern analysis').replace('🔍 Pattern analysis','Pattern analysis').replace('🌟 Daily goals','Daily goals')
 assert '{{' not in s and '{%' not in s
 Path('source/index.html').write_text(s)
