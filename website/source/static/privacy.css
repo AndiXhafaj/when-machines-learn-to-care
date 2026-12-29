@@ -1,0 +1,25 @@
+#privacySecurityDialog{width:min(94vw,610px);max-height:90dvh;padding:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:#43778a transparent;color:#eaf8ff;font:15px/1.5 system-ui}
+#privacySecurityDialog .pvHead,.pvToggle,.pvIntro{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#privacySecurityDialog .pvHead{position:sticky;top:0;z-index:1;background:linear-gradient(110deg,#103147,#081525);border-bottom:1px solid #26506a;padding:18px 5%}
+.pvHead small{color:#75efd9;font:600 11px monospace;letter-spacing:.15em}
+#privacyTitle{font:600 26px/1.3 system-ui;letter-spacing:-.03em;margin:3px 0 0}
+.pvBody{padding:18px 5% 24px;display:grid;gap:15px}
+.pvBody section{background:#071727bf;border:1px solid #23455f;border-radius:16px;padding:16px}
+.pvIntro{justify-content:flex-start;color:#88f9df}
+.pvIntro svg{width:34px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
+#privacySecurityDialog p{color:#b3cede;font-size:14px;margin:6px 0}
+#privacySecurityDialog .pvToggle{cursor:pointer;margin:0;color:#eefaff;text-transform:none;letter-spacing:0}
+#privacySecurityDialog input[role=switch]{appearance:none;cursor:pointer;flex:none;width:46px;height:26px;border-radius:16px;border:1px solid #63869c;background:#233c52;margin:0;padding:3px}
+#privacySecurityDialog input[role=switch]:before{content:'';display:block;width:18px;height:18px;background:#ebf7ff;border-radius:50%}
+#privacySecurityDialog input[role=switch]:checked{background:#62eed3;border-color:#62eed3}
+#privacySecurityDialog input[role=switch]:checked:before{transform:translateX(20px);background:#042136}
+#privacySecurityDialog :focus-visible{outline:2px solid #7beaff;outline-offset:4px}
+#privacySecurityDialog :is(summary,a){color:#87e7fc;cursor:pointer;font-weight:550;font-size:14px}
+#privacySecurityDialog button{font:550 14px system-ui;cursor:pointer;padding:10px 15px;color:#adeeff;background:#112c41;border:1px solid #315873;border-radius:12px;margin-top:7px}
+#privacySecurityDialog .pvClose{border-radius:50%;font:24px/1 system-ui;width:40px;height:40px;padding:0;margin:0}
+#privacySecurityDialog .pvDelete{background:#24182480;border-color:#593643}
+#privacySecurityDialog #eraseData{color:#ffbaba;background:#341e2e;border-color:#834150}
+#privacyStatus:not(:empty){position:sticky;bottom:0;background:#0f3b49;padding:12px;border-radius:10px}
+#privacyStatus:empty{display:none}
+body:has(#privacySecurityDialog[open]){overflow:hidden}
+#privacyMode{color:#7af4dc;font-weight:600}

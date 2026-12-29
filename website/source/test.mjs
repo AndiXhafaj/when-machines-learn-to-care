@@ -157,3 +157,32 @@ const tourModes=Array.from(html.matchAll(/data-open="(\w+)"/g),match=>match[1]);
 assert.deepEqual(tourModes,['analyze','live','lab','sports','patterns']);
 assert(html.includes('id="exploreDown"'));
 assert.equal((await read('/static/tour.js')).status,200);
+
+// Run the shipped browser code with a stub analysis runtime and no real visitor data.
+const privacySource=await (await read('/static/privacy.js')).text();
+const scienceSource=await (await read('/static/science.js')).text();
+for(const [setting,legacy,enabled] of [[null,false,false],[null,true,true],['session',true,false],['device',false,true]]){
+ const storage=new Map([['careRetention',setting],['careChat','off'],['physioPatternProfiles','old']]);
+ if(legacy)storage.set('careSaved','1');
+ const privacy=runInNewContext(privacySource+'\ncarePrivacy',{
+   localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},
+   document:{getElementById:()=>({})},window:{addEventListener(){}}
+ });
+ assert.equal(privacy.persist,enabled);
+ assert.equal(privacy.chat,false);
+ assert.equal(privacy.profiles.getItem('physioPatternProfiles'),enabled?'old':undefined);
+ privacy.profiles.setItem('physioPatternProfiles','new');
+ assert.equal(storage.get('physioPatternProfiles'),enabled?'new':'old');
+ let opened=0;
+ const messages=[];
+ const analyze=runInNewContext(scienceSource+'\n(event)=>{onmessage(event);return queue}',{
+   indexedDB:{open(){opened++;throw Error('storage unavailable')}},
+   postMessage:msg=>messages.push(msg),importScripts(){},
+   fetch:async()=>new Response(''),
+   loadPyodide:async()=>({FS:{writeFile(){}},loadPackage:async()=>{},runPython:()=>()=>'{"status":200,"value":{"ok":true}}'})
+ });
+ await analyze({data:{id:1,request:{path:'/upload',method:'POST'},files:[],persist:privacy.persist}});
+ assert.equal(opened,enabled?1:0);
+ assert.equal(messages.at(-1).result.value.ok,true);
+}
+console.log('Session isolation, profile retention and storage fallback verified');

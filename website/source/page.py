@@ -14,17 +14,7 @@ def sub(a,b,t):
 s=s.replace("{% include 'lab.html' %}",(proj/'lab.html').read_text())
 s=s.replace('https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js','/static/chart.js')
 s=re.sub('  <link href="https://fonts.googleapis.com/.*','',s)
-sub('<!-- ══ ACCOUNT SIGN-IN','<!-- ══ CHATBOT FAB', '''<dialog id="privacySecurityDialog" class="infoPanel">
-<button onclick="this.closest('dialog').close()" class="joke-another" style="float:right">Close</button>
-<h2>Privacy and analysis</h2>
-<p>Only analyze recordings you have permission to use. Your OpenSignals files, live samples and audio stay on your device. Live mode can read your selected serial port or the paired bridge on this computer. TXT downloads contain raw measurements. This site loads Python and scientific tools from jsDelivr on first use. The download is about 42 MB.</p>
-<p>Analysis saves derived measurements, filenames, profile labels, baselines, goals, channel fingerprints and duplicate checks in this browser. Anyone using this browser profile can see them. Clear them below or delete this site’s browser data. Experiment comparisons stay in memory until you reload. Downloaded reports remain on your device.</p>
-<p>Optional AI chat requires sign-in and a configured server. After you confirm, only your message and project assistant instructions go to OpenAI. OpenAI’s processing terms apply. Leave out personal information. Chat is kept in this tab until you reload.</p>
-<p>Signal changes are exploratory. Movement, contact and recording conditions affect the readings. This tool cannot determine a mental state or diagnose illness.</p>
-<a href="/static/mesh-license.txt" style="color:var(--cyan)">MakeHuman model credits</a>
-<button onclick="clearLocal()" class="joke-another">Clear local data</button>
-</dialog>
-<dialog id="chatWindow" class="infoPanel" aria-labelledby="assistantTitle">
+sub('<!-- ══ ACCOUNT SIGN-IN','<!-- ══ CHATBOT FAB', Path('source/privacy.html').read_text()+'''<dialog id="chatWindow" class="infoPanel" aria-labelledby="assistantTitle">
 <button onclick="this.closest('dialog').close()" class="joke-another" style="float:right">Close</button>
 <div class="medaurHeader"><img src="/static/medaur.svg" alt="" width="62" height="62">
 <div><small class="careLabel">BITALINO ASSISTANT</small>
@@ -51,7 +41,7 @@ sub('<!-- ══ ACCOUNT SIGN-IN','<!-- ══ CHATBOT FAB', '''<dialog id="priv
 <p id="chatState" role="status"></p>
 <a id="signin" hidden target="_top" style="color:var(--cyan)" href="/signin-with-chatgpt?return_to=%2F">Sign in for AI chat</a>
 
-<form id="ask" hidden><input id="chatText" placeholder="Ask about a signal or an experiment…" required maxlength="1000" aria-label="Message"><button class="run-btn">Send ↗</button></form>
+<form id="ask" hidden><input id="chatText" autocomplete="off" spellcheck="false" placeholder="Ask about a signal or an experiment…" required maxlength="1000" aria-label="Message"><button class="run-btn">Send ↗</button></form>
 <small id="chatNote">Each question goes to OpenAI separately after you confirm. Leave out personal details, recordings and keys.</small>
 </dialog>
 <div id="engineState" role="status" hidden></div>
@@ -71,7 +61,7 @@ sub('  <div style="margin-bottom:12px">\n    <div class="mode-tabs">','  <detail
     <small>Upload or paste a BITalino OpenSignals TXT. One recording is enough.</small></div>
     <div class="examples"><button id="dashboardExample" type="button">Instant demo</button>
     <button type="button" id="trainSample" onclick="runSample()">Run sample analysis</button></div></div>
-  <div class="privacyLine">Files stay on this device. Analysis history is saved in this browser. Only use recordings you have permission to process. <button class="privacyLink" onclick="el('privacySecurityDialog').showModal()">Learn more</button></div>
+  <div class="privacyLine">Files stay on this device. <span id="privacyMode"></span> Only use recordings you have permission to process. <button class="privacyLink" onclick="el('privacySecurityDialog').showModal()">Privacy settings</button></div>
   <p class="notice">Research demo only. Signal comparisons cannot diagnose illness or determine how you feel.</p>
 ''')
 sub('    <!-- FOLDER PANEL -->','    <!-- UPLOAD PANEL -->','')
@@ -98,7 +88,7 @@ s=s.replace('  checkAccountSession();',"""  bindPatternNameAgeFields();loadDaily
   if(location.hash==='#dashboard')el('dashboardExample').click();""")
 s=s.replace('  currentSection = section;',"""  currentSection = section;
   history.replaceState(null,'','#'+section);""")
-s=s.replace('  setLoading(true);',"""  if(!demoBatch && !confirm('I have permission to analyze these recordings and save derived results and file names in this browser.'))return;
+s=s.replace('  setLoading(true);',"""  if(!demoBatch && !confirm(carePrivacy.persist?'I have permission to analyze these recordings and save results, names and filenames in this browser.':'I have permission to analyze these recordings for this session. Results will disappear on reload.'))return;
   setLoading(true);""")
 s=s.replace("    uploadBtn.disabled=false;", """    uploadBtn.disabled=false;
     if(el('sysTxt').textContent==='Processing…')el('sysTxt').textContent='Local analysis';""")
@@ -121,5 +111,8 @@ for i,(ident,label) in enumerate(zip(['Analyze','Live','Lab','Sports','Patterns'
  pos=s.index('>',s.index('id="section'+ident+'"'))+1
  s=s[:pos]+icon+s[pos:]
 s=s.replace('🏃 Sports pattern analysis','Sports pattern analysis').replace('🔍 Pattern analysis','Pattern analysis').replace('🌟 Daily goals','Daily goals')
+s=s.replace('localStorage.getItem(PATTERN_PROFILE_KEY)', 'carePrivacy.profiles.getItem(PATTERN_PROFILE_KEY)').replace('localStorage.setItem(PATTERN_PROFILE_KEY','carePrivacy.profiles.setItem(PATTERN_PROFILE_KEY')
+s=s.replace('</head>','<link rel="stylesheet" href="/static/privacy.css"></head>')
+s=s.replace('<script src="/static/local.js">','<script src="/static/privacy.js"></script><script src="/static/local.js">')
 assert '{{' not in s and '{%' not in s
 Path('source/index.html').write_text(s)

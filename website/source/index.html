@@ -1081,7 +1081,7 @@
   <link rel="stylesheet" href="/static/lab.css">
   <link rel="stylesheet" href="/static/live.css">
   <link rel="stylesheet" href="/static/bit-import.css">
-<link rel="stylesheet" href="/static/public.css"><link rel="stylesheet" href="/static/home.css"></head>
+<link rel="stylesheet" href="/static/public.css"><link rel="stylesheet" href="/static/home.css"><link rel="stylesheet" href="/static/privacy.css"></head>
 <body class="landing">
 <script>if(/^#(analyze|live|lab|sports|patterns|dashboard)$/.test(location.hash))document.body.classList.remove('landing')</script>
 <main id="launch" aria-labelledby="launchTitle">
@@ -1186,15 +1186,34 @@
 </section>
 
 
-<dialog id="privacySecurityDialog" class="infoPanel">
-<button onclick="this.closest('dialog').close()" class="joke-another" style="float:right">Close</button>
-<h2>Privacy and analysis</h2>
-<p>Only analyze recordings you have permission to use. Your OpenSignals files, live samples and audio stay on your device. Live mode can read your selected serial port or the paired bridge on this computer. TXT downloads contain raw measurements. This site loads Python and scientific tools from jsDelivr on first use. The download is about 42 MB.</p>
-<p>Analysis saves derived measurements, filenames, profile labels, baselines, goals, channel fingerprints and duplicate checks in this browser. Anyone using this browser profile can see them. Clear them below or delete this site’s browser data. Experiment comparisons stay in memory until you reload. Downloaded reports remain on your device.</p>
-<p>Optional AI chat requires sign-in and a configured server. After you confirm, only your message and project assistant instructions go to OpenAI. OpenAI’s processing terms apply. Leave out personal information. Chat is kept in this tab until you reload.</p>
-<p>Signal changes are exploratory. Movement, contact and recording conditions affect the readings. This tool cannot determine a mental state or diagnose illness.</p>
-<a href="/static/mesh-license.txt" style="color:var(--cyan)">MakeHuman model credits</a>
-<button onclick="clearLocal()" class="joke-another">Clear local data</button>
+<dialog id="privacySecurityDialog" class="infoPanel" aria-labelledby="privacyTitle">
+  <div class="pvHead"><div><small>YOUR CONTROLS</small><h2 id="privacyTitle">Privacy &amp; data</h2></div>
+    <button class="pvClose" type="button" aria-label="Close privacy settings" onclick="this.closest('dialog').close()">×</button></div>
+  <div class="pvBody">
+    <div class="pvIntro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 5v6q0 7 9 11 9-4 9-11V5Z"/><path d="m8 12 3 3 5-6"/></svg>
+      <div><strong>Signal analysis runs on this device</strong><p>Use a nickname and only process recordings you have permission to use.</p></div></div>
+    <section><label class="pvToggle"><strong>Remember my sessions</strong><input id="keepSessions" type="checkbox" role="switch" aria-describedby="retentionHint"></label>
+      <p id="retentionHint"></p>
+      <details><summary>What gets saved?</summary><p>With history on, this browser stores results, filenames, timestamps, profile names, optional age, activity, goals, baselines and signal fingerprints until cleared. Anyone using the same browser profile may see them. Signing out does not clear them.</p>
+      <p>With history off, the app keeps new results and profile details in this tab until reload or close. Existing history stays separate. Privacy preferences can still be saved.</p></details>
+    </section>
+    <section><label class="pvToggle"><strong>Allow Medaur AI chat</strong><input id="allowChat" type="checkbox" role="switch" aria-describedby="chatHint"></label>
+      <p id="chatHint"></p>
+      <button id="eraseChat" type="button">Clear this tab’s chat</button>
+      <p>Clearing chat removes the conversation and draft here. It cannot recall messages already sent to OpenAI.</p>
+    </section>
+    <details><summary>Connections, devices &amp; downloads</summary>
+      <p>On first use, the browser downloads Python and signal tools from jsDelivr (about 42 MB). The site host and CDN receive ordinary network request information such as your IP address.</p>
+      <p>Raw TXT, live samples and experiment audio are processed locally. Live mode uses your selected serial port or paired local bridge. Experiment comparisons stay in memory. Exported reports and raw TXT files stay wherever you download them.</p>
+      <p>This research demo cannot diagnose illness or determine mental state. Motion and sensor contact can change readings.</p>
+      <a href="/static/mesh-license.txt">MakeHuman model credits</a>
+    </details>
+    <section class="pvDelete"><strong>Delete local data</strong>
+      <p>Erase analysis history, profile details, goals and baselines for this site in this browser. Reloading also ends this session. Downloads and other devices are unaffected.</p>
+      <button type="button" id="eraseData">Delete local data…</button>
+    </section>
+    <div role="status" id="privacyStatus"></div>
+  </div>
 </dialog>
 <dialog id="chatWindow" class="infoPanel" aria-labelledby="assistantTitle">
 <button onclick="this.closest('dialog').close()" class="joke-another" style="float:right">Close</button>
@@ -1223,7 +1242,7 @@
 <p id="chatState" role="status"></p>
 <a id="signin" hidden target="_top" style="color:var(--cyan)" href="/signin-with-chatgpt?return_to=%2F">Sign in for AI chat</a>
 
-<form id="ask" hidden><input id="chatText" placeholder="Ask about a signal or an experiment…" required maxlength="1000" aria-label="Message"><button class="run-btn">Send ↗</button></form>
+<form id="ask" hidden><input id="chatText" autocomplete="off" spellcheck="false" placeholder="Ask about a signal or an experiment…" required maxlength="1000" aria-label="Message"><button class="run-btn">Send ↗</button></form>
 <small id="chatNote">Each question goes to OpenAI separately after you confirm. Leave out personal details, recordings and keys.</small>
 </dialog>
 <div id="engineState" role="status" hidden></div>
@@ -1427,7 +1446,7 @@
     <small>Upload or paste a BITalino OpenSignals TXT. One recording is enough.</small></div>
     <div class="examples"><button id="dashboardExample" type="button">Instant demo</button>
     <button type="button" id="trainSample" onclick="runSample()">Run sample analysis</button></div></div>
-  <div class="privacyLine">Files stay on this device. Analysis history is saved in this browser. Only use recordings you have permission to process. <button class="privacyLink" onclick="el('privacySecurityDialog').showModal()">Learn more</button></div>
+  <div class="privacyLine">Files stay on this device. <span id="privacyMode"></span> Only use recordings you have permission to process. <button class="privacyLink" onclick="el('privacySecurityDialog').showModal()">Privacy settings</button></div>
   <p class="notice">Research demo only. Signal comparisons cannot diagnose illness or determine how you feel.</p>
   <details id="signalDemo">
     <summary>Fictional stories <small>Three stories · No upload needed</small></summary>
@@ -1731,7 +1750,7 @@
 </div>
 
 <script src="/static/insights.js"></script>
-<script src="/static/local.js"></script>
+<script src="/static/privacy.js"></script><script src="/static/local.js"></script>
 <script src="/static/dashboard.js"></script>
 <script>
 // ═══ UTILS ════════════════════════════════════════════════
@@ -2924,7 +2943,7 @@ uploadBtn.addEventListener('click', async()=>{
     return;
   }
   const activity=document.getElementById('uploadActivity').value.trim();
-  if(!demoBatch && !confirm('I have permission to analyze these recordings and save derived results and file names in this browser.'))return;
+  if(!demoBatch && !confirm(carePrivacy.persist?'I have permission to analyze these recordings and save results, names and filenames in this browser.':'I have permission to analyze these recordings for this session. Results will disappear on reload.'))return;
   setLoading(true);
   uploadBtn.disabled=true;
 
@@ -2968,7 +2987,7 @@ const PATTERN_PROFILE_KEY = 'physioPatternProfiles';
 
 function getPatternProfiles() {
   try {
-    return JSON.parse(localStorage.getItem(PATTERN_PROFILE_KEY) || '{}');
+    return JSON.parse(carePrivacy.profiles.getItem(PATTERN_PROFILE_KEY) || '{}');
   } catch {
     return {};
   }
@@ -2978,7 +2997,7 @@ function savePatternProfile(person, age) {
   if (!person || !age) return;
   const profiles = getPatternProfiles();
   profiles[person.toLowerCase()] = { person, age: parseInt(age, 10) };
-  localStorage.setItem(PATTERN_PROFILE_KEY, JSON.stringify(profiles));
+  carePrivacy.profiles.setItem(PATTERN_PROFILE_KEY, JSON.stringify(profiles));
 }
 
 function fillPatternFromPerson(name) {

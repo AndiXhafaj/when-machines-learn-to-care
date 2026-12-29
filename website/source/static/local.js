@@ -24,10 +24,11 @@ function runLocal(request,files){
   const id=++nextRequest;
   return new Promise(resolve=>{
     pending.set(id,resolve);
-    science.postMessage({request,files,id});
+    science.postMessage({request,files,id,persist:carePrivacy.persist});
   });
 }
 async function localAPI(url,options={}){
+  if(carePrivacy.stale)return Response.json({ok:false,error:'Reload to apply updated privacy settings.'},{status:409});
   const u=new URL(url,location.origin),method=options.method||'GET';
   const request={path:u.pathname,args:Object.fromEntries(u.searchParams),method,form:{}},files=[];
   if(options.body instanceof FormData){
@@ -39,19 +40,10 @@ async function localAPI(url,options={}){
   if(!science&&method==='GET'&&['/goals','/history'].includes(request.path)&&!hasHistory())
     return Response.json({ok:true,history:[],goals:[]});
   const {value,status}=await runLocal(request,files);
-  if(status===200&&method!=='GET'&&request.path!=='/experiment')try{localStorage.setItem('careSaved','1')}catch{}
+  if(carePrivacy.persist&&status===200&&method!=='GET'&&request.path!=='/experiment')try{localStorage.setItem('careSaved','1')}catch{}
   return Response.json(value,{status});
 }
-function hasHistory(){try{return !!localStorage.getItem('careSaved')}catch{return false}}
-async function clearLocal(){
-  if(!confirm('Delete all local results, profile names, goals and baselines for this site in this browser?'))return;
-  science?.terminate();
-  try{localStorage.removeItem('careSaved');localStorage.removeItem('physioPatternProfiles')}catch{}
-  const del=indexedDB.deleteDatabase('care-signals');
-  del.onsuccess=()=>location.reload();
-  del.onblocked=()=>progress('Close other tabs of this website to finish clearing data.');
-  del.onerror=()=>progress('Unable to clear saved data. Clear site data from browser settings.');
-}
+function hasHistory(){try{return carePrivacy.persist&&!!localStorage.getItem('careSaved')}catch{return false}}
 async function runSample(){
   if(selectedFiles.length&&!confirm('Replace the selected files with four synthetic samples?'))return;
   const btn=el('trainSample');btn.disabled=true;
@@ -135,18 +127,26 @@ el('chatTopics').onclick=event=>{
 async function openChatbot(){
   el('chatWindow').showModal();
   el('chatTopics').hidden=el('ask').hidden=el('signin').hidden=true;
+  if(!carePrivacy.chat){
+    el('chatState').textContent='AI chat is off in Privacy & data. You can still use Quick answers.';
+    return;
+  }
+  const version=carePrivacy.generation;
   el('chatState').textContent='Checking availability…';
   try{
     const status=await fetch('/chat/status',{cache:'no-store'});
     if(!status.ok)throw new Error('Status unavailable');
     const {configured,signedIn}=await status.json();
+    if(version!==carePrivacy.generation)return;
     el('chatTopics').hidden=el('ask').hidden=!configured||!signedIn;
     el('signin').hidden=!configured||signedIn;
     el('chatState').textContent=!configured?'OpenAI chat is awaiting setup by the site owner. Try Quick answers above.':signedIn?(el('chatIntro').hidden?'':'Choose a topic or type your own question.'):'Sign in to use AI chat. Signal analysis is open to everyone.';
-  }catch{el('chatState').textContent='Chat is temporarily unavailable.'}
+  }catch{if(version===carePrivacy.generation)el('chatState').textContent='Chat is temporarily unavailable.'}
 }
 el('ask').onsubmit=async event=>{
   event.preventDefault();
+  if(!carePrivacy.chat)return;
+  const version=carePrivacy.generation;
   const box=el('chatText'),msg=box.value.trim();
   if(/(?:sk-|gsk_)[a-z0-9_-]{12,}/i.test(msg)){
     box.value='';
@@ -159,9 +159,10 @@ el('ask').onsubmit=async event=>{
   try{
     const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,consent_to_external_processing:true})});
     const data=await r.json();
+    if(version!==carePrivacy.generation)return;
     if(!data.ok){el('chatState').textContent=data.error;return}
     box.value='';el('chatState').textContent='';
     addChatTurn(msg,data.bot_response);
-  }catch{el('chatState').textContent='No reply received. Please try again.'}
+  }catch{if(version===carePrivacy.generation)el('chatState').textContent='No reply received. Please try again.'}
   finally{box.disabled=false;box.focus()}
 };

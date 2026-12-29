@@ -1,0 +1,29 @@
+<dialog id="privacySecurityDialog" class="infoPanel" aria-labelledby="privacyTitle">
+  <div class="pvHead"><div><small>YOUR CONTROLS</small><h2 id="privacyTitle">Privacy &amp; data</h2></div>
+    <button class="pvClose" type="button" aria-label="Close privacy settings" onclick="this.closest('dialog').close()">×</button></div>
+  <div class="pvBody">
+    <div class="pvIntro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 5v6q0 7 9 11 9-4 9-11V5Z"/><path d="m8 12 3 3 5-6"/></svg>
+      <div><strong>Signal analysis runs on this device</strong><p>Use a nickname and only process recordings you have permission to use.</p></div></div>
+    <section><label class="pvToggle"><strong>Remember my sessions</strong><input id="keepSessions" type="checkbox" role="switch" aria-describedby="retentionHint"></label>
+      <p id="retentionHint"></p>
+      <details><summary>What gets saved?</summary><p>With history on, this browser stores results, filenames, timestamps, profile names, optional age, activity, goals, baselines and signal fingerprints until cleared. Anyone using the same browser profile may see them. Signing out does not clear them.</p>
+      <p>With history off, the app keeps new results and profile details in this tab until reload or close. Existing history stays separate. Privacy preferences can still be saved.</p></details>
+    </section>
+    <section><label class="pvToggle"><strong>Allow Medaur AI chat</strong><input id="allowChat" type="checkbox" role="switch" aria-describedby="chatHint"></label>
+      <p id="chatHint"></p>
+      <button id="eraseChat" type="button">Clear this tab’s chat</button>
+      <p>Clearing chat removes the conversation and draft here. It cannot recall messages already sent to OpenAI.</p>
+    </section>
+    <details><summary>Connections, devices &amp; downloads</summary>
+      <p>On first use, the browser downloads Python and signal tools from jsDelivr (about 42 MB). The site host and CDN receive ordinary network request information such as your IP address.</p>
+      <p>Raw TXT, live samples and experiment audio are processed locally. Live mode uses your selected serial port or paired local bridge. Experiment comparisons stay in memory. Exported reports and raw TXT files stay wherever you download them.</p>
+      <p>This research demo cannot diagnose illness or determine mental state. Motion and sensor contact can change readings.</p>
+      <a href="/static/mesh-license.txt">MakeHuman model credits</a>
+    </details>
+    <section class="pvDelete"><strong>Delete local data</strong>
+      <p>Erase analysis history, profile details, goals and baselines for this site in this browser. Reloading also ends this session. Downloads and other devices are unaffected.</p>
+      <button type="button" id="eraseData">Delete local data…</button>
+    </section>
+    <div role="status" id="privacyStatus"></div>
+  </div>
+</dialog>

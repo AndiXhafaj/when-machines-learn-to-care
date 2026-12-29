@@ -66,7 +66,7 @@ For a local example, extract `static/Timeline-demo.zip` and select its four synt
 
 Open **Analyze Sessions → Instant demo** to explore an example. Choose **0:25** under Change points to see a simulated heart-rate increase on the timeline. The demo uses three synthetic recordings as earlier history.
 
-For your own comparisons, keep the nickname, activity, sport, sampling rate and sensor placement consistent. Use the same browser profile on the hosted site. The dashboard compares each metric with up to 30 distinct, usable prior recordings, excluding the current signal and using only history saved before this batch. Three earlier recordings unlock a weighted median, with weight halving every five readings in upload order. After six, the trend compares the median of the latest three prior readings with the three before them. Band changes are in percentage points. The separate fingerprint panel still shows its unweighted reference range.
+For comparisons across visits, turn on **Privacy & data → Remember my sessions** before importing files. Keep the nickname, activity, sport, sampling rate and sensor placement consistent. Use the same browser profile on the hosted site. The dashboard compares each metric with up to 30 distinct, usable prior recordings, excluding the current signal and using only history saved before this batch. Three earlier recordings unlock a weighted median, with weight halving every five readings in upload order. After six, the trend compares the median of the latest three prior readings with the three before them. Band changes are in percentage points. The separate fingerprint panel still shows its unweighted reference range.
 
 Change points use five-second windows for heart rate, skin level and EEG alpha and beta shares. The detector compares adjacent 15-second medians and requires a sustained step above a noise-adjusted threshold. Minimum differences are 8 bpm, 12 device counts or 8 percentage points. Missing windows interrupt the comparison. Readings with identical timestamps appear together. Changes are approximate and can reflect movement or sensor contact. Gradual trends and brief spikes may be missed. These exploratory comparisons have no validated clinical interpretation.
 
@@ -130,6 +130,12 @@ For the bridge on Linux or macOS, install `live/requirements.txt` with pip and r
 
 ## Data and credits
 
-Use only recordings you have permission to process. The hosted site runs signal analysis in the browser and stores derived history in that browser profile. The standalone Flask app stores results on its server. Keep shared devices, downloaded TXT files and database backups private.
+Use only recordings you have permission to process. The hosted website processes recordings in the browser. New browser profiles start in **Session only**. Results and profile details disappear on reload or close. Browsers with existing saved history keep their previous behavior until you change the setting.
+
+- **Remember my sessions** stores measurements, filenames, timestamps, names, optional profile details, goals and baseline data in this browser. Anyone with access to the same browser profile can see them. Changing modes reloads the page. Turning saving off leaves older records on the device.
+- **Allow Medaur AI chat** controls external chat in this browser. Turning it off keeps built-in answers available. Each AI question requires confirmation. The live site currently uses Groq. The GitHub build uses OpenAI. Clearing chat removes the draft and conversation in this tab and cannot recall messages sent to the provider.
+- **Delete local data** removes this site's saved analysis database and profile details after confirmation. Close other tabs using this site first. Downloaded files, privacy preferences and account sign-in are separate.
+
+The standalone Flask app stores results on its server. Keep shared devices, downloaded TXT files and database backups private.
 
 See [3D mesh credits and license](website/source/static/mesh-license.txt). The project is an exploratory research demo and has no clinical validation.

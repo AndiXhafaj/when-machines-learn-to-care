@@ -30,7 +30,7 @@ function saveStore(bytes){
     tx.onabort=()=>no(Error('Could not save history. Reload before editing in multiple tabs.'));
   });
 }
-async function start(){
+async function start(persist){
   note('Loading Python and signal tools · First use downloads about 42 MB');
   importScripts(base+'pyodide.js');
   const py=await loadPyodide({indexURL:base});
@@ -41,8 +41,9 @@ async function start(){
     py.FS.writeFile(name,await r.text());
   })]);
   note('Starting the Python analysis engine…');
-  try{
+  if(persist)try{
     stored=await openStore();
+    stored.onversionchange=()=>{stored.close();stored=null;postMessage({storageWarning:true})};
     const saved=await readStore();
     if(saved){py.FS.writeFile(dbFile,saved.bytes);revision=saved.revision}
   }catch{stored=null;postMessage({storageWarning:true})}
@@ -54,7 +55,7 @@ onmessage=({data})=>{queue=queue.then(async()=>{
   const {id,request,files}=data;
   let runtime;
   try{
-    active??=start();
+    active??=start(data.persist===true);
     runtime=await active;
   }catch{
     active=null;
@@ -71,7 +72,7 @@ onmessage=({data})=>{queue=queue.then(async()=>{
     }
     const result=JSON.parse(run(JSON.stringify(request)));
     if(result.status===200&&request.method!=='GET'&&request.path!=='/experiment'){
-      if(stored)try{await saveStore(py.FS.readFile(dbFile))}catch{postMessage({storageWarning:true})}
+      if(data.persist===true&&stored)try{await saveStore(py.FS.readFile(dbFile))}catch{postMessage({storageWarning:true})}
     }
     postMessage({id,result});
   }catch{postMessage({id,error:'Could not process the data. Check the recording format and available memory.'})}
