@@ -255,3 +255,22 @@ console.log('Hosted login, guest access and signed-in view verified');
  database.close();
  console.log('Owner checks, lockout, sharing consent, data minimization and withdrawal verified');
 }
+
+{
+  const classify=runInNewContext(recordingJS.split('const sessionDashboard =')[0]+'\nrecordingPattern');
+  const metrics=Object.fromEntries(['heart','skin','alpha','beta'].map(k=>[k,{threshold:10,comparable:true}]));
+  const row={heart:70,skin:100,alpha:20,beta:25};
+  const label=(events,excluded=[],windows=[row,row,row,row])=>classify({dashboard:{metrics,events,windows,excluded}})?.label;
+  const shift=(metric,delta=12,start=0)=>({metric,delta,start,end:start+10});
+  assert.equal(label([]),'Calm');
+  assert.equal(label([shift('heart')]),'Active');
+  assert.equal(label([shift('heart'),shift('skin')]),'Stress');
+  assert.equal(label([shift('heart'),shift('skin',12,10)]),'Active');
+  assert.equal(label([shift('alpha'),shift('beta')]),'Active');
+  assert.equal(label([shift('beta',-20)]),'Possible risk');
+  assert.equal(label([shift('skin',30)]),'High risk');
+  assert.equal(label([shift('skin',30)],['EDA']),'Calm');
+  assert.equal(label([],['EDA','ECG','EEG']),undefined);
+  assert.equal(label([],[],[row,{},row]),undefined);
+  assert(html.includes('patternMarkup(pattern)'));
+}

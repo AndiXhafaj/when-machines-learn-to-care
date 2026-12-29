@@ -155,3 +155,7 @@ Use only recordings you have permission to process. The hosted website processes
 The standalone Flask app stores results on its server. Keep shared devices, downloaded TXT files and database backups private.
 
 See [3D mesh credits and license](website/source/static/mesh-license.txt). The project is an exploratory research demo and has no clinical validation.
+
+### Recording card demo labels
+
+The card uses sustained changes from the coordinator (at least two consecutive five-second windows). Calm means no sustained change, Active means a change, and Stress means changes overlap across distinct sensors. Larger changes take priority. Possible risk starts at twice a metric’s change threshold and High risk at three times. These illustrative labels describe signal deviations only. They cannot determine mental state, activity, or medical risk. Insufficient signal appears when the data cannot support a comparison.

@@ -92,3 +92,10 @@
 .dh-steps strong{color:#64eed3;font:600 16px monospace}
 .dh-steps button:hover{border-color:#64eed3}
 .dh-learn .dh-kicker{overflow-wrap:anywhere}
+
+.signal-pattern{display:grid;justify-items:center;gap:8px;text-align:center;font-size:.88rem;color:var(--text2);line-height:1.45}
+.signal-pattern .pattern-caption{font:600 .72rem var(--fm);text-transform:uppercase;letter-spacing:.12em}
+.signal-pattern .status-word{font-size:1.4rem;letter-spacing:.03em}
+.signal-pattern small{font-size:.78rem;color:var(--text2)}
+.signal-pattern.compact{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0;padding:14px 18px;align-items:center;text-align:left;border:1px solid #28465c;background:#09192b;border-radius:16px}
+.signal-pattern.compact small{flex-basis:100%}

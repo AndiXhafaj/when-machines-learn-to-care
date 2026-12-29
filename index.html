@@ -2651,6 +2651,7 @@ function signalTabs(rep, id, ecgM='', edaM='') {
 }
 
 function renderCard(rep, idx) {
+  const pattern = recordingPattern(rep);
   const r   = rep.result;
   const sub = rep.sub_scores||{};
   const ecg = rep.analysis.ecg||null;
@@ -2805,9 +2806,8 @@ function renderCard(rep, idx) {
     <div class="card-body">
 
       <div class="status-panel">
-        <div class="status-block ${col}">
-          <div class="status-icon ${col}" aria-hidden="true">${quality.suitable?'◉':'!'}</div>
-          <div class="status-word ${col}">${esc(r.display_status || friendlyComparisonStatus(r.status))}</div>
+        <div class="status-block ${pattern?.tone || 'gray'}">
+          ${patternMarkup(pattern)}
           ${activityContextHTML}
         </div>
         <div class="mode-badge">

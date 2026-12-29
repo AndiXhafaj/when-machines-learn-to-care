@@ -1,3 +1,44 @@
+// Illustrative display scale only. Keep the coordinator's measurements and model results intact.
+function recordingPattern(report) {
+  const d = report.dashboard;
+  const channels = {heart:'ECG', skin:'EDA', alpha:'EEG', beta:'EEG'};
+  const usable = Object.keys(channels).filter(key => {
+    const stat = d?.metrics?.[key];
+    return stat?.comparable && stat.threshold > 0 && !d.excluded?.includes(channels[key])
+      && d.windows?.some((row,i) => Number.isFinite(row[key]) && Number.isFinite(d.windows[i-1]?.[key]));
+  });
+  if (!usable.length || !Array.isArray(d.events)) return null;
+
+  // Coordinator events already require two consecutive five-second windows.
+  const events = d.events.filter(e => usable.includes(e.metric) && Number.isFinite(e.delta));
+  const strength = e => Math.abs(e.delta) / d.metrics[e.metric].threshold;
+  const peak = events.reduce((best,e) => !best || strength(e)>strength(best) ? e : best, null);
+  if (!peak) return {label:'Calm', tone:'green', reason:'No sustained shifts detected.'};
+  const ratio = strength(peak);
+  const reason = channels[peak.metric] + ' shifted by ' + ratio.toFixed(1) + '× its change threshold.';
+  if (ratio >= 3) return {label:'High risk', tone:'red', reason};
+  if (ratio >= 2) return {label:'Possible risk', tone:'amber', reason};
+  for (const a of events) {
+    const b = events.find(e => channels[e.metric] !== channels[a.metric] && e.start < a.end && a.start < e.end);
+    if (b) return {label:'Stress', tone:'purple', reason:channels[a.metric]+' and '+channels[b.metric]+' shifted together.'};
+  }
+  return {label:'Active', tone:'cyan', reason};
+}
+
+function patternMarkup(pattern, compact=false) {
+  if (!pattern && compact) return '';
+  const {label,tone,reason} = pattern || {
+    label:'Insufficient signal', tone:'gray', reason:'Check sensor contact and record a longer sample.'
+  };
+  return `<div class="signal-pattern ${compact?'compact':''}">
+    <span class="pattern-caption">Signal demo</span>
+    ${compact?'':'<div class="status-icon '+tone+'" aria-hidden="true">'+(pattern?'◉':'!')+'</div>'}
+    <div class="status-word ${tone}">${label}</div>
+    <span>${reason}</span>
+    ${pattern?'<small>Signal changes only. This demo cannot assess stress or health risk.</small>':''}
+  </div>`;
+}
+
 // The same dashboard renders live analyses and the synthetic fixture.
 const sessionDashboard = (() => {
   const root = document.getElementById('sessionDashboard');
@@ -199,6 +240,7 @@ const sessionDashboard = (() => {
       <div class="dh-picker"><select aria-label="Choose recording">${reports.map((f,i)=>`<option value="${i}" ${i===index?'selected':''}>${esc(f.file)}${f.is_baseline?' · Reference':''}</option>`).join('')}</select></div>
       <button type="button" id="labReplayCurrent" ${Object.keys(d.metrics).length?'':'hidden'}>3D replay</button>
       ${isDemo?'<button id="exitSample" type="button">'+(upload.length?'Back to upload results':'Close demo')+'</button>':'<button type="button" id="dhMore">Recording details ↓</button>'}</div>
+      ${patternMarkup(recordingPattern(r),true)}
       ${recordingSummary(r)}
       ${personal(r)}
       ${standalone&&measured?`<details class="rs-more"><summary>Brain &amp; body details, timing and personal references</summary>${comparison}</details>`:comparison}
