@@ -83,3 +83,12 @@
 .rs-stats b{color:#e3f3ff;font-weight:600}
 .rs-more>summary{cursor:pointer;font-weight:600;color:#96dffe;padding:10px 0}
 #uploadLayout{font:14px system-ui;color:var(--text);background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:10px;max-width:100%}
+.dh-measures,.dh-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px;margin:14px 0}
+.dh-measures>div,.dh-steps button{background:#0b2135;border:1px solid #20455e;border-radius:12px;padding:14px;color:#bed3e7;text-align:left;font:14px/1.5 system-ui}
+.dh-measures strong,.dh-measures small,.dh-steps span{display:block}
+.dh-measures strong{font-size:21px;color:#f2f9ff;font-variant-numeric:tabular-nums}
+.dh-measures small{font-size:13px;color:#9fc9d9}
+.dh-steps button{cursor:pointer;display:flex;align-items:center;gap:12px}
+.dh-steps strong{color:#64eed3;font:600 16px monospace}
+.dh-steps button:hover{border-color:#64eed3}
+.dh-learn .dh-kicker{overflow-wrap:anywhere}

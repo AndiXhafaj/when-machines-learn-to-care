@@ -5,7 +5,7 @@ s=(proj/'index.html').read_text()
 s=s.replace("{% include 'live.html' %}",(proj/'live.html').read_text())
 import subprocess,sys,shutil
 subprocess.run([sys.executable,str(proj/'live/build_bridge.py')],check=True)
-for name in ['live.js','live.css','bitalino.js','BITalino-Bridge.zip','dashboard.css','dashboard.js','bit-import.css','bit-import.js']:
+for name in ['live.js','live.css','bitalino.js','BITalino-Bridge.zip','dashboard.css','dashboard.js','session-demo.json','bit-import.css','bit-import.js']:
  shutil.copyfile(proj/'static'/name,Path('source/static')/name)
 def sub(a,b,t):
  global s

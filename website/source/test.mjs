@@ -66,6 +66,10 @@ console.log('Site assets, navigation, privacy, OpenAI auth, consent and failure 
 assert(html.includes('id="viewFingerprint"'));
 assert(html.indexOf('/static/insights.js') < html.indexOf('/static/dashboard.js'));
 const sample=(await (await read('/static/session-demo.json')).json())[0].dashboard;
+assert.equal(sample.adaptive.heart.n,3);
+assert.equal(sample.adaptive.heart.typical,71.173);
+assert.deepEqual(sample.change_points.points.map(p=>p.start),[15,25,30,45]);
+assert.equal(sample.change_points.points[1].changes[0].metric,'heart');
 assert.equal(sample.synchronization.overlap_seconds,25);
 assert.deepEqual(sample.synchronization.first,{alpha:15,beta:15,heart:25,skin:30});
 assert.equal(sample.synchronization.curves.alpha_heart.at(-1).lag,10);

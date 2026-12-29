@@ -122,11 +122,39 @@ def compare_batch(reports, history_by_person, context):
         r['_profile'] = snapshot(r,context)
         if r['is_baseline'] and r['_profile']:
             current[r['person']].append(r['_profile'])
-    cache, groups = {}, {}
+    cache, groups, saved = {}, {}, {}
     for r in reports:
         person = r['person']
         if person not in groups:
+            saved[person] = grouped(history_by_person.get(person, []))
             groups[person] = grouped(current[person]+history_by_person.get(person,[]))
         rate = r['sampling_rate_hz']
         channels = profile(groups[person].get((context,rate),{}),r['_profile'],cache) if r['_profile'] else {}
+        if r['_profile']:
+            history = saved[person].get((context, rate), {})
+            r['dashboard']['adaptive'] = adaptive_baseline(history, r['_profile'])
         r['dashboard']['fingerprint'] = dict(context=context,hz=rate,channels=channels)
+
+
+def adaptive_baseline(history, target):
+    """Compare with previous uploads only. History is in reverse save order."""
+    metrics = {}
+    for kind, channel in target['channels'].items():
+        prior = [v for key, v in history.get(kind, {}).items()
+                 if key != channel['id']][:LIMIT]
+        for key, now in channel['values'].items():
+            if key == 'return_s':
+                continue
+            values = np.array([v[key] for v in prior if key in v])
+            item = metrics[key] = dict(now=now, n=len(values))
+            if len(values) < REFERENCE_MIN:
+                continue
+            # Weighted median resists isolated extremes. Weight halves every five observations.
+            weights = np.exp2(-np.arange(len(values)) / 5)
+            order = np.argsort(values)
+            middle = np.searchsorted(np.cumsum(weights[order]), weights.sum()/2)
+            typical = float(values[order[middle]])
+            item.update(typical=typical, delta=round(now-typical, 3))
+            if len(values) >= 6:
+                item['trend'] = round(float(np.median(values[:3])-np.median(values[3:6])), 3)
+    return metrics

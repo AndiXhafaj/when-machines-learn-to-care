@@ -60,6 +60,12 @@ class Fingerprint(unittest.TestCase):
                 self.assertEqual(r.status_code,200,r.data[:100])
                 report = r.json['reports'][0]
                 self.assertNotIn('_profile',report)
+                adaptive = report['dashboard']['adaptive']['alpha']
+                if name == 'alex_fourth':
+                    self.assertEqual(adaptive['n'],3)
+                    self.assertIn('typical',adaptive)
+                if name in ('alex_duplicate','alex_run'):
+                    self.assertEqual(adaptive['n'],0)
                 return report['dashboard']['fingerprint']['channels']['eeg']
             self.assertEqual(send('alex_first',1)['n'],0)
             self.assertEqual(send('alex_duplicate',1)['n'],0)

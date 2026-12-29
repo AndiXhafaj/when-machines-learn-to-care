@@ -188,7 +188,9 @@ def summarize(report, brain_refs, body_refs):
     if not a:
         notes.append("Check the signal layout and electrode contact before trying a model comparison.")
     sync = synchronization(rows, stats, events, report.get("_continuous", True))
-    return dict(synchronization=sync, title=title, explanation=" ".join(notes), windows=rows, metrics=stats,
+    valid = [k for k in stats if METRICS[k][0].upper() not in excluded]
+    changes = change_points(rows, valid, report.get("_continuous", True))
+    return dict(change_points=changes, synchronization=sync, title=title, explanation=" ".join(notes), windows=rows, metrics=stats,
                 events=events, overlap_seconds=len(overlap)*WINDOW_SECONDS,
                 brain_vote=brain_vote, body_vote=body_vote,
                 brain_count=len(brain_refs), body_count=len(body_refs), excluded=excluded)
@@ -313,3 +315,44 @@ def recording_summary(report, detected):
         headline += ' · '+' + '.join(raw_only)+' raw only'
     return dict(headline=headline, channels=channels, samples=len(next(iter(detected.values())).raw),
                 continuous=report.get('_continuous',True))
+
+
+def change_points(rows, metrics, continuous=True):
+    """Detect local level steps, independently of the recording-wide event band."""
+    if not continuous:
+        return dict(points=[], reason="Recording gaps prevent reliable timing.")
+    points = {}
+    checked = []
+    for key in metrics:
+        values = np.array([row.get(key, np.nan) for row in rows], dtype=float)
+        if len(values) < 6:
+            continue
+        blocks = np.lib.stride_tricks.sliding_window_view(values, 6)
+        valid = np.flatnonzero(np.isfinite(blocks).all(axis=1))
+        if not len(valid):
+            continue
+        checked.append(key)
+        left, right = blocks[valid,:3], blocks[valid,3:]
+        before, after = np.median(left, axis=1), np.median(right, axis=1)
+        delta = after-before
+        noise = np.maximum(np.median(abs(left-before[:,None]),axis=1),
+                           np.median(abs(right-after[:,None]),axis=1))
+        threshold = np.maximum(METRICS[key][3], 3*1.4826*noise)
+        # Require a step at the boundary and support from the outer samples.
+        direction = np.sign(delta)
+        jump = (right[:,0]-left[:,-1])*direction
+        sustained = (right[:,-1]-left[:,0])*direction
+        candidates = np.flatnonzero((abs(delta)>=threshold) & (jump>=threshold/2)
+                                    & (sustained>=threshold/2))
+        blocked = set()
+        for i in sorted(candidates, key=lambda i: -jump[i]):
+            index = int(valid[i])+3
+            if index in blocked:
+                continue
+            blocked.update(range(index-2, index+3))
+            start = rows[index]['start']
+            points.setdefault(start, []).append(dict(metric=key, before=float(before[i]),
+                                                     after=float(after[i])))
+    return dict(points=[dict(start=t, changes=points[t]) for t in sorted(points)],
+                checked=checked, reason=None if checked else
+                "Needs 30 consecutive seconds of usable readings.")

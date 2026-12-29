@@ -104,6 +104,47 @@ const sessionDashboard = (() => {
       </svg><i style="width:${width/10}%"></i></div><output data-value="${key}"></output></div>`;
   }
 
+  const measures = {
+    heart:['Heart rate',' bpm'], skin:['Skin level',' ADC'],
+    alpha:['Alpha share','%'], beta:['Beta share','%'], theta:['Theta share','%'],
+    delta:['Delta share','%'], gamma:['Gamma share','%'],
+    responses:['Skin responses','/min'], rmssd:['HRV · RMSSD',' ms']
+  };
+  function personal(r){
+    const {adaptive, fingerprint}=r.dashboard;
+    if(!adaptive || !Object.keys(adaptive).length)return '';
+    const context=fingerprint.context.replace('|sport:', ' · ').replaceAll('_',' ');
+    const cards=Object.keys(measures).filter(k=>adaptive[k]).map(k=>{
+      const [label,unit]=measures[k], m=adaptive[k];
+      const diff=v=>(v>0?'+':'')+fmt(v)+(unit==='%'?' pp':unit);
+      const history=m.typical==null
+        ? `Learning · ${m.n}/3 prior recordings`
+        : `Usual ${fmt(m.typical)}${unit} · ${diff(m.delta)}<br>Based on ${m.n} recordings`;
+      return `<div><span>${label}</span><strong>${fmt(m.now)}${unit}</strong>
+        <small>${history}</small>${m.trend==null?'':`<small>Recent trend ${diff(m.trend)}</small>`}</div>`;
+    });
+    return `<section class="dh-time dh-learn">
+      <div class="dh-row"><h3>Personal baseline</h3><span class="dh-kicker">${esc(r.person)} · ${esc(context)} · ${fingerprint.hz} Hz</span></div>
+      <p class="dh-foot">${isDemo?'Example with synthetic recordings. ':''}Use the same nickname, activity and sampling rate for each recording. Three earlier recordings unlock each comparison.</p>
+      <div class="dh-measures">${cards.join('')}</div>
+      <details><summary>How your baseline adapts</summary><p class="dh-foot">Up to 30 distinct, usable recordings count per signal. We use a weighted median in upload order. Weight halves every five readings. The current batch is excluded. Recent trend compares the last three prior readings with the previous three. Band changes use percentage points (pp). Sensor placement can affect comparisons.</p></details></section>`;
+  }
+  function moments(d){
+    const c=d.change_points;
+    if(!c)return '';
+    const clock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+    const list=c.points.map(p=>{
+      const lines=p.changes.map(m=>{
+        const [label,unit]=measures[m.metric];
+        return `<span>${label} ${m.after>m.before?'↑':'↓'} · ${fmt(m.before)} → ${fmt(m.after)}${unit}</span>`;
+      });
+      return `<button type="button" data-start="${p.start}"><strong>${clock(p.start)}</strong><span>${lines.join('')}</span></button>`;
+    });
+    return `<section class="dh-time"><h3>Change points</h3>
+      <p class="dh-foot">${esc(c.reason || (list.length?'Select a time to jump to the timeline.':'No clear step changes detected.'))}</p>
+      ${list.length?`<div class="dh-steps">${list.join('')}</div>`:''}
+      ${!c.reason?`<p class="dh-foot">Compared 15 seconds on each side, every 5 seconds. Checked ${c.checked.map(k=>measures[k][0].toLowerCase()).join(', ')}. Times are approximate. Movement can also cause changes.</p>`:''}</section>`;
+  }
   function timeline(d){
     const keys=Object.keys(tracks).filter(k=>d.metrics[k]);
     if(!keys.length)return '';
@@ -159,7 +200,9 @@ const sessionDashboard = (() => {
       <button type="button" id="labReplayCurrent" ${Object.keys(d.metrics).length?'':'hidden'}>3D replay</button>
       ${isDemo?'<button id="exitSample" type="button">'+(upload.length?'Back to upload results':'Close demo')+'</button>':'<button type="button" id="dhMore">Recording details ↓</button>'}</div>
       ${recordingSummary(r)}
+      ${personal(r)}
       ${standalone&&measured?`<details class="rs-more"><summary>Brain &amp; body details, timing and personal references</summary>${comparison}</details>`:comparison}
+      ${moments(d)}
       ${timeline(d)}`;
     root.querySelector('.dh-row').appendChild(fab);
     if(measured)signalInsights.bind(root,r,selectWindow);
@@ -180,7 +223,7 @@ const sessionDashboard = (() => {
         selectWindow(Math.min(d.windows.length-1,Math.floor((e.clientX-box.left)*d.windows.length/box.width)));
       };
     });
-    selectWindow((d.events[0]?.start||0)/5);
+    selectWindow((d.change_points?.points[0]?.start??d.events[0]?.start??0)/5);
   }
   function show(files,sample=false){
     generation++;

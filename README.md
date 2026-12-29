@@ -62,6 +62,14 @@ Confirm the actual wiring before using a manual layout. For raw rows without a h
 
 For a local example, extract `static/Timeline-demo.zip` and select its four synthetic TXT files together. The dashboard shows signal summaries, timing and comparisons. Use simultaneous signals for timing comparisons. Experiment mode guides tasks and shows a 3D replay. Sports and Pattern Analysis add context across sessions.
 
+## Personal baseline and change points
+
+Open **Analyze Sessions → Instant demo** to explore an example. Choose **0:25** under Change points to see a simulated heart-rate increase on the timeline. The demo uses three synthetic recordings as earlier history.
+
+For your own comparisons, keep the nickname, activity, sport, sampling rate and sensor placement consistent. Use the same browser profile on the hosted site. The dashboard compares each metric with up to 30 distinct, usable prior recordings, excluding the current signal and using only history saved before this batch. Three earlier recordings unlock a weighted median, with weight halving every five readings in upload order. After six, the trend compares the median of the latest three prior readings with the three before them. Band changes are in percentage points. The separate fingerprint panel still shows its unweighted reference range.
+
+Change points use five-second windows for heart rate, skin level and EEG alpha and beta shares. The detector compares adjacent 15-second medians and requires a sustained step above a noise-adjusted threshold. Minimum differences are 8 bpm, 12 device counts or 8 percentage points. Missing windows interrupt the comparison. Readings with identical timestamps appear together. Changes are approximate and can reflect movement or sensor contact. Gradual trends and brief spikes may be missed. These exploratory comparisons have no validated clinical interpretation.
+
 ## Live recording
 
 Start with **Live BITalino → Try simulator**. For hardware, pair a compatible Bluetooth Classic serial board, close OpenSignals, and open desktop Chrome or Edge. Check the layout, switch unused sensors off and choose **Connect board**. Stop before sending a recording to analysis or downloading TXT.
