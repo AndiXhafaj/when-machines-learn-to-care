@@ -49,13 +49,15 @@ export default {
   async fetch(request,env){
     const path=new URL(request.url).pathname;
     try{
+      if(path==='/api/friends')return await friendsAPI(request,env);
+      if(path==='/friends'&&!request.headers.get('oai-authenticated-user-id'))return Response.redirect(new URL('/login',request.url),302);
       if(['/admin','/admin/unlock','/admin/data','/sharing'].includes(path))return await adminRoute(request,env,path);
       if(path==='/admin.html')return fail('Not found.',404);
       if(path==='/setup'&&request.method==='GET')return Response.redirect(new URL('/',request.url),302);
       if(path==='/chat'||path==='/chat/status')return await chat(request,env,path);
     }catch{return fail('Secure configuration unavailable. Please try again.',503)}
     if(!['GET','HEAD'].includes(request.method))return fail('Unavailable route.',405);
-    const route=path==='/'?'/index.html':path==='/login'?'/login.html':path;
+    const route=path==='/friends'?'/static/friends.html':path==='/'?'/index.html':path==='/login'?'/login.html':path;
     if(route==='/login.html'||route==='/index.html'){
       const signedIn=!!request.headers.get('oai-authenticated-user-id');
       if(signedIn&&request.method==='GET')await registerVisit(request,env).catch(()=>{});

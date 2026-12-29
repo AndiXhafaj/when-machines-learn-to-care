@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Friends · When Machines Learn to Care</title><link rel="stylesheet" href="/static/login.css"><link rel="stylesheet" href="/static/friends.css">
+<script src="/static/friends.js" defer></script></head>
+<body>
+<nav><a class="brand" href="/"><img src="/static/care-logo.png" width="40" alt="">When Machines Learn to Care</a><a href="/login">← Account</a></nav>
+<div id="notice" role="status">Loading profile…</div>
+<div id="editor" hidden>
+<small>MY PROFILE</small><h1>Choose your look</h1>
+<form id="profile">
+<img id="preview" class="pic" alt="Profile preview" src="/static/medaur.svg">
+<div class="row"><button type="button" id="choose">Choose photo</button><button type="button" id="resetPic">Use Medaur</button></div>
+<input type="file" hidden id="photo" accept="image/jpeg,image/png,image/webp">
+<label for="nickname">Nickname</label><input id="nickname" minlength="2" maxlength="24" placeholder="Your nickname" required autocomplete="nickname">
+<p>Friends and people you send requests to see this name and picture. Nicknames can repeat. Exchange codes privately with people you know.</p>
+<button class="primary" id="save">Save profile</button> <button type="button" id="cancel" hidden>Cancel</button>
+<p>Profiles and messages are stored on this site. Messages aren’t end-to-end encrypted. Keep sensitive details out of chat. Your recordings stay separate.</p>
+<button type="button" class="danger" id="erase" hidden>Delete social profile</button>
+</form></div>
+<div id="space" hidden>
+<aside>
+<div class="row" id="identity"></div>
+<div class="codebox"><small>YOUR FRIEND CODE</small><code id="code"></code>
+<div class="row"><button id="copy">Copy code</button><button id="rotate">New code</button></div></div>
+<form id="invite"><label for="friendCode">Add a friend</label><div class="row"><input id="friendCode" required maxlength="16" placeholder="Their friend code" autocapitalize="none"><button class="primary">Add</button></div></form>
+<h2>Friends &amp; requests</h2><div id="contacts"></div>
+</aside>
+<section id="conversation">
+<div id="empty"><svg viewBox="0 0 100 100" width="94" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M17 15H83Q94 15 94 28V62Q94 75 82 75H46L22 91V75H17Q6 75 6 62V28Q6 15 17 15Z"/><path d="M19 46H34L43 29L55 60L63 46H81"/></svg>
+<h1>Start a conversation</h1><p>Share your code with a friend or enter theirs. Once the request is accepted, choose their name to chat.</p></div>
+<div id="thread" hidden><div class="row" id="partner"></div>
+<div id="scroll"><button id="older" hidden>Earlier messages</button><div id="messages" role="log" aria-label="Conversation"></div></div>
+<form class="row" id="compose"><input id="message" aria-label="Message" placeholder="Write a message…" autocomplete="off" maxlength="1000" required><button class="primary">Send ↑</button></form>
+<div class="note">Only you and your friend can open this chat in the app. Messages are stored on the server.</div></div>
+</section></div>
+</body></html>

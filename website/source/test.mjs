@@ -274,3 +274,52 @@ console.log('Hosted login, guest access and signed-in view verified');
   assert.equal(label([],[],[row,{},row]),undefined);
   assert(html.includes('patternMarkup(pattern)'));
 }
+
+// Isolate the social graph from both measurements and the assistant.
+{
+ const {DatabaseSync}=await import('node:sqlite');
+ const {readFileSync}=await import('node:fs');
+ const database=new DatabaseSync(':memory:');
+ database.exec(readFileSync('drizzle/0002_friends.sql','utf8'));
+ const env={DB:{prepare(sql){
+   const stmt=database.prepare(sql);
+   function bound(...args){return {bind:bound,first:()=>stmt.get(...args),all:()=>({results:stmt.all(...args)}),run:()=>({meta:stmt.run(...args)})}}
+   return bound();
+ }}};
+ const call=async(user,action,params={},status=200,from=origin)=>{
+   const res=await w.fetch(new Request(origin+'/api/friends',{method:'POST',headers:{origin:from,'content-type':'application/json','oai-authenticated-user-id':user},body:JSON.stringify({action,...params})}),env);
+   assert.equal(res.status,status,action+' '+user);
+   return res.json();
+ };
+ assert.equal((await read('/friends')).status,302);
+ await call('','list',{},401);
+ await call('alice','list',{},403,'https://other.invalid');
+ await call('alice','save',{nickname:'<script>',photo:''},400);
+ await call('alice','save',{nickname:'Test',photo:'https://example.org'},400);
+ for(const user of ['alice','bob','eve'])await call(user,'save',{nickname:user+' Ç',photo:''});
+ const code=(await call('bob','list')).profile.code;
+ await call('bob','invite',{code},400);
+ await call('alice','invite',{code});
+ await call('alice','invite',{code},400);
+ const {links}=await call('bob','list');
+ const link=links[0].link;
+ assert.equal(links[0].incoming,1);
+ assert.deepEqual(Object.keys(links[0]).sort(),['accepted','incoming','latest','link','nickname','photo']);
+ await call('alice','accept',{link},403);
+ await call('alice','send',{link,body:'test'},403);
+ await call('bob','accept',{link});
+ for(const action of ['send','read','remove','accept'])await call('eve',action,{link,body:'spy'},403);
+ await call('bob','send',{link,body:'   '},400);
+ await call('alice','send',{link,body:'hello'});
+ assert.equal((await call('bob','read',{link})).messages[0].mine,0);
+ assert.equal((await call('alice','read',{link})).messages[0].mine,1);
+ await call('alice','remove',{link});
+ await call('bob','read',{link},403);
+ assert.equal(database.prepare('SELECT count(*) AS n FROM social_messages').get().n,0);
+ await call('bob','rotate');
+ await call('eve','invite',{code},400);
+ await call('alice','invite',{code:(await call('bob','list')).profile.code});
+ await call('bob','erase');
+ assert.equal((await call('alice','list')).links.length,0);
+ console.log('Friend invitations, message privacy, deletion and code rotation passed.');
+}

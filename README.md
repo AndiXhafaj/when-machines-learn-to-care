@@ -159,3 +159,11 @@ See [3D mesh credits and license](website/source/static/mesh-license.txt). The p
 ### Recording card demo labels
 
 The card uses sustained changes from the coordinator (at least two consecutive five-second windows). Calm means no sustained change, Active means a change, and Stress means changes overlap across distinct sensors. Larger changes take priority. Possible risk starts at twice a metric’s change threshold and High risk at three times. These illustrative labels describe signal deviations only. They cannot determine mental state, activity, or medical risk. Insufficient signal appears when the data cannot support a comparison.
+
+### Profile and friends
+
+On the hosted site, sign in and choose **Account → Profile & friends**. Choose a nickname and optional picture. The browser crops a square 144 px JPEG thumbnail before saving. Exchange friend codes privately, then accept a request to start a one-to-one text chat. The open page checks for changes every five seconds.
+
+Messages are stored on the server without end-to-end encryption. The app restricts chat access to the two friends. Friend chat does not send anything to the AI assistant or automatically share measurements. Removing a friend deletes the conversation for both people. Under **Edit**, deleting a social profile removes its friendships, messages, and pending requests. Rotating the friend code prevents new requests with the old code.
+
+The hosted Worker requires the trusted sign-in gateway and the D1 DB binding with the numbered migrations in website/drizzle applied. Use only a gateway that strips client-supplied identity headers. The local Flask analysis app does not host friend chat.
