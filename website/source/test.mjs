@@ -151,4 +151,5 @@ assert((await (await read('/static/local.js')).text()).includes('demoRecordings.
 assert.equal(html.match(/data-mode="/g).length,5);
 for(const mode of ['analyze','live','lab','sports','patterns'])assert(html.includes('data-mode="'+mode+'"'));
 assert(html.includes('id="launchDrop"') && html.includes('id="launchBack"'));
-assert.equal((await read('/static/phone.webp')).headers.get('content-type'),'image/webp');
+assert.equal((await read('/static/phone.webp')).status,404);
+assert(html.includes('class="ribbon"'));

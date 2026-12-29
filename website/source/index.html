@@ -1085,6 +1085,50 @@
 <body class="landing">
 <script>if(/^#(analyze|live|lab|sports|patterns|dashboard)$/.test(location.hash))document.body.classList.remove('landing')</script>
 <main id="launch" aria-labelledby="launchTitle">
+  <svg class="ribbon" aria-hidden="true" viewBox="0 0 1440 760" preserveAspectRatio="none">
+    <defs><linearGradient id="spectrum">
+      <stop stop-color="#49ffdc"/><stop offset=".46" stop-color="#28c5d7" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#4eb9ff"/>
+    </linearGradient></defs>
+    <g stroke="url(#spectrum)" stroke-width=".95" fill="none">
+      <path d="M-10 314 C240 250 240 795 730 540 S1170 120 1450 285"/>
+      <path d="M-10 320 C240 263 240 789 730 538 S1170 134 1450 290"/>
+      <path d="M-10 326 C240 276 240 783 730 536 S1170 148 1450 295"/>
+      <path d="M-10 332 C240 289 240 777 730 534 S1170 162 1450 300"/>
+      <path d="M-10 338 C240 302 240 771 730 532 S1170 176 1450 305"/>
+      <path d="M-10 344 C240 315 240 765 730 530 S1170 190 1450 310"/>
+      <path d="M-10 350 C240 328 240 759 730 528 S1170 204 1450 315"/>
+      <path d="M-10 356 C240 341 240 753 730 526 S1170 218 1450 320"/>
+      <path d="M-10 362 C240 354 240 747 730 524 S1170 232 1450 325"/>
+      <path d="M-10 368 C240 367 240 741 730 522 S1170 246 1450 330"/>
+      <path d="M-10 374 C240 380 240 735 730 520 S1170 260 1450 335"/>
+      <path d="M-10 380 C240 393 240 729 730 518 S1170 274 1450 340"/>
+      <path d="M-10 386 C240 406 240 723 730 516 S1170 288 1450 345"/>
+      <path d="M-10 392 C240 419 240 717 730 514 S1170 302 1450 350"/>
+      <path d="M-10 398 C240 432 240 711 730 512 S1170 316 1450 355"/>
+      <path d="M-10 404 C240 445 240 705 730 510 S1170 330 1450 360"/>
+      <path d="M-10 410 C240 458 240 699 730 508 S1170 344 1450 365"/>
+      <path d="M-10 416 C240 471 240 693 730 506 S1170 358 1450 370"/>
+      <path d="M-10 422 C240 484 240 687 730 504 S1170 372 1450 375"/>
+      <path d="M-10 428 C240 497 240 681 730 502 S1170 386 1450 380"/>
+      <path d="M-10 434 C240 510 240 675 730 500 S1170 400 1450 385"/>
+      <path d="M-10 440 C240 523 240 669 730 498 S1170 414 1450 390"/>
+      <path d="M-10 446 C240 536 240 663 730 496 S1170 428 1450 395"/>
+      <path d="M-10 452 C240 549 240 657 730 494 S1170 442 1450 400"/>
+      <path d="M-10 458 C240 562 240 651 730 492 S1170 456 1450 405"/>
+      <path d="M-10 464 C240 575 240 645 730 490 S1170 470 1450 410"/>
+      <path d="M-10 470 C240 588 240 639 730 488 S1170 484 1450 415"/>
+      <path d="M-10 476 C240 601 240 633 730 486 S1170 498 1450 420"/>
+      <path d="M-10 482 C240 614 240 627 730 484 S1170 512 1450 425"/>
+      <path d="M-10 488 C240 627 240 621 730 482 S1170 526 1450 430"/>
+      <path d="M-10 494 C240 640 240 615 730 480 S1170 540 1450 435"/>
+      <path d="M-10 500 C240 653 240 609 730 478 S1170 554 1450 440"/>
+      <path d="M-10 506 C240 666 240 603 730 476 S1170 568 1450 445"/>
+      <path d="M-10 512 C240 679 240 597 730 474 S1170 582 1450 450"/>
+      <path d="M-10 518 C240 692 240 591 730 472 S1170 596 1450 455"/>
+      <path d="M-10 524 C240 705 240 585 730 470 S1170 610 1450 460"/>
+    </g>
+  </svg>
   <header>
     <div class="launchBrand"><img alt="" width="44" height="44" src="/static/care-logo.png"><span>When Machines Learn to Care</span></div>
     <button class="launchPrivacy" onclick="el('privacySecurityDialog').showModal()" aria-label="Privacy &amp; data"><svg viewBox="0 0 24 24"><path d="M12 2 3.5 5v6c0 5 4 9 8.5 11 4.5-2 8.5-6 8.5-11V5Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>Privacy &amp; data</span></button>
@@ -1096,7 +1140,7 @@
     <small>Keep the OpenSignals header. We’ll read the board, sampling rate and channels.</small>
   </button>
   <div class="launchCopy">
-    <h1 id="launchTitle">Read your<br>BITalino<br>recording</h1>
+    <h1 id="launchTitle">Read your <span>BITalino</span><br>recording</h1>
     <p>Free. Nothing to install.</p>
     <button id="launchDemo"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8Z"/></svg>Try instant demo</button>
   </div>

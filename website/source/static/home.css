@@ -1,10 +1,9 @@
-/* Phone composition scales with height so the screen and controls stay aligned. */
+/* Full-height signal canvas and shared navigation. */
 body{--glass:linear-gradient(125deg,#0d2338e6,#071425d9 62%,#092234cc);--edge:#88dfff3d;--cyan:#77eaff;--green:#6af4d6;--border:#28445b;--panel:#0a1a2c;--panel2:#071727;--text:#eff9ff;background:radial-gradient(ellipse at 0 92%,#09766e88,transparent 47%),radial-gradient(ellipse at 100% 80%,#07589688,transparent 48%),linear-gradient(#020914,#041426) fixed;background-attachment:fixed}
 body::before{background-size:64px 64px}
 body.landing .page,body.landing #chatbotFab,body:not(.landing) #launch{display:none!important}
-#launch{height:100svh;min-height:680px;position:relative;isolation:isolate;overflow:hidden;background:#010913 url(phone.webp) center/100% 100% no-repeat;text-align:center;color:#f3fbff;container-type:size}
+#launch{height:100svh;min-height:680px;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse 65% 60% at 0 95%,#139f95,transparent),radial-gradient(ellipse 70% 70% at 100% 94%,#0863a7,transparent),linear-gradient(#010713,#031829 60%,#062133);text-align:center;color:#f3fbff;container-type:size}
 #launch:before,#launch:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1}
-#launch:before{background:url(phone.webp) center/auto 100% no-repeat;mask-image:linear-gradient(90deg,transparent calc(50% - 80cqh),black calc(50% - 48cqh),black calc(50% + 48cqh),transparent calc(50% + 80cqh))}
 #launch:after{background:linear-gradient(transparent 77%,#00122633 89%,#00122580)}
 #launch button,#launchBack{font:inherit;color:inherit;border:0;background:none;cursor:pointer;transition:background .22s,color .22s,box-shadow .22s}
 #launch button:focus-visible,#launchBack:focus-visible{outline:3px solid #66ffdf;outline-offset:4px}
@@ -16,14 +15,14 @@ body.landing .page,body.landing #chatbotFab,body:not(.landing) #launch{display:n
 #launch .launchPrivacy{color:#bad3e4}
 #launch .launchPrivacy svg{width:18px}
 #launch header button:hover,#launchBack:hover{color:#7ff9e9}
-#launch #launchDrop{position:absolute;top:23%;left:50%;transform:translateX(-50%);width:min(90vw,86cqh,880px);height:19.5%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1cqh;border:2px dashed #258fca;border-radius:clamp(19px,2.5cqh,32px);background:radial-gradient(ellipse 36% 120% at 61% 62%,#5ceadd4d,transparent),linear-gradient(118deg,#09182ee8,#0a2137b8,#07172fe8);backdrop-filter:blur(20px);box-shadow:0 20px 64px #0005,inset 0 1px 26px #228aca0a;padding:10px 18px}
+#launch #launchDrop{position:absolute;top:42%;left:50%;transform:translateX(-50%);width:min(90vw,86cqh,880px);height:19.5%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1cqh;border:2px dashed #258fca;border-radius:clamp(19px,2.5cqh,32px);background:radial-gradient(ellipse 36% 120% at 61% 62%,#5ceadd4d,transparent),linear-gradient(118deg,#09182ee8,#0a2137b8,#07172fe8);backdrop-filter:blur(20px);box-shadow:0 20px 64px #0005,inset 0 1px 26px #228aca0a;padding:10px 18px}
 #launch #launchDrop:is(:hover,.over){border-color:#6cfbe5;box-shadow:0 0 45px #4bf3ee35,inset 0 0 38px #5effdf20}
 #launchDrop svg{width:6.2cqh;height:4.4cqh;stroke-width:2.3;filter:drop-shadow(0 0 10px #43d9ff80)}
 #launchDrop span{font-size:clamp(18px,2.65cqh,30px);letter-spacing:-.02em;font-weight:450}
 #launchDrop b{font-weight:inherit;color:#a3f7ff}
 #launchDrop small{font-size:clamp(14px,1.78cqh,20px);color:#bad9ef}
-.launchCopy{position:absolute;top:47%;width:100%}
-#launchTitle{font:550 5.1cqh/1.03 system-ui;letter-spacing:-.042em;margin:0}
+.launchCopy{position:absolute;top:16%;width:100%}
+#launchTitle{font:550 min(7.2cqh,7.4vw)/1.03 system-ui;letter-spacing:-.042em;margin:0}
 .launchCopy p{margin:1.9cqh 0 2.3cqh;color:#b1c6d8;font-size:1.72cqh}
 #launch #launchDemo{margin:auto;color:#83f7e7;border:1px solid #50ded584;background:linear-gradient(110deg,#0b3639,#0c243a);padding:1.15cqh 2.2cqh;border-radius:30px;font-size:1.75cqh;font-weight:550;gap:.85cqh}
 #launchDemo svg{width:1.8cqh;height:1.8cqh;color:inherit}
@@ -80,7 +79,7 @@ dialog.infoPanel::backdrop{backdrop-filter:blur(12px);background:#020915af}
  .launchBrand img{width:34px;height:34px}
  #launch header .launchAsk{font-size:12px;padding:7px 9px;gap:5px}
  #launch header .launchAsk img{width:21px;height:21px}
- #launch #launchDrop{top:22%;height:21%;padding:12px;width:92%}
+ #launch #launchDrop{top:41%;height:22%;padding:12px;width:92%}
  #launchDrop span{font-size:clamp(16px,4.7vw,21px);max-width:290px}
  #launchDrop small{font-size:13px;max-width:315px}
  #launchDrop svg{width:43px;height:30px}
@@ -103,11 +102,6 @@ dialog.infoPanel::backdrop{backdrop-filter:blur(12px);background:#020915af}
 #launchDrop>*{pointer-events:none}
 #panelUpload{scroll-margin-top:16px}
 @media(max-width:600px){
- #launch:before{background-size:auto 90%;background-position:center bottom;mask-image:linear-gradient(transparent 2%,black 14%)}
- #launch{background-image:linear-gradient(#020812,#011326)}
- #launch #launchDrop{top:25%;height:19.5%}
- .launchCopy{top:49%}
- #launchTitle{font-size:min(4.8cqh,10vw)}
  #launchDrop span{max-width:260px}
  #launchDrop svg{flex-shrink:1;min-height:22px}
 }
@@ -124,4 +118,23 @@ dialog.infoPanel::backdrop{backdrop-filter:blur(12px);background:#020915af}
  .launchBrand{font-size:12px}
  #launch #launchDrop{padding:7px;gap:5px}
  #launchDrop small{font-size:12px}
+}
+
+#launch:before{background-image:linear-gradient(#79eeff09 1px,transparent 1px),linear-gradient(90deg,#79eeff09 1px,transparent 1px);background-size:60px 60px;mask-image:linear-gradient(transparent,#000 44%,transparent)}
+#launch svg.ribbon{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;opacity:.6}
+#launchTitle span{color:#77f2df;background:linear-gradient(110deg,#81ffdb,#71ceff);background-clip:text;-webkit-text-fill-color:transparent}
+#launch #launchDemo{position:absolute;top:50cqh;left:50%;transform:translateX(-50%);white-space:nowrap}
+#launch nav button,.page .section-btn{transition:background-color .22s,box-shadow .22s,color .22s}
+@media(max-width:600px){
+ #launchTitle{font-size:9.9vw}
+ .launchCopy{top:19%}
+ #launch #launchDemo{top:48cqh;font-size:15px}
+ .launchCopy p{font-size:15px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #launch svg.ribbon{animation:drift 10s ease-in-out alternate infinite}
+ @keyframes drift{to{transform:translateY(3%) scaleY(1.07);opacity:.85}}
+}
+@media(prefers-reduced-motion:reduce){
+ #launch button,.page .section-btn,#launchBack{transition:none}
 }
