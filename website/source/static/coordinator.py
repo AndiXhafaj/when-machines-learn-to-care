@@ -152,6 +152,10 @@ def summarize(report, brain_refs, body_refs):
     else:
         title = "Within this recording"
 
+    if body.get("comparison_method") == "two_reference_range":
+        title = title.replace("models", "comparisons").replace("model", "comparison")
+        notes.append("Body signals use an exploratory range from two matching recordings. "
+                     "Three or more matching files enable Isolation Forest.")
     if excluded:
         notes.append("Raw measurements only for " + ", ".join(excluded) + ".")
     if brain_vote is not None:

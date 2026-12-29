@@ -42,7 +42,8 @@ class EEGTests(unittest.TestCase):
         env = patch.dict(os.environ, DB_PATH=folder.name + "/test.db", DATABASE_URL="")
         env.start()
         cls.addClassCleanup(env.stop)
-        cls.client = runpy.run_path("app (1).py")["app"].test_client()
+        cls.engine = runpy.run_path("app (1).py")
+        cls.client = cls.engine["app"].test_client()
 
     def upload(self, *files):
         response = self.client.post("/upload", data={"files": list(files)})
@@ -50,6 +51,45 @@ class EEGTests(unittest.TestCase):
         data = response.get_json()
         self.assertEqual(data["skipped"], [])
         return {r["tag"]: r for r in data["reports"]}
+
+    def test_two_reference_range(self):
+        fit = self.engine["fit_model"]
+        X = np.array([[65., 400.], [75., 500.]])
+        for refs in (X, X[::-1], np.repeat(X[:1], 2, axis=0)):
+            scaler, model, _ = fit(refs)
+            probes = [refs.mean(axis=0), *refs, [150., 990.], [30., 100.]]
+            scores = model.decision_function(scaler.transform(probes))
+            self.assertTrue(np.isfinite(scores).all())
+            self.assertTrue((scores[:3] >= 0).all())
+            self.assertTrue((scores[3:] < 0).all())
+        with self.assertRaises(ValueError):
+            fit(X[:1])
+
+    def test_two_reference_body_upload(self):
+        for sensors in (("ECGBIT",), ("EDABIT",), ("ECGBIT", "EDABIT")):
+            def sample(tag, shift):
+                data, name = recording("pair_" + tag, sensors)
+                headers = data.getvalue().splitlines()[:2]
+                values = np.loadtxt(data, ndmin=2)
+                if "ECGBIT" in sensors:
+                    t = np.arange(len(values)) / 100
+                    values[:,0] = 500 + 150*np.exp(-(((t*(1+shift)) % 1 - .5) / .025)**2)
+                if "EDABIT" in sensors:
+                    values[:,-1] += shift * 300
+                out = io.BytesIO(b"")
+                out.write(b"\n".join(headers) + b"\n")
+                np.savetxt(out, values, fmt="%.4f")
+                out.seek(0)
+                return out, name
+            rows = self.upload(sample("calm_1", 0), sample("calm_2", .06),
+                               sample("near", .03), sample("far", .6))
+            for tag, expected in (("near", False), ("far", True)):
+                r = rows[tag]
+                self.assertEqual(r["body_result"]["comparison_method"], "two_reference_range")
+                self.assertEqual(r["dashboard"]["body_vote"], expected, (sensors, tag))
+                self.assertIn("exploratory range", r["dashboard"]["explanation"])
+                self.assertFalse(r["body_result"]["ml_active"])
+            self.assertIsNone(rows["calm_1"]["dashboard"]["body_vote"])
 
     def test_eeg_only(self):
         r = self.upload(recording("alex_test"))["test"]
@@ -66,6 +106,7 @@ class EEGTests(unittest.TestCase):
         r = results["test"]
         self.assertEqual(set(r["analysis"]), {"ecg", "eda", "eeg"})
         self.assertIsNotNone(r["body_result"]["decision_score"])
+        self.assertEqual(r["body_result"]["comparison_method"], "isolation_forest")
         self.assertTrue(r["eeg_result"]["flagged"])
         self.assertTrue(r["result"]["is_active"])
 

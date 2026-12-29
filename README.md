@@ -78,6 +78,12 @@ Confirm the actual wiring before using a manual layout. For raw rows without a h
 
 For a local example, extract `static/Timeline-demo.zip` and select its four synthetic TXT files together. The dashboard shows signal summaries, timing and comparisons. Use simultaneous signals for timing comparisons. Experiment mode guides tasks and shows a 3D replay. Sports and Pattern Analysis add context across sessions.
 
+## Body comparisons with two reference files
+
+Use two distinct calm recordings and a separate test file from the same person, with matching usable body channels and sampling rate. With exactly two references, every Isolation Forest tree would give all inputs the same path length. The app instead checks the observed range of heart rate, SDNN, RMSSD, mean skin level and responses per minute where available. It extends each end by the larger of half the observed span or an exploratory minimum (8 bpm, 5 ms, 5 ms, 12 ADC counts and 1 response/min respectively).
+
+A negative margin indicates at least one measurement outside that range. This margin is kept out of historical forest score averages. The dashboard identifies the comparison method. Three or more matching body references use the existing Isolation Forest. With fewer than two, measurements and within-file summaries remain available. These comparisons have no established clinical accuracy.
+
 ## Personal baseline and change points
 
 Open **Analyze Sessions → Instant demo** to explore an example. Choose **0:25** under Change points to see a simulated heart-rate increase on the timeline. The demo uses three synthetic recordings as earlier history.

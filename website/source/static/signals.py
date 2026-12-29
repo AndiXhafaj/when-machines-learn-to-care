@@ -512,7 +512,10 @@ def save_analysis_results(
         ecg_data = r.get("analysis", {}).get("ecg", {})
         eda_data = r.get("analysis", {}).get("eda", {})
         sub_scores = r.get("sub_scores", {})
-        
+        body = r.get("body_result") or r.get("result", {})
+        # Historical aggregates use only forest scores, never range margins.
+        forest_score = None if body.get("comparison_method") == "two_reference_range" else body.get("decision_score", 0.0)
+
         cursor.execute("""
             INSERT INTO analysis_result
             (session_id, person, file_name, tag, status, confidence, decision_score,
@@ -527,7 +530,7 @@ def save_analysis_results(
             r.get("tag", ""),
             r.get("result", {}).get("status", "UNKNOWN"),
             r.get("result", {}).get("confidence", 0.0),
-            (r.get("body_result") or r.get("result", {})).get("decision_score", 0.0),
+            forest_score,
             ecg_data.get("heart_rate_bpm"),
             ecg_data.get("rmssd_ms"),
             ecg_data.get("sdnn_ms"),
@@ -3193,10 +3196,32 @@ def get_longitudinal_measurements(
 # DUAL-MODE BASELINE BUILDING
 # ============================================================
 
+class TwoReferenceRange:
+    """Compare against two endpoints. A two-sample forest has constant path length."""
+    def __init__(self, X, scaler):
+        # Use rate and level measurements, avoiding duration-dependent raw counts.
+        floors = {"heart_rate_bpm": 8., "sdnn_ms": 5., "rmssd_ms": 5.,
+                  "eda_mean_raw": 12., "scr_per_min": 1.}
+        if X.shape[1] == len(FEATURE_ORDER):
+            self.indices = [FEATURE_ORDER.index(k) for k in floors]
+            minimum = np.array(list(floors.values()))
+        else:
+            # Unit-independent fallback for reduced feature matrices.
+            self.indices = list(range(X.shape[1]))
+            minimum = np.maximum(np.abs(scaler.mean_) * .05, 1e-9)
+        half = np.ptp(X[:, self.indices], axis=0) / 2
+        # Each endpoint gets a buffer of at least the exploratory feature floor.
+        self.width = (half + np.maximum(half, minimum)) / scaler.scale_[self.indices]
+
+    def decision_function(self, standardized):
+        distance = np.max(np.abs(standardized[:, self.indices]) / self.width, axis=1)
+        return 1.0 - distance
+
+
 def fit_model(
     X: np.ndarray,
     contamination: float = 0.08,
-) -> Tuple[StandardScaler, IsolationForest, np.ndarray]:
+) -> Tuple[StandardScaler, IsolationForest | TwoReferenceRange, np.ndarray]:
     if X.ndim != 2 or X.shape[0] == 0:
         raise ValueError("Feature matrix must contain at least one sample.")
 
@@ -3206,6 +3231,9 @@ def fit_model(
 
     if X.shape[0] < 2:
         raise ValueError("Two independent reference files are required.")
+
+    if len(X) == 2:
+        return scaler, TwoReferenceRange(X, scaler), baseline_mean
 
     Xs = scaler.transform(X)
     model = IsolationForest(
@@ -3399,7 +3427,7 @@ def describe_signal_distance(comparison_details: List[Dict[str, Any]]) -> Dict[s
 def score_single(
     report: Dict[str, Any],
     scaler: StandardScaler,
-    model: IsolationForest,
+    model: IsolationForest | TwoReferenceRange,
     baseline_mean: np.ndarray,
     baseline_mode: str,
     baseline_count: int,
@@ -3412,14 +3440,17 @@ def score_single(
     Xs = scaler.transform(X)
 
     decision_score  = float(model.decision_function(Xs)[0])
-    ml_active       = decision_score < CALM_THRESHOLD
+    pair = isinstance(model, TwoReferenceRange)
+    if pair:
+        baseline_source = "Two matching body recordings · exploratory range comparison"
+    ml_active = not pair and decision_score < CALM_THRESHOLD
 
     clinical        = check_clinical_thresholds(report, activity=activity, sport=sport)
     hr_intel        = clinical.get("hr_intelligence")
 
     hr_normal_for_activity = bool(hr_intel and not hr_intel.get("outside_reference_range"))
 
-    is_active = ml_active
+    is_active = decision_score < 0 if pair else ml_active
     status = (
         "Signals differ from the comparison baseline"
         if is_active
@@ -3451,6 +3482,7 @@ def score_single(
         "signal_distance_sd": signal_distance["max_standardized_deviation"],
         "is_active":       is_active,
         "confidence":      None,
+        "comparison_method": "two_reference_range" if pair else "isolation_forest",
         "decision_score":  round(decision_score, 5),
         "ml_active":       ml_active,
         "baseline_mode":   baseline_mode,
@@ -3545,7 +3577,7 @@ def coordinate(report):
             result["display_status"] = "Body only · " + result["display_status"]
         return
     active = eeg["flagged"] or (body_scored and body["is_active"])
-    result.update(is_active=active, ml_active=active,
+    result.update(is_active=active, ml_active=bool(eeg["flagged"] or (body_scored and body["ml_active"])),
                   status="Signals differ from the comparison baseline" if active else
                          "No notable difference from the comparison baseline",
                   display_status=("Combined" if body_scored else "EEG only") +
