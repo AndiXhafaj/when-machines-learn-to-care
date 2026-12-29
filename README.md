@@ -33,6 +33,12 @@ git clone https://github.com/AndiXhafaj/when-machines-learn-to-care.git
 cd when-machines-learn-to-care
 ```
 
+## Sign in on the hosted website
+
+Open **Log in** or visit [the account page](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/login). Choose **Continue to ChatGPT**, then **Continue with Google** if offered. ChatGPT Sites manages the identity and sign-out flow. The app receives sign-in status from trusted hosting headers. It has no Google password form or independent Google OAuth client.
+
+Guest analysis remains available. Sign-in enables access to configured AI chat and does not sync or isolate the browser's local analysis history. Use separate browser profiles on shared computers. Sign in before starting a session to avoid losing unsaved work.
+
 ## Run the website locally
 
 Install Node.js 24. From the repository root run

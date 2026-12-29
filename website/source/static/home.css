@@ -185,3 +185,17 @@ body:not(.landing) #explore{display:none}
 }
 
 html:has(body.landing){overscroll-behavior-y:contain}
+.siteAccount{display:inline-flex;align-items:center;gap:7px;color:#7ff4df;font:600 14px system-ui;text-decoration:none;white-space:nowrap;padding:10px 2px}
+.siteAccount:hover{text-decoration:underline}
+#launch .siteAccount svg,.siteAccount svg{height:20px;width:20px;stroke:currentColor;fill:none;stroke-width:1.7}
+@media(max-width:680px){
+ #launch .siteAccount{padding:10px 4px}
+ #launch header .launchAsk{font-size:0;gap:0;padding:8px}
+ #launch .siteAccount svg,.page .siteAccount svg{display:none}
+ #launch header{gap:8px}
+ .page .siteAccount{font-size:12px}
+}
+@media(max-width:360px){
+ #launch header{gap:3px}
+ #launch .siteAccount{font-size:12px}
+}

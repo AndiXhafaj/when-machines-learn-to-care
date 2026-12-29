@@ -39,7 +39,7 @@ sub('<!-- ══ ACCOUNT SIGN-IN','<!-- ══ CHATBOT FAB', Path('source/privac
 </details>
 <div id="chatLog" role="log" aria-label="Conversation" aria-live="polite"></div>
 <p id="chatState" role="status"></p>
-<a id="signin" hidden target="_top" style="color:var(--cyan)" href="/signin-with-chatgpt?return_to=%2F">Sign in for AI chat</a>
+<a id="signin" hidden target="_top" style="color:var(--cyan)" href="/login">Sign in for AI chat</a>
 
 <form id="ask" hidden><input id="chatText" autocomplete="off" spellcheck="false" placeholder="Ask about a signal or an experiment…" required maxlength="1000" aria-label="Message"><button class="run-btn">Send ↗</button></form>
 <small id="chatNote">Each question goes to OpenAI separately after you confirm. Leave out personal details, recordings and keys.</small>
@@ -103,7 +103,7 @@ s=s.replace('</head>','<link rel="stylesheet" href="/static/home.css"></head>')
 s=s.replace('<body>',"""<body class="landing">
 <script>if(/^#(analyze|live|lab|sports|patterns|dashboard)$/.test(location.hash))document.body.classList.remove('landing')</script>
 """+home)
-s=s.replace('<div class="sys-pill">','''<button id="launchBack" type="button"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v10h-6v-7H9v7H3Z"/></svg>Home</button><div class="sys-pill">''',1)
+s=s.replace('<div class="sys-pill">','''<a class="siteAccount" href="/login"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Log in</span></a><button id="launchBack" type="button"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v10h-6v-7H9v7H3Z"/></svg>Home</button><div class="sys-pill">''',1)
 s=s.replace('</body>','<script src="/static/home.js"></script><script src="/static/tour.js"></script></body>')
 for i,(ident,label) in enumerate(zip(['Analyze','Live','Lab','Sports','Patterns'],['Analyze','Live','Experiment','Sports','Patterns'])):
  icon=re.findall(r'data-mode="\w+">(<svg.*?</svg>)',home)[i]

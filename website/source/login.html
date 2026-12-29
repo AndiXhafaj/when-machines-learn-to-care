@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Account · When Machines Learn to Care</title>
+<link rel="stylesheet" href="/static/login.css">
+</head>
+<body>
+<header><a href="/" class="brand"><img src="/static/care-logo.png" width="44" height="44" alt="">When Machines Learn to Care</a></header>
+<svg class="wave" viewBox="0 0 1200 330" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <path id="pulse" d="M-20 165 Q50 165 90 165 T144 142 L169 190 211 41 252 286 296 134 328 165 H872 L907 191 945 83 986 263 1020 133 1042 165 H1220"/>
+    <g id="beam"><use href="#pulse"/><use href="#pulse" y="5" opacity=".6"/><use href="#pulse" y="10" opacity=".35"/><use href="#pulse" y="15" opacity=".16"/></g>
+  </defs>
+  <use href="#beam"/><use href="#beam" y="20" opacity=".15"/>
+</svg>
+<main>
+  <img class="avatar" src="/static/medaur.svg" width="76" height="76" alt="">
+  <small>MEDAUR</small>
+  <section __GUEST__>
+    <h1>Sign in to chat</h1>
+    <p>To use your Google account, open ChatGPT sign-in and choose <strong>Continue with Google</strong> if available.</p>
+    <a class="primary" href="/signin-with-chatgpt?return_to=%2Flogin" target="_top">Continue to ChatGPT <span aria-hidden="true">→</span></a>
+    <a class="secondary" href="/">Continue as a guest</a>
+  </section>
+  <section __MEMBER__>
+    <h1>You’re signed in</h1>
+    <p>Open <strong>Ask Medaur</strong> on the homepage to chat. You can manage AI access in Privacy &amp; data.</p>
+    <a class="primary" href="/">Go to homepage <span aria-hidden="true">→</span></a>
+    <a class="secondary" href="/signout-with-chatgpt?return_to=%2F" target="_top">Sign out</a>
+  </section>
+  <footer><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v11H4zM7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg><span>Analysis works without signing in. Saved history stays in this browser and is shared across accounts on this browser profile.</span></footer>
+</main>
+</body>
+</html>

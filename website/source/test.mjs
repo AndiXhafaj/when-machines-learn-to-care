@@ -186,3 +186,21 @@ for(const [setting,legacy,enabled] of [[null,false,false],[null,true,true],['ses
  assert.equal(messages.at(-1).result.value.ok,true);
 }
 console.log('Session isolation, profile retention and storage fallback verified');
+
+assert(html.includes('class="siteAccount" href="/login"'));
+for(const member of [false,true]){
+ const headers=member?{'oai-authenticated-user-id':'test-owner-id','oai-authenticated-user-email':'guest@example.invalid'}:{};
+ const login=await w.fetch(new Request(origin+'/login?return_to=https://outside.invalid',{headers}),{});
+ assert.equal(login.status,200);
+ assert.match(login.headers.get('cache-control'),/no-store/);
+ const content=await login.text();
+ assert(!content.includes('test-owner-id')&&!content.includes('guest@example.invalid')&&!content.includes('outside.invalid'));
+ assert(!content.includes('<input'));
+ assert(content.includes('href="/signin-with-chatgpt?return_to=%2Flogin" target="_top"'));
+ assert(content.includes('href="/signout-with-chatgpt?return_to=%2F" target="_top"'));
+ assert.equal(content.includes('<section hidden>\n    <h1>Sign in to chat'),member);
+ const page=await (await w.fetch(new Request(origin,{headers}),{})).text();
+ assert(page.includes(member?'<span>Account</span>':'<span>Log in</span>'));
+}
+assert.equal((await w.fetch(new Request(origin+'/login',{method:'POST'}),{})).status,405);
+console.log('Hosted login, guest access and signed-in view verified');

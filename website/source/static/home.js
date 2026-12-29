@@ -116,3 +116,16 @@
     imported();
   };
 })();
+
+// A top-level authentication redirect replaces the in-memory workspace.
+document.querySelectorAll('a[href="/login"]').forEach(link=>{
+  link.addEventListener('click',event=>{
+    if(event.ctrlKey||event.metaKey||event.shiftKey)return;
+    if(document.querySelector('.guiding,#lvStop:not([hidden])')||pending.size){
+      event.preventDefault();
+      alert('Finish your recording, experiment or analysis before leaving this page.');
+    }else if(selectedFiles.length||!el('sessionDashboard').hidden||el('chatLog').childElementCount||el('chatText').value){
+      if(!confirm('Open the account page? Unsaved results, selected files and chat will close.'))event.preventDefault();
+    }
+  });
+});

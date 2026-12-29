@@ -1,0 +1,22 @@
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:96px 18px 56px;background:radial-gradient(ellipse 65% 65% at 0 100%,#097a73,transparent),radial-gradient(ellipse 65% 75% at 100% 92%,#09518c,transparent),linear-gradient(#010815,#051c2e);color:#f2fbff;font:16px/1.55 system-ui,sans-serif}
+body:before{content:'';position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#89dfff0a 1px,transparent 1px),linear-gradient(90deg,#89dfff0a 1px,transparent 1px);background-size:60px 60px}
+header{position:absolute;top:24px;left:4%}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid #78f9dc;outline-offset:5px}
+.brand{display:flex;align-items:center;gap:10px;font-size:clamp(15px,3vw,19px);font-weight:600;letter-spacing:-.035em}
+.wave{position:fixed;top:33%;width:100%;height:36%;fill:none;stroke:#61e7ff;stroke-width:1.6;filter:drop-shadow(0 0 9px #33e2fc);opacity:.65;pointer-events:none}
+main{position:relative;text-align:center;width:min(100%,456px);padding:32px clamp(22px,5vw,40px);border-radius:28px;border:1px solid #70cfe84f;background:linear-gradient(145deg,#10324bec,#06172aff 56%,#0b2738f5);box-shadow:0 24px 90px #0006,inset 0 1px #d5ffff16;backdrop-filter:blur(24px)}
+.avatar{filter:drop-shadow(0 0 17px #47c8ff40)}
+small{display:block;font:600 12px monospace;color:#7efade;letter-spacing:.2em;margin:7px 0 12px}
+h1{font-size:clamp(28px,6vw,37px);letter-spacing:-.045em;line-height:1.1;margin:0}
+p{color:#b8cfe2;margin:16px auto 25px;max-width:330px}
+strong{color:#edfaff;font-weight:600}
+.primary,.secondary{display:block;border-radius:14px;font-weight:600;padding:14px 8px}
+.primary{background:linear-gradient(110deg,#6ff9d3,#75dcff);color:#032236}
+.primary:hover{box-shadow:0 0 22px #4ce9dc4d}
+.primary span{margin-left:6px}
+.secondary{font-size:15px;color:#a1eaff;margin:4px 0 12px}
+.secondary:hover{text-decoration:underline}
+footer{border-top:1px solid #99deff35;padding-top:19px;display:flex;gap:10px;color:#adcadf;font-size:13px;text-align:left}
+footer svg{width:18px;height:18px;stroke:#79e7d8;stroke-width:1.7;stroke-linejoin:round;fill:none;flex:none}

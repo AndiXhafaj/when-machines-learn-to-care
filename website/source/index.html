@@ -1132,7 +1132,8 @@
   <header>
     <div class="launchBrand"><img alt="" width="44" height="44" src="/static/care-logo.png"><span>When Machines Learn to Care</span></div>
     <button class="launchPrivacy" onclick="el('privacySecurityDialog').showModal()" aria-label="Privacy &amp; data"><svg viewBox="0 0 24 24"><path d="M12 2 3.5 5v6c0 5 4 9 8.5 11 4.5-2 8.5-6 8.5-11V5Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>Privacy &amp; data</span></button>
-    <button class="launchAsk" onclick="openChatbot()"><img alt="" src="/static/medaur.svg" width="27" height="27">Ask Medaur</button>
+    <button class="launchAsk" aria-label="Ask Medaur" onclick="openChatbot()"><img alt="" src="/static/medaur.svg" width="27" height="27">Ask Medaur</button>
+    <a class="siteAccount" href="/login"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Log in</span></a>
   </header>
   <button id="launchDrop" type="button">
     <svg viewBox="0 0 60 42"><rect x="2" y="2" width="56" height="38" rx="8" opacity=".55"/><path d="M8 22h9l6-13 9 24 6-18 4 7h10"/></svg>
@@ -1240,7 +1241,7 @@
 </details>
 <div id="chatLog" role="log" aria-label="Conversation" aria-live="polite"></div>
 <p id="chatState" role="status"></p>
-<a id="signin" hidden target="_top" style="color:var(--cyan)" href="/signin-with-chatgpt?return_to=%2F">Sign in for AI chat</a>
+<a id="signin" hidden target="_top" style="color:var(--cyan)" href="/login">Sign in for AI chat</a>
 
 <form id="ask" hidden><input id="chatText" autocomplete="off" spellcheck="false" placeholder="Ask about a signal or an experiment…" required maxlength="1000" aria-label="Message"><button class="run-btn">Send ↗</button></form>
 <small id="chatNote">Each question goes to OpenAI separately after you confirm. Leave out personal details, recordings and keys.</small>
@@ -1274,7 +1275,7 @@
           </div>
         </div>
       </div>
-      <button id="launchBack" type="button"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v10h-6v-7H9v7H3Z"/></svg>Home</button><div class="sys-pill">
+      <a class="siteAccount" href="/login"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Log in</span></a><button id="launchBack" type="button"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v10h-6v-7H9v7H3Z"/></svg>Home</button><div class="sys-pill">
         <div class="sys-dot" id="sysDot"></div>
         <span id="sysTxt">Local analysis</span>
       </div>

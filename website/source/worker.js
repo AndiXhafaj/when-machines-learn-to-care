@@ -53,7 +53,18 @@ export default {
       if(path==='/chat'||path==='/chat/status')return await chat(request,env,path);
     }catch{return fail('Secure configuration unavailable. Please try again.',503)}
     if(!['GET','HEAD'].includes(request.method))return fail('Unavailable route.',405);
-    const route=path==='/'?'/index.html':path;
+    const route=path==='/'?'/index.html':path==='/login'?'/login.html':path;
+    if(route==='/login.html'||route==='/index.html'){
+      const signedIn=!!request.headers.get('oai-authenticated-user-id');
+      const html=assets[route][2]
+        .replace('__GUEST__',signedIn?'hidden':'')
+        .replace('__MEMBER__',signedIn?'':'hidden')
+        .replaceAll('<span>Log in</span>',signedIn?'<span>Account</span>':'<span>Log in</span>');
+      return new Response(request.method==='HEAD'?null:html,{headers:{
+        'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store',
+        'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'
+      }});
+    }
     if(!Object.hasOwn(assets,route))return new Response('Not found',{status:404});
     const [mime,encoded,value]=assets[route];
     const body=encoded?Uint8Array.from(atob(value),c=>c.charCodeAt(0)):value;
