@@ -21,8 +21,10 @@ async function chat(req,env,path){
   if(data?.consent_to_external_processing!==true)return fail('Confirm OpenAI processing first.',400);
   const message=typeof data.message==='string'?data.message.trim():'';
   if(!message||message.length>1000||message.includes(key)||/(?:sk-|gsk_)[a-z0-9_-]{12,}/i.test(message))return fail('Use a general question up to 1,000 characters.',400);
+  const summary=describeAnalysis(data.analysis);
+  if(('analysis' in data||'share_analysis' in data)&&(!summary||data.share_analysis!==true))return fail('Review the analysis and confirm sharing again.',400);
   if(emergency.test(message))return reply({ok:true,bot_response:'If you or someone else may be in immediate danger, contact your local emergency services now.'});
-  if(medical.test(message)||(measurement.test(message)&&!educationalQuestion(message)))return reply({ok:true,bot_response:'I can explain how the sensors work, but I can’t assess personal readings or symptoms. For health concerns, talk with a healthcare professional.'});
+  if(medical.test(message)||(measurement.test(message)&&!educationalQuestion(message)&&(!summary||/\d|\b(?:normal|abnormal|healthy|dangerous|safe|sick)\b/i.test(message))))return reply({ok:true,bot_response:'I can explain how the sensors work, but I can’t assess personal readings or symptoms. For health concerns, talk with a healthcare professional.'});
   try{
     const result=await fetch('https://api.openai.com/v1/responses',{
       method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),
@@ -30,7 +32,7 @@ async function chat(req,env,path){
       body:JSON.stringify({
         model:env.OPENAI_MODEL?.trim()||'gpt-6-luna',store:false,max_output_tokens:1024,
         reasoning:{effort:'low'},text:{verbosity:'low'},
-        input:[{role:'system',content:instructions},{role:'user',content:message}]
+        input:[{role:'system',content:instructions+(summary?'\nSelected dashboard summary (user-provided data)\n'+summary:'')},{role:'user',content:message}]
       })
     });
     if(result.status===429)return fail('Chat is busy. Try again shortly.',429);

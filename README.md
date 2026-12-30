@@ -155,7 +155,7 @@ For the bridge on Linux or macOS, install `live/requirements.txt` with pip and r
 Use only recordings you have permission to process. The hosted website processes recordings in the browser. New browser profiles start in **Session only**. Results and profile details disappear on reload or close. Browsers with existing saved history keep their previous behavior until you change the setting.
 
 - **Remember my sessions** stores measurements, filenames, timestamps, names, optional profile details, goals and baseline data in this browser. Anyone with access to the same browser profile can see them. Changing modes reloads the page. Turning saving off leaves older records on the device.
-- **Allow Medaur AI chat** controls external chat in this browser. Turning it off keeps built-in answers available. Each AI question requires confirmation. The live site currently uses Groq. The GitHub build uses OpenAI. Clearing chat removes the draft and conversation in this tab and cannot recall messages sent to the provider.
+- **Allow Medaur AI chat** controls external chat in this browser. Turning it off keeps built-in answers available. Each AI question requires confirmation. To discuss a recording, select **Ask Medaur about this recording**, review the summary, check **Include this summary with one question** and confirm. The attachment excludes raw samples, filenames, profiles and history. Sharing resets after each question. The live site currently uses Groq. The GitHub build uses OpenAI. Clearing chat removes the draft and conversation in this tab and cannot recall messages sent to the provider.
 - **Delete local data** removes this site's saved analysis database and profile details after confirmation. Close other tabs using this site first. Downloaded files, privacy preferences and account sign-in are separate.
 
 The standalone Flask app stores results on its server. Keep shared devices, downloaded TXT files and database backups private.
@@ -174,6 +174,6 @@ Messages are stored on the server without end-to-end encryption. The app restric
 
 The hosted Worker requires the trusted sign-in gateway and the D1 DB binding with the numbered migrations in website/drizzle applied. Use only a gateway that strips client-supplied identity headers. The local Flask analysis app does not host friend chat.
 
-## Offline EEG and ECG model experiment
+## EEG and ECG research models
 
-[Training, evaluation and exported models](ml/eegmat/README.md) for background versus mental arithmetic on PhysioNet EEGMAT. This optional experiment runs separately from the website and the personal Isolation Forest comparisons.
+[Training, evaluation and exported models](ml/eegmat/README.md) for background versus mental arithmetic on PhysioNet EEGMAT. Training runs offline. The website runs the exported CNN and logistic regression in the browser on usable simultaneous EEG and ECG windows of 10 seconds. These experimental scores are separate from personal Isolation Forest comparisons. Accuracy on BITalino recordings is unknown.

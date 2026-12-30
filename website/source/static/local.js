@@ -124,7 +124,15 @@ el('chatTopics').onclick=event=>{
   box.value=topic.dataset.question;
   box.focus();
 };
-async function openChatbot(){
+function resetReport(){
+  el('includeReport').checked=false;
+  el('reportDetails').open=false;
+  el('reportShare').hidden=true;
+  el('reportText').textContent='';
+}
+el('chatWindow').addEventListener('close',resetReport);
+async function openChatbot(explain=false){
+  resetReport();
   el('chatWindow').showModal();
   el('chatTopics').hidden=el('ask').hidden=el('signin').hidden=true;
   if(!carePrivacy.chat){
@@ -140,6 +148,18 @@ async function openChatbot(){
     if(version!==carePrivacy.generation)return;
     el('chatTopics').hidden=el('ask').hidden=!configured||!signedIn;
     el('signin').hidden=!configured||signedIn;
+    if(configured&&signedIn&&el('chatWindow').open){
+      const preview=describeAnalysis(sessionDashboard.chatSummary());
+      if(preview){
+        el('reportText').textContent=preview;
+        el('reportShare').hidden=false;
+        if(explain===true){
+          el('reportDetails').open=true;
+          if(!el('chatText').value)el('chatText').value='Explain this analysis in simple terms. What stands out and what should I check?';
+          el('includeReport').focus();
+        }
+      }
+    }
     el('chatState').textContent=!configured?'OpenAI chat is awaiting setup by the site owner. Try Quick answers above.':signedIn?(el('chatIntro').hidden?'':'Choose a topic or type your own question.'):'Sign in to use AI chat. Signal analysis is open to everyone.';
   }catch{if(version===carePrivacy.generation)el('chatState').textContent='Chat is temporarily unavailable.'}
 }
@@ -153,16 +173,27 @@ el('ask').onsubmit=async event=>{
     el('chatState').textContent='That looks like an API key. It was removed and was not sent.';
     return;
   }
-  if(!msg||box.disabled||!confirm('Send this message to OpenAI? Do not include identifying or sensitive details.'))return;
+  if(!msg||box.disabled)return;
+  const share=!el('reportShare').hidden&&el('includeReport').checked;
+  const analysis=share?sessionDashboard.chatSummary():null;
+  const preview=describeAnalysis(analysis);
+  if(share&&(!preview||preview!==el('reportText').textContent)){
+    resetReport();
+    el('chatState').textContent='The recording changed. Reopen Medaur to review the new summary.';
+    return;
+  }
+  if(!confirm(share?'Send your question and these results to OpenAI? Only share with permission.\\n\\n'+preview:'Send only your question to OpenAI? Leave out personal details and readings.'))return;
+  el('includeReport').checked=false;
+  el('reportDetails').open=false;
   box.disabled=true;
   el('chatState').textContent='Medaur is typing…';
   try{
-    const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,consent_to_external_processing:true})});
+    const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,consent_to_external_processing:true,...(share?{analysis,share_analysis:true}:{})})});
     const data=await r.json();
     if(version!==carePrivacy.generation)return;
     if(!data.ok){el('chatState').textContent=data.error;return}
     box.value='';el('chatState').textContent='';
-    addChatTurn(msg,data.bot_response);
+    addChatTurn(share?'Summary included · '+msg:msg,data.bot_response);
   }catch{if(version===carePrivacy.generation)el('chatState').textContent='No reply received. Please try again.'}
   finally{box.disabled=false;box.focus()}
 };

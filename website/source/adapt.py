@@ -31,5 +31,13 @@ code=re.sub('^@app.*$','',code,flags=re.M)
 code=code.replace('app.logger.exception(', 'discard_error(')
 code+="\n"+(root/'bridge.py').read_text()
 assert 'OPENAI' not in code and 'API_KEY' not in code
+code=code.replace('    capture_windows(result, detected, len(parsed.matrix), parsed.sampling_rate)', """    capture_windows(result, detected, len(parsed.matrix), parsed.sampling_rate)
+    if experiment_offset is None:
+        try:
+            from eegmat import compare_task
+            result["task_models"] = compare_task(result, detected, parsed.sampling_rate)
+        except Exception:
+            result["task_models"] = {"reason":"Model analysis unavailable. Reload to retry. Other signal results are unaffected."}""")
+code=code.replace('"recording_summary": report.get("recording_summary"),', '"task_models": report.get("task_models"),\n        "recording_summary": report.get("recording_summary"),')
 ast.parse(code)
 (static/'signals.py').write_text(code)

@@ -5,7 +5,7 @@ s=(proj/'index.html').read_text()
 s=s.replace("{% include 'live.html' %}",(proj/'live.html').read_text())
 import subprocess,sys,shutil
 subprocess.run([sys.executable,str(proj/'live/build_bridge.py')],check=True)
-for name in ['live.js','live.css','bitalino.js','BITalino-Bridge.zip','dashboard.css','dashboard.js','session-demo.json','bit-import.css','bit-import.js']:
+for name in ['live.js','live.css','bitalino.js','BITalino-Bridge.zip','session-demo.json','bit-import.css','bit-import.js']:
  shutil.copyfile(proj/'static'/name,Path('source/static')/name)
 def sub(a,b,t):
  global s
@@ -41,6 +41,11 @@ sub('<!-- ══ ACCOUNT SIGN-IN','<!-- ══ CHATBOT FAB', Path('source/privac
 <p id="chatState" role="status"></p>
 <a id="signin" hidden target="_top" style="color:var(--cyan)" href="/login">Sign in for AI chat</a>
 
+<section id="reportShare" hidden>
+<label><input type="checkbox" id="includeReport" autocomplete="off"> Include this summary with one question</label>
+<details id="reportDetails"><summary>Review what goes to OpenAI</summary><div id="reportText"></div></details>
+<small>Only share with permission. No raw samples, filenames, profile or history attached.</small>
+</section>
 <form id="ask" hidden><input id="chatText" autocomplete="off" spellcheck="false" placeholder="Ask about a signal or an experiment…" required maxlength="1000" aria-label="Message"><button class="run-btn">Send ↗</button></form>
 <small id="chatNote">Each question goes to OpenAI separately after you confirm. Leave out personal details, recordings and keys.</small>
 </dialog>
@@ -113,7 +118,7 @@ for i,(ident,label) in enumerate(zip(['Analyze','Live','Lab','Sports','Patterns'
 s=s.replace('🏃 Sports pattern analysis','Sports pattern analysis').replace('🔍 Pattern analysis','Pattern analysis').replace('🌟 Daily goals','Daily goals')
 s=s.replace('localStorage.getItem(PATTERN_PROFILE_KEY)', 'carePrivacy.profiles.getItem(PATTERN_PROFILE_KEY)').replace('localStorage.setItem(PATTERN_PROFILE_KEY','carePrivacy.profiles.setItem(PATTERN_PROFILE_KEY')
 s=s.replace('</head>','<link rel="stylesheet" href="/static/privacy.css"></head>')
-s=s.replace('<script src="/static/local.js">','<script src="/static/privacy.js"></script><script src="/static/local.js">')
+s=s.replace('<script src="/static/local.js">','<script src="/static/summary.js"></script><script src="/static/privacy.js"></script><script src="/static/local.js">')
 s=s.replace('    renderHistory(data.history, person);',"""    renderHistory(data.history, person);
     if(data.history?.length)enableReportSharing(el('historySection'),data.history);""")
 assert '{{' not in s and '{%' not in s

@@ -60,6 +60,31 @@ const sessionDashboard = (() => {
   const home = document.createComment('chat position');
   fab.before(home);
   let reports=[], upload=[], isDemo=false, current=0, generation=0;
+  function taskModels(r){
+    const m=r.task_models;
+    const title='<h3>Deep learning analysis</h3>';
+    if(!m || m.reason || ![m.cnn,m.linear].every(n=>Number.isFinite(n)&&n>=0&&n<=1)){
+      return '<section class="tm-panel"><span class="dh-kicker">EEG + ECG · No score</span>'+title+
+        '<p>'+esc(m?.reason||'Model unavailable. Try running a fresh analysis.')+'</p></section>';
+    }
+    const bar=(name,value,color)=>`<div class="tm-model" style="--tone:${color}">
+      <div><strong>${name}</strong><b>${(100*value).toFixed(1)}%</b></div>
+      <div class="tm-track"><i style="width:${value*100}%"></i></div>
+      <div class="tm-key"><span>Rest</span><span>Arithmetic</span></div></div>`;
+    const summary=(m.cnn>=.5)!==(m.linear>=.5)?'The models disagree.':
+      m.cnn>=.5?'Both scores lean toward the arithmetic task.':'Both scores lean toward rest.';
+    return `<section class="tm-panel">
+      <div class="tm-head"><span class="dh-kicker">${isDemo||r.person==='synthetic'?'Synthetic demo':'Research preview'} · EEG + ECG</span>
+        <span>${Number(m.used)} of ${Number(m.total)} windows used</span></div>
+      ${title}<p>${summary} Higher scores mean a closer match to the mental arithmetic recordings.</p>
+      <div class="tm-grid">${bar('1D CNN',m.cnn,'#c7a6ff')}${bar('Logistic regression',m.linear,'#66efda')}</div>
+      <p>These scores cannot determine stress, thoughts or health risk. BITalino accuracy is unknown.</p>
+      <details><summary>How the scores work</summary>
+        <p>Each score averages the model’s temperature-scaled estimates across usable 10-second windows. The study compared rest with mental arithmetic in 36 people. Balanced accuracy on held-out participants was 61.8% for the CNN and 67.1% for logistic regression.</p>
+        <p>We use the forehead EEG channel as an approximation of the study’s Fp1 minus Fp2 signal and resample both channels to 500 Hz. Sensor placement and movement can change results. These scores stay separate from the Isolation Forest comparison and demo labels.</p>
+        <p>Source · <a href="https://physionet.org/content/eegmat/1.0.0/" target="_blank" rel="noopener noreferrer">PhysioNet EEGMAT · Zyma et al.</a></p>
+      </details></section>`;
+  }
   function recordingSummary(r){
     const report=r.recording_summary;
     if(!report)return '';
@@ -241,12 +266,15 @@ const sessionDashboard = (() => {
       <button type="button" id="labReplayCurrent" ${Object.keys(d.metrics).length?'':'hidden'}>3D replay</button>
       ${isDemo?'<button id="exitSample" type="button">'+(upload.length?'Back to upload results':'Close demo')+'</button>':'<button type="button" id="dhMore">Recording details ↓</button>'}</div>
       ${patternMarkup(recordingPattern(r),true)}
+      <button type="button" id="explainReport">Ask Medaur about this recording ↗</button>
+      ${taskModels(r)}
       ${recordingSummary(r)}
       ${personal(r)}
       ${standalone&&measured?`<details class="rs-more"><summary>Brain &amp; body details, timing and personal references</summary>${comparison}</details>`:comparison}
       ${moments(d)}
       ${timeline(d)}`;
     root.querySelector('.dh-row').appendChild(fab);
+    root.querySelector('#explainReport').onclick=()=>openChatbot(true);
     if(measured)signalInsights.bind(root,r,selectWindow);
     root.querySelector('select').onchange=e=>render(Number(e.target.value));
     root.querySelector('#labReplayCurrent').onclick=()=>{
@@ -282,11 +310,53 @@ const sessionDashboard = (() => {
       const response=await fetch('/static/session-demo.json');
       if(!response.ok)throw Error();
       const files=await response.json();
+      const models=await fetch('/static/task-demo.json').then(r=>r.json()).catch(()=>({}));
+      for(const f of files)f.task_models=models[f.file];
       if(generation!==request)return;
       show(files,true);
       root.scrollIntoView();
     }catch {preview.textContent='Retry dashboard demo'}
     finally{preview.disabled=false}
   };
-  return {show};
+  function chatSummary(){
+    const r=reports[current];
+    if(!r||root.hidden||!root.getClientRects().length)return null;
+    const out={Recording:isDemo||r.person==='synthetic'?'Synthetic demo':'Selected recording'};
+    const add=(key,n)=>{if(Number.isFinite(n)&&n>=0)out[key]=Number(n.toFixed(1))};
+    add('Seconds',r.duration_seconds);
+    add('Hz',r.sampling_rate_hz);
+    const d=r.dashboard;
+    for(const name of ['EEG','ECG','EDA']){
+      const signal=r.analysis[name.toLowerCase()];
+      if(!signal&&!r.detected_channels?.[name]&&!r.recording_summary?.channels?.[name])continue;
+      out[name]=d.excluded?.includes(name)?'Excluded':signal?'Measured':'Raw only';
+      if(out[name]!=='Measured')continue;
+      if(name==='EEG'){
+        add('EEG alpha %',signal.relative_power_percent?.alpha);
+        add('EEG beta %',signal.relative_power_percent?.beta);
+      }else if(name==='ECG'){
+        add('Heart rate bpm',signal.heart_rate_bpm);
+        add('RMSSD ms',signal.rmssd_ms);
+      }else{
+        add('Skin level ADC',signal.eda_mean_raw);
+        add('Skin responses/min',signal.scr_per_min);
+      }
+    }
+    const pattern=recordingPattern(r);
+    if(pattern)out['Signal demo']=pattern.label;
+    for(const side of ['Brain','Body']){
+      const vote=d[side.toLowerCase()+'_vote'];
+      if(!r.is_baseline&&vote!=null)out[side+' comparison']=vote?'Change flagged':'No broad change';
+    }
+    const m=r.task_models;
+    if(m&&!m.reason&&[m.cnn,m.linear].every(n=>Number.isFinite(n)&&n>=0&&n<=1)){
+      add('CNN arithmetic %',100*m.cnn);
+      add('Logistic arithmetic %',100*m.linear);
+      add('Usable 10s windows',m.used);
+      add('Total 10s windows',m.total);
+    }
+    return describeAnalysis(out)?out:null;
+  }
+  return {show,chatSummary};
+
 })();

@@ -1,0 +1,26 @@
+{
+  "synthetic_timeline.txt": {
+    "used": 6,
+    "total": 6,
+    "cnn": 0.17544,
+    "linear": 0.07567
+  },
+  "synthetic_calm_1.txt": {
+    "used": 6,
+    "total": 6,
+    "cnn": 0.17343,
+    "linear": 0.08673
+  },
+  "synthetic_calm_2.txt": {
+    "used": 6,
+    "total": 6,
+    "cnn": 0.18063,
+    "linear": 0.09396
+  },
+  "synthetic_calm_3.txt": {
+    "used": 6,
+    "total": 6,
+    "cnn": 0.17239,
+    "linear": 0.0927
+  }
+}

@@ -2719,6 +2719,12 @@ def analyze_file(file_path: str, *, experiment_offset=None, layout="auto", raw_r
         for kind, sig in detected.items():
             result["recording_summary"]["channels"][kind]["bits"] = sig.bits
     capture_windows(result, detected, len(parsed.matrix), parsed.sampling_rate)
+    if experiment_offset is None:
+        try:
+            from eegmat import compare_task
+            result["task_models"] = compare_task(result, detected, parsed.sampling_rate)
+        except Exception:
+            result["task_models"] = {"reason":"Model analysis unavailable. Reload to retry. Other signal results are unaffected."}
     duration_seconds = float(parsed.matrix.shape[0]) / float(parsed.sampling_rate)
     result["duration_seconds"] = round(duration_seconds, 1)
     result["duration_minutes"] = round(duration_seconds / 60.0, 2)
@@ -3748,6 +3754,7 @@ def serialize_report(report: Dict[str, Any]) -> Dict[str, Any]:
         "quality_assessment": report.get("quality_assessment", {}),
         "result":            report["result"],
         "dashboard":         report.get("dashboard"),
+        "task_models": report.get("task_models"),
         "recording_summary": report.get("recording_summary"),
         "eeg_result":        report.get("eeg_result"),
         "body_result":       report.get("body_result"),

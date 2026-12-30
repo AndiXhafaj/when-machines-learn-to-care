@@ -1250,6 +1250,11 @@
 <p id="chatState" role="status"></p>
 <a id="signin" hidden target="_top" style="color:var(--cyan)" href="/login">Sign in for AI chat</a>
 
+<section id="reportShare" hidden>
+<label><input type="checkbox" id="includeReport" autocomplete="off"> Include this summary with one question</label>
+<details id="reportDetails"><summary>Review what goes to OpenAI</summary><div id="reportText"></div></details>
+<small>Only share with permission. No raw samples, filenames, profile or history attached.</small>
+</section>
 <form id="ask" hidden><input id="chatText" autocomplete="off" spellcheck="false" placeholder="Ask about a signal or an experiment…" required maxlength="1000" aria-label="Message"><button class="run-btn">Send ↗</button></form>
 <small id="chatNote">Each question goes to OpenAI separately after you confirm. Leave out personal details, recordings and keys.</small>
 </dialog>
@@ -1758,7 +1763,7 @@
 </div>
 
 <script src="/static/insights.js"></script>
-<script src="/static/privacy.js"></script><script src="/static/local.js"></script>
+<script src="/static/summary.js"></script><script src="/static/privacy.js"></script><script src="/static/local.js"></script>
 <script src="/static/dashboard.js"></script>
 <script>
 // ═══ UTILS ════════════════════════════════════════════════

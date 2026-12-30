@@ -99,3 +99,17 @@
 .signal-pattern small{font-size:.78rem;color:var(--text2)}
 .signal-pattern.compact{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0;padding:14px 18px;align-items:center;text-align:left;border:1px solid #28465c;background:#09192b;border-radius:16px}
 .signal-pattern.compact small{flex-basis:100%}
+
+.tm-panel{background:linear-gradient(115deg,#101d35,#081928 80%);border:1px solid #2d4966;border-radius:19px;margin:16px 0;padding:clamp(15px,2vw,25px);font-size:15px;color:#e9f2ff}
+.tm-head,.tm-model>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tm-head{font-size:13px;color:#aac6dc}
+.tm-panel h3{margin:9px 0 5px;font-size:clamp(20px,3vw,26px);letter-spacing:-.025em}
+.tm-panel p{color:#b9cde1;margin:6px 0 12px;line-height:1.55;font-size:14px}
+.tm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin:18px 0}
+.tm-model{padding:16px 18px;background:#071526;border:1px solid #273d58;border-radius:15px}
+.tm-model b{font-size:23px;font-variant-numeric:tabular-nums;color:var(--tone)}
+.tm-track{height:9px;border-radius:9px;background:#233956;margin:13px 0 7px;position:relative}
+.tm-track i{background:var(--tone);height:100%;border-radius:inherit}
+.tm-track:after{content:'';position:absolute;left:50%;width:2px;height:15px;background:#cddbe7}
+.tm-key{font-size:12px;color:#abc3db}
+.tm-panel summary,.tm-panel a{color:#7ee1f6;cursor:pointer;font-size:14px}

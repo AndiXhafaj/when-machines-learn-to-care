@@ -40,6 +40,14 @@ async function start(persist){
     if(!r.ok)throw Error('Missing analysis resources.');
     py.FS.writeFile(name,await r.text());
   })]);
+  // Keep existing analysis available even if the optional models cannot load.
+  try {
+    await Promise.all(['eegmat.py','weights.npz'].map(async name=>{
+      const r=await fetch('/static/'+name);
+      if(!r.ok)throw Error('Model unavailable');
+      py.FS.writeFile(name,new Uint8Array(await r.arrayBuffer()));
+    }));
+  } catch { /* signals.py supplies a per-report fallback */ }
   note('Starting the Python analysis engine…');
   if(persist)try{
     stored=await openStore();

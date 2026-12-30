@@ -323,3 +323,77 @@ console.log('Hosted login, guest access and signed-in view verified');
  assert.equal((await call('alice','list')).links.length,0);
  console.log('Friend invitations, message privacy, deletion and code rotation passed.');
 }
+
+{
+ const js=await (await read('/static/dashboard.js')).text();
+ assert(js.includes('taskModels(r)'));
+ const demo=await (await read('/static/task-demo.json')).json();
+ for(const r of await (await read('/static/session-demo.json')).json()){
+   const score=demo[r.file];
+   assert(score.used>0&&score.used<=score.total);
+   assert([score.cnn,score.linear].every(v=>v>=0&&v<=1));
+ }
+ assert((await (await read('/static/eegmat.py')).text()).includes('def compare_task'));
+ const weights=await read('/static/weights.npz');
+ assert.equal(weights.status,200);
+ assert.equal(weights.headers.get('content-type'),'application/octet-stream');
+ assert.equal(Buffer.from(await weights.arrayBuffer()).subarray(0,2).toString(),'PK');
+ console.log('Browser task model assets and demo scores verified');
+}
+{
+ const formatter=await (await read('/static/summary.js')).text();
+ const dash=await (await read('/static/dashboard.js')).text();
+ const files=await (await read('/static/session-demo.json')).json();
+ const r=files[0];
+ r.task_models=(await (await read('/static/task-demo.json')).json())[r.file];
+ r.person='private';r.file='private.txt';
+ const state={reports:files,current:0,isDemo:true,root:{getClientRects:()=>[1]}};
+ const getSummary=runInNewContext(formatter+'\n'+dash.slice(0,dash.indexOf('function patternMarkup'))+
+   dash.slice(dash.indexOf('function chatSummary()'),dash.indexOf('return {show,chatSummary}'))+'\nchatSummary',state);
+ const data=getSummary();
+ assert.equal(data['CNN arithmetic %'],17.5);
+ assert(!JSON.stringify(data).includes('private'));
+ state.current=1;
+ assert.notDeepEqual(getSummary(),data);
+ state.root.hidden=true;
+ assert.equal(getSummary(),null);
+ const elements={},el=id=>elements[id]??={value:'',focus(){},showModal(){this.open=true},addEventListener(){}};
+ const sent=[],received=[];
+ globalThis.fetch=async(url,opts)=>{
+   received.push(JSON.parse(opts.body).input);
+   return Response.json(responseBody('Summary explained'));
+ };
+ const request=body=>w.fetch(new Request(origin+'/chat',{method:'POST',headers:{origin,'content-type':'application/json','oai-authenticated-user-id':'test'},body:JSON.stringify(body)}),env);
+ let chosen=data;
+ const open=runInNewContext(formatter+'\n'+localSource.slice(localSource.indexOf('function resetReport()'))+'\nopenChatbot',{
+   el,carePrivacy:{chat:true,generation:1},sessionDashboard:{chatSummary:()=>chosen},
+   confirm:()=>true,addChatTurn(){},fetch:async(url,opts)=>{
+     if(url==='/chat/status')return Response.json({configured:true,signedIn:true});
+     sent.push(JSON.parse(opts.body));return request(sent.at(-1));
+   }
+ });
+ await open(true);
+ assert.equal(el('includeReport').checked,false);
+ assert(el('reportText').textContent.includes('CNN arithmetic %'));
+ const send=()=>el('ask').onsubmit({preventDefault(){}});
+ el('includeReport').checked=true;
+ el('chatText').value='Explain my EEG analysis';
+ await send();
+ assert.equal(el('includeReport').checked,false);
+ assert(received[0][0].content.includes(el('reportText').textContent));
+ assert(!JSON.stringify(received).includes('private'));
+ el('chatText').value='Another question';
+ await send();
+ assert(!('analysis' in sent[1]));
+ assert(!received[1][0].content.includes('CNN arithmetic %'));
+ el('includeReport').checked=true;
+ el('chatText').value='Explain';
+ chosen=null;
+ await send();
+ assert.equal(sent.length,2);
+ for(const extra of [{share_analysis:false},{analysis:{...data,file:'private'}},{analysis:{...data,EEG:'custom'}}])
+   assert.equal((await request({...sent[0],...extra})).status,400);
+ await request({...sent[0],message:'Diagnose my ECG'});
+ assert.equal(received.length,2);
+ console.log('Selected analysis, one-time consent, stale selection and worker filtering passed');
+}
