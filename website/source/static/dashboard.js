@@ -59,7 +59,7 @@ const sessionDashboard = (() => {
   const fab = document.getElementById('chatbotFab');
   const home = document.createComment('chat position');
   fab.before(home);
-  let reports=[], upload=[], isDemo=false, current=0, generation=0;
+  let reports=[], upload=[], archived=false, isDemo=false, current=0, generation=0;
   function taskModels(r){
     const m=r.task_models;
     const title='<h3>Deep learning analysis</h3>';
@@ -264,9 +264,12 @@ const sessionDashboard = (() => {
       <h2>${r.recording_summary?'Your recording':'Brain &amp; body'}</h2></div>
       <div class="dh-picker"><select aria-label="Choose recording">${reports.map((f,i)=>`<option value="${i}" ${i===index?'selected':''}>${esc(f.file)}${f.is_baseline?' · Reference':''}</option>`).join('')}</select></div>
       <button type="button" id="labReplayCurrent" ${Object.keys(d.metrics).length?'':'hidden'}>3D replay</button>
-      ${isDemo?'<button id="exitSample" type="button">'+(upload.length?'Back to upload results':'Close demo')+'</button>':'<button type="button" id="dhMore">Recording details ↓</button>'}</div>
+      ${archived?'<button id="backLibrary" type="button">← Library</button><button id="exitSample" type="button">Close saved view</button>':isDemo?'<button id="exitSample" type="button">'+(upload.length?'Back to upload results':'Close demo')+'</button>':'<button type="button" id="dhMore">Recording details ↓</button>'}</div>
+      ${archived?'<p class="dh-kicker">Saved dashboard · '+esc(r.person)+' · Upload details and PDF below apply to the current upload only.</p>':''}
       ${patternMarkup(recordingPattern(r),true)}
       <button type="button" id="explainReport">Ask Medaur about this recording ↗</button>
+      <button id="compareReport" type="button">Compare recordings ⇄</button>
+      ${reviewTools.explain(r)}
       ${taskModels(r)}
       ${recordingSummary(r)}
       ${personal(r)}
@@ -275,6 +278,7 @@ const sessionDashboard = (() => {
       ${timeline(d)}`;
     root.querySelector('.dh-row').appendChild(fab);
     root.querySelector('#explainReport').onclick=()=>openChatbot(true);
+    root.querySelector('#compareReport').onclick=()=>reviewTools.open(reports,index);
     if(measured)signalInsights.bind(root,r,selectWindow);
     root.querySelector('select').onchange=e=>render(Number(e.target.value));
     root.querySelector('#labReplayCurrent').onclick=()=>{
@@ -282,6 +286,7 @@ const sessionDashboard = (() => {
       window.experimentReplay(r,isDemo,Number(root.querySelector('input')?.value || 0)*5);
     };
     root.querySelector('#dhMore')?.addEventListener('click',()=>document.getElementById('rc-'+index)?.scrollIntoView());
+    root.querySelector('#backLibrary')?.addEventListener('click',()=>openLibrary());
     root.querySelector('#exitSample')?.addEventListener('click',()=>{show(upload);if(!upload.length)preview.focus()});
     const slider=root.querySelector('input');
     if(!slider)return;
@@ -295,9 +300,10 @@ const sessionDashboard = (() => {
     });
     selectWindow((d.change_points?.points[0]?.start??d.events[0]?.start??0)/5);
   }
-  function show(files,sample=false){
+  function show(files,sample=false,fromLibrary=false){
+    archived=fromLibrary;
     generation++;
-    if(!sample)upload=files;
+    if(!sample&&!archived)upload=files;
     reports=files;
     isDemo=sample;
     if(!reports.length){home.after(fab);root.hidden=true;root.replaceChildren();return}

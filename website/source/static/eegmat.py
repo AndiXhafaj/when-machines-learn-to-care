@@ -101,10 +101,25 @@ def compare_task(report, detected, fs):
     features = differential_spectra(np.stack(samples))
     if not np.isfinite(features).all():
         return {"reason":"Too little usable spectral power for a comparison."}
-    result = dict(used=len(samples), total=n)
+    # Exact two-group Shapley decomposition of the mean score. Replace
+    # missing log-spectra by the training means, i.e. zero after scaling.
+    result = dict(used=len(samples), total=n, attribution={})
+    with np.load(WEIGHTS, allow_pickle=False) as weights:
+        reference = weights['mean'].reshape(1,2,60)
+    eeg_only, ecg_only = features.copy(), features.copy()
+    eeg_only[:,1] = reference[:,1]
+    ecg_only[:,0] = reference[:,0]
     for key in ('cnn','linear'):
         scores = classify(features, WEIGHTS, key)
         if not np.isfinite(scores).all():
             raise ValueError("Invalid model output")
-        result[key] = round(float(scores.mean()), 5)
+        final = float(scores.mean())
+        result[key] = round(final, 5)
+        base, eeg, ecg = [float(classify(x, WEIGHTS, key).mean())
+                          for x in (reference, eeg_only, ecg_only)]
+        result["attribution"][key] = {
+            "base": round(base, 6),
+            "EEG": round(((eeg-base)+(final-ecg))/2, 6),
+            "ECG": round(((ecg-base)+(final-eeg))/2, 6),
+        }
     return result

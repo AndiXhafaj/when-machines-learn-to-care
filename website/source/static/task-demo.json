@@ -2,24 +2,72 @@
   "synthetic_timeline.txt": {
     "used": 6,
     "total": 6,
+    "attribution": {
+      "cnn": {
+        "base": 0.467728,
+        "EEG": -0.369363,
+        "ECG": 0.077071
+      },
+      "linear": {
+        "base": 0.503441,
+        "EEG": -0.379606,
+        "ECG": -0.048161
+      }
+    },
     "cnn": 0.17544,
     "linear": 0.07567
   },
   "synthetic_calm_1.txt": {
     "used": 6,
     "total": 6,
+    "attribution": {
+      "cnn": {
+        "base": 0.467728,
+        "EEG": -0.357254,
+        "ECG": 0.062958
+      },
+      "linear": {
+        "base": 0.503441,
+        "EEG": -0.362249,
+        "ECG": -0.054458
+      }
+    },
     "cnn": 0.17343,
     "linear": 0.08673
   },
   "synthetic_calm_2.txt": {
     "used": 6,
     "total": 6,
+    "attribution": {
+      "cnn": {
+        "base": 0.467728,
+        "EEG": -0.359472,
+        "ECG": 0.072375
+      },
+      "linear": {
+        "base": 0.503441,
+        "EEG": -0.359498,
+        "ECG": -0.049983
+      }
+    },
     "cnn": 0.18063,
     "linear": 0.09396
   },
   "synthetic_calm_3.txt": {
     "used": 6,
     "total": 6,
+    "attribution": {
+      "cnn": {
+        "base": 0.467728,
+        "EEG": -0.357134,
+        "ECG": 0.061801
+      },
+      "linear": {
+        "base": 0.503441,
+        "EEG": -0.354557,
+        "ECG": -0.056183
+      }
+    },
     "cnn": 0.17239,
     "linear": 0.0927
   }

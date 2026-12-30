@@ -100,3 +100,26 @@ select,.lab-field select,.lab-replay select,#sessionDashboard select{appearance:
 #reportShare summary{cursor:pointer;color:#76eadf;margin:6px 0}
 #reportText{white-space:pre-line;line-height:1.55;padding-bottom:8px}
 #chatWindow #reportShare small{font-size:12px}
+#analysisLibrary{margin:auto;padding:clamp(15px,3vw,30px);width:min(94vw,780px);max-height:88dvh;overflow:auto;background:linear-gradient(145deg,#10283b,#070e1f 60%);color:#eef7ff;border:1px solid #325772;border-radius:22px;font:15px/1.5 var(--fb);color-scheme:dark}
+#analysisLibrary::backdrop{background:#020817cc;backdrop-filter:blur(6px)}
+#analysisLibrary :is(h2,h3,p){margin:4px 0;overflow-wrap:anywhere}
+#analysisLibrary h2{font-size:clamp(22px,4vw,30px);letter-spacing:-.04em}
+#analysisLibrary :is(.libHead,.libMode,.libTools,article){display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#analysisLibrary :is(input,select,button){font:inherit;color:inherit;border-radius:11px;border:1px solid #345371;padding:9px 12px;background:#0c1e33;min-width:0}
+#analysisLibrary button,#analysisLibrary summary{color:#80eada;cursor:pointer}
+#analysisLibrary button:hover{background:#184053}
+#analysisLibrary [data-close]{font-size:24px;line-height:1}
+#analysisLibrary .libMode{background:#133044;border-radius:12px;margin:14px 0;padding:12px;color:#c3deef;font-size:14px}
+#analysisLibrary .libMode span{flex:1 1 245px}
+#analysisLibrary input{flex:1 1 220px;font-size:16px}
+#analysisLibrary select{flex:auto}
+#analysisLibrary p{color:#adcadf;font-size:14px}
+#analysisLibrary [role=status]{margin:14px 0}
+#analysisLibrary article{padding:16px;background:#0d1d30;border:1px solid #233f57;border-radius:15px;margin:10px 0}
+#analysisLibrary article div{flex:1 1 245px;min-width:0}
+#analysisLibrary small{color:#75deee}
+#analysisLibrary details{width:100%;font-size:14px}
+#launch header [data-library]{color:#84f3dc}
+#launch header [data-library] svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7}
+@media(max-width:1000px){#launch [data-library] span{display:none}}
+@media(max-width:480px){#launch .launchBrand span{display:none}#analysisLibrary input{flex-basis:100%}}

@@ -70,6 +70,22 @@ onmessage=({data})=>{queue=queue.then(async()=>{
     postMessage({id,error:'Analysis could not start. Check your connection to cdn.jsdelivr.net and allow WebAssembly, then retry.'});return;
   }
   const {py,run}=runtime;
+  // An explicit first save can promote the in-memory session without overwriting prior history.
+  if(request.path==='/library/keep'){
+    let db;
+    try{
+      if(data.persist||request.method!=='POST'||request.confirmed!==true||stored)throw Error();
+      db=await openStore();
+      stored=db;
+      if(await readStore())throw Error();
+      revision=0;
+      await saveStore(py.FS.readFile(dbFile));
+      postMessage({id,result:{status:200,value:{ok:true}}});
+    }catch{
+      postMessage({id,error:'Could not save. Check storage or open existing history in Storage settings. This tab is still available.'});
+    }finally{if(db){db.close();stored=null}}
+    return;
+  }
   request.files=[];
   try{
     note(files.length?'Processing signals on this device…':'Checking local history…');

@@ -1131,6 +1131,7 @@
   </svg>
   <header>
     <div class="launchBrand"><img alt="" width="44" height="44" src="/static/care-logo.png"><span>When Machines Learn to Care</span></div>
+    <button type="button" data-library aria-label="Analysis library" title="Analysis library"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v12H3zM6 14h3l2-3 2 6 2-3h3"/></svg><span>Library</span></button>
     <button class="launchPrivacy" onclick="el('privacySecurityDialog').showModal()" aria-label="Privacy &amp; data"><svg viewBox="0 0 24 24"><path d="M12 2 3.5 5v6c0 5 4 9 8.5 11 4.5-2 8.5-6 8.5-11V5Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>Privacy &amp; data</span></button>
     <button class="launchAsk" aria-label="Ask Medaur" onclick="openChatbot()"><img alt="" src="/static/medaur.svg" width="27" height="27">Ask Medaur</button>
     <a class="siteAccount" href="/login"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Log in</span></a>
@@ -1195,7 +1196,7 @@
       <div><strong>Signal analysis runs on this device</strong><p>Use a nickname and only process recordings you have permission to use.</p></div></div>
     <section><label class="pvToggle"><strong>Remember my sessions</strong><input id="keepSessions" type="checkbox" role="switch" aria-describedby="retentionHint"></label>
       <p id="retentionHint"></p>
-      <details><summary>What gets saved?</summary><p>With history on, this browser stores results, filenames, timestamps, profile names, optional age, activity, goals, baselines and signal fingerprints until cleared. Anyone using the same browser profile may see them. Signing out does not clear them.</p>
+      <details><summary>What gets saved?</summary><p>With history on, this browser stores dashboard snapshots with derived measurements, signal previews, model scores, filenames, timestamps, profile names, optional age, activity, goals, baselines and signal fingerprints until cleared. Anyone using the same browser profile may see them. Signing out does not clear them.</p>
       <p>With history off, the app keeps new results and profile details in this tab until reload or close. Existing history stays separate. Privacy preferences can still be saved.</p></details>
     </section>
     <section><label class="pvToggle"><strong>Allow Medaur AI chat</strong><input id="allowChat" type="checkbox" role="switch" aria-describedby="chatHint"></label>
@@ -1457,7 +1458,7 @@
   <div class="dash-start">
     <div><strong>Analyze your recordings</strong>
     <small>Upload or paste a BITalino OpenSignals TXT. One recording is enough.</small></div>
-    <div class="examples"><button id="dashboardExample" type="button">Instant demo</button>
+    <div class="examples"><button type="button" data-library>Analysis library</button><button id="dashboardExample" type="button">Instant demo</button>
     <button type="button" id="trainSample" onclick="runSample()">Run sample analysis</button></div></div>
   <div class="privacyLine">Files stay on this device. <span id="privacyMode"></span> Only use recordings you have permission to process. <button class="privacyLink" onclick="el('privacySecurityDialog').showModal()">Privacy settings</button></div>
   <p class="notice">Research demo only. Signal comparisons cannot diagnose illness or determine how you feel.</p>
@@ -1763,7 +1764,7 @@
 </div>
 
 <script src="/static/insights.js"></script>
-<script src="/static/summary.js"></script><script src="/static/privacy.js"></script><script src="/static/local.js"></script>
+<script src="/static/summary.js"></script><script src="/static/compare.js"></script><script src="/static/privacy.js"></script><script src="/static/local.js"></script>
 <script src="/static/dashboard.js"></script>
 <script>
 // ═══ UTILS ════════════════════════════════════════════════
@@ -3612,5 +3613,5 @@ window.addEventListener('DOMContentLoaded', () => {
 <script src="/static/bit-import.js"></script>
 <script src="/static/bitalino.js"></script>
 <script src="/static/live.js"></script>
-<script src="/static/home.js"></script><script src="/static/tour.js"></script><script src="/static/sharing.js"></script></body>
+<script src="/static/home.js"></script><script src="/static/library.js"></script><script src="/static/tour.js"></script><script src="/static/sharing.js"></script></body>
 </html>

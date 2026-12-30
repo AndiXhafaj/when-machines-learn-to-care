@@ -397,3 +397,73 @@ console.log('Hosted login, guest access and signed-in view verified');
  assert.equal(received.length,2);
  console.log('Selected analysis, one-time consent, stale selection and worker filtering passed');
 }
+{
+ const lib=await (await read('/static/library.js')).text();
+ const rows=Array.from({length:61},(_,id)=>({id,person:'Person '+id,file_name:'test.txt',timestamp:'2026-01-01T12:00',channels:id%2?'EEG':'ECG',available:1}));
+ const ui={},selects=[{value:''},{selectedIndex:0}];
+ const querySelector=id=>ui[id]??={value:'',children:[],replaceChildren(){this.children=[]},append(a){this.children.push(a)}};
+ const dialog={setAttribute(){},querySelector,querySelectorAll:()=>selects,showModal(){this.open=true},close(){this.open=false}};
+ const window={};
+ const document={createElement:name=>name==='dialog'?dialog:{querySelector:()=>({})},body:{append(){}},querySelectorAll:()=>[]};
+ runInNewContext(lib,{window,document,el:()=>({hidden:true}),carePrivacy:{persist:false},localStorage:{getItem:()=>null},esc:String,localAPI:async()=>Response.json({ok:true,items:rows})});
+ await window.openLibrary();
+ const cards=ui['.libRows'];
+ assert.equal(cards.children.length,20);
+ assert.equal(ui['[data-keep]'].hidden,false);
+ ui['[data-more]'].onclick();
+ assert.equal(cards.children.length,40);
+ ui.input.value='Person 60';ui.input.oninput();
+ assert.equal(cards.children.length,1);
+ selects[0].value='EEG';selects[0].onchange();
+ assert.equal(cards.children.length,0);
+ ui.input.value='';selects[1].selectedIndex=1;selects[1].onchange();
+ assert(cards.children[0].innerHTML.includes('Person 59'));
+ let writes=0;
+ const messages=[];
+ const setup=async existing=>{
+   const env={postMessage:m=>messages.push(m),importScripts(){},fetch:async()=>new Response(''),
+     loadPyodide:async()=>({FS:{writeFile(){},readFile(){return []}},loadPackage:async()=>{},runPython:()=>()=>{}})};
+   const run=runInNewContext(scienceSource+'\n(event)=>{onmessage(event);return queue}',env);
+   env.openStore=async()=>({close(){}});
+   env.readStore=async()=>existing;
+   env.saveStore=async()=>{writes++};
+   await run({data:{id:1,request:{method:'POST',path:'/library/keep',confirmed:true},files:[],persist:false}});
+ };
+ await setup({revision:2});assert.equal(writes,0);
+ await setup(null);assert.equal(writes,1);
+ console.log('Library search, filters, pagination and explicit first save verified');
+}
+{
+ const js=async name=>await (await read('/static/'+name)).text();
+ const tools=runInNewContext((await js('dashboard.js')).split('function patternMarkup')[0]+await js('compare.js')+'\nreviewTools',{esc:String});
+ const demo=JSON.parse(await js('session-demo.json')),scores=JSON.parse(await js('task-demo.json'));
+ for(const r of demo){
+   r.task_models=scores[r.file];
+   assert.match(tools.explain(r),/Shapley/);
+   for(const key of ['cnn','linear']){
+     const a=r.task_models.attribution[key];
+     assert(Math.abs(r.task_models[key]-a.base-a.EEG-a.ECG)<1e-5);
+   }
+ }
+ assert.match(tools.explain(demo[0]),/replace one measurement/);
+ assert.equal(tools.change(12,15,'bpm'),'+25%');
+ assert.equal(tools.change(15,12,'bpm'),'-20%');
+ assert.equal(tools.change(0,4,'ADC'),'+4 ADC');
+ assert.equal(tools.change(30,25,'%'),'-5 pp');
+ assert.equal(tools.change(null,25,'%'),'—');
+ const pair=tools.compare(demo[0],demo[1]);
+ assert.equal((pair.html.match(/<svg /g)||[]).length,4);
+ const report=(rows,excluded=[])=>({analysis:{ecg:{heart_rate_bpm:65}},dashboard:{windows:rows,excluded}});
+ const a=report([{start:0,heart:65},{start:5},{start:10,heart:72}]);
+ const b=report([{start:0,heart:71}]);
+ const view=tools.compare(a,b);
+ assert(!view.html.includes('NaN'));
+ const stub=()=>({style:{},setAttribute(k,v){this[k]=v}});
+ const elements={input:{value:'0'}},node={querySelector:k=>elements[k]??=stub(),querySelectorAll:()=>[node]};
+ view.bind(node);elements.input.value='10';elements.input.oninput();
+ assert.equal(elements.output.textContent,'10–15 s');
+ assert.match(elements['[data-values]'].innerHTML,/B —/);
+ assert.match(elements['[data-values]'].innerHTML,/A 72/);
+ assert(!tools.compare(a,report(b.dashboard.windows,['ECG'])).html.includes('<svg'));
+ console.log('XAI, sensor exclusions, percentage changes, missing segments and synchronized cursors passed');
+}

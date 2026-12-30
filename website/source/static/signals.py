@@ -186,7 +186,7 @@ def init_database():
             ("recording_duration_seconds", "REAL"),
             ("activity", "TEXT"),
             ("sport", "TEXT"),
-            ("fingerprint_json", "TEXT"),
+            ("fingerprint_json", "TEXT"), ("dashboard_blob", "BLOB"), ("library_channels", "TEXT"),
             ("quality_valid", "BOOLEAN"),
         ):
             cursor.execute(f"ALTER TABLE analysis_result ADD COLUMN IF NOT EXISTS {column} {column_type}")
@@ -337,7 +337,7 @@ def init_database():
             ("recording_duration_seconds", "REAL"),
             ("activity", "TEXT"),
             ("sport", "TEXT"),
-            ("fingerprint_json", "TEXT"),
+            ("fingerprint_json", "TEXT"), ("dashboard_blob", "BLOB"), ("library_channels", "TEXT"),
             ("quality_valid", "INTEGER"),
         ):
             if column not in result_columns:
@@ -521,8 +521,8 @@ def save_analysis_results(
             (session_id, person, file_name, tag, status, confidence, decision_score,
              heart_rate, rmssd, sdnn, mean_eda, scr_per_min, recording_timestamp,
              recording_duration_seconds, activity, sport, quality_valid, ecg_score, eda_score,
-             interpretation, user_id, fingerprint_json)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             interpretation, user_id, fingerprint_json, dashboard_blob, library_channels)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             session_id,
             r.get("person", "unknown"),
@@ -550,6 +550,8 @@ def save_analysis_results(
             r.get("interpretation", ""),
             user_id,
             json.dumps(r["_profile"]) if r.get("_profile") else None,
+            library_snapshot(r),
+            " ".join(k for k in ("ECG","EDA","EEG") if r.get("detected_channels",{}).get(k)),
         ))
     
     conn.commit()
@@ -3491,6 +3493,7 @@ def score_single(
         "comparison_method": "two_reference_range" if pair else "isolation_forest",
         "decision_score":  round(decision_score, 5),
         "ml_active":       ml_active,
+        "sensitivity": feature_sensitivity(model, Xs, sub_scores["radar_data"], decision_score, pair),
         "baseline_mode":   baseline_mode,
         "clinical_flags":  [],
         "clinical_active": False,
@@ -4839,7 +4842,7 @@ def analyze_request(data):
     d=json.loads(data)
     request=SimpleNamespace(args=Args(d.get('args',{})),form=d.get('form',{}),
         files=Uploads(map(Recording,d.get('files',[]))),get_json=lambda **kw:d.get('json',{}))
-    routes={'/upload':upload,'/experiment':experiment,'/history':get_analysis_history,'/fingerprint':personal_fingerprint,
+    routes={'/library':library,'/upload':upload,'/experiment':experiment,'/history':get_analysis_history,'/fingerprint':personal_fingerprint,
         '/personal-baseline':save_personal_baseline if d.get('method')=='POST' else personal_baseline_status,
         '/physiological-trends':physiological_trends,'/patterns/readiness':pattern_readiness,
         '/patterns':detect_patterns_for_person,'/hr-context':get_hr_context,
@@ -4862,3 +4865,50 @@ def medfilt(x,kernel_size):
         result.append(window[mid])
     return np.asarray(result)
 USER_DATA_DISCLAIMER['sections'][0]['text']='Signal processing and stored analysis history stay in this browser. Chat requires separate permission.'
+
+# Store the derived dashboard with the same SQLite row and retention as its metrics.
+def library_snapshot(report):
+    import zlib
+    item = serialize_report(report)
+    item["analysis"] = {
+        name: {k:v for k,v in values.items() if not k.startswith("waveform") and k!="peak_indices"}
+        for name,values in item["analysis"].items()
+    }
+    return zlib.compress(json.dumps(item,allow_nan=False,default=lambda v:v.item()).encode(), 3)
+
+
+def library():
+    import zlib
+    from contextlib import closing
+    uid = int(session["user_id"])
+    with closing(sqlite3.connect(DB_PATH)) as db:
+        db.row_factory = sqlite3.Row
+        if request.args.get("id"):
+            row = db.execute("SELECT dashboard_blob FROM analysis_result WHERE id=? AND user_id=?",
+                             (request.args.get("id"), uid)).fetchone()
+            if not row or not row[0]:
+                return jsonify({"ok":False,"error":"This dashboard is unavailable."}),404
+            return jsonify({"ok":True,"report":json.loads(zlib.decompress(row[0]))})
+        rows=db.execute("""SELECT r.id, r.session_id, r.person, r.file_name, s.timestamp, r.activity, r.sport,
+            r.recording_duration_seconds AS duration, r.heart_rate, r.mean_eda, r.rmssd,
+            r.scr_per_min, r.status, r.interpretation, r.library_channels AS channels,
+            r.dashboard_blob IS NOT NULL AS available
+            FROM analysis_result r JOIN analysis_session s ON r.session_id=s.session_id
+            WHERE r.user_id=? AND s.user_id=? ORDER BY r.id DESC""",(uid,uid))
+        return jsonify({"ok":True,"items":[dict(row) for row in rows]})
+
+def feature_sensitivity(model, scaled, details, observed, pair):
+    """One-at-a-time substitution in the fitted model's standardized space."""
+    if not details:
+        return None
+    trials = np.repeat(scaled, len(details), axis=0)
+    for i, item in enumerate(details):
+        trials[i, FEATURE_ORDER.index(item["feature"])] = 0.
+    scores = model.decision_function(trials)
+    changes = [
+        dict(label=item["label"], value=item["value"], reference=item["baseline_value"],
+             score=round(float(score), 5), change=round(float(score-observed), 5))
+        for item, score in zip(details, scores) if np.isfinite(score)
+    ]
+    return dict(cutoff=0 if pair else CALM_THRESHOLD,
+                changes=sorted(changes,key=lambda c:abs(c["change"]),reverse=True)[:3])

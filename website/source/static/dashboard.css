@@ -113,3 +113,32 @@
 .tm-track:after{content:'';position:absolute;left:50%;width:2px;height:15px;background:#cddbe7}
 .tm-key{font-size:12px;color:#abc3db}
 .tm-panel summary,.tm-panel a{color:#7ee1f6;cursor:pointer;font-size:14px}
+.rxWhy,#rxCompare{background:linear-gradient(145deg,#102838,#09162a 68%);border:1px solid #2a5066;border-radius:18px;color:#e4f5ff;padding:clamp(14px,2vw,24px);font:15px/1.5 var(--fb);color-scheme:dark}
+.rxWhy{margin:16px 0}
+.rxWhy summary{font-weight:600;color:#7ef4e0;cursor:pointer}
+.rxWhy>summary{font-size:17px}
+.rxWhy article,#rxCompare section{background:#081727;border:1px solid #203c56;border-radius:14px;padding:14px;margin-top:12px;min-width:0}
+.rxWhy small,#rxCompare small{color:#9ab5ce;font-size:12px}
+.rxWhy .rxBar{display:grid;grid-template-columns:36px 1fr 78px;align-items:center;gap:6px;text-align:right;font-size:13px;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.rxBar i{height:9px;background:#1a3149;border-radius:8px;position:relative}
+.rxBar i:after{content:'';position:absolute;left:50%;top:-3px;height:15px;border-left:1px solid #95adc5}
+.rxBar b{position:absolute;height:100%;border-radius:6px}
+.rxWhy p,#rxCompare p{font-size:14px;color:#b5cde1;margin:10px 0}
+#rxCompare{width:min(94vw,820px);max-height:90dvh;margin:auto;overflow:auto;overscroll-behavior:contain}
+#rxCompare::backdrop{background:#010812d9;backdrop-filter:blur(6px)}
+#rxCompare h2{margin:6px 0 18px;font-size:clamp(22px,3vw,30px);letter-spacing:-.04em}
+.rxGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#rxCompare :is(button,select){cursor:pointer;border-radius:10px;border:1px solid #33546b;background:#10273c;color:#ddedff;font:inherit;padding:9px 12px}
+#rxCompare select{display:block;width:100%;margin:6px 0 12px;font-size:16px}
+#rxCompare button:hover{border-color:#75e1d2}
+#rxCompare .rxLine{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}
+#rxCompare table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right}
+#rxCompare :is(td,th){padding:10px 3px;border-bottom:1px solid #233b50}
+#rxCompare th:first-child{text-align:left;font-weight:500;width:39%}
+#rxCompare .rx0{color:#62e6f8}
+#rxCompare .rx1{color:#c5a4ff}
+#rxCompare .rxTime{background:#10263a;position:sticky;top:0;padding:12px;border-radius:12px;z-index:1}
+#rxCompare input{width:100%;accent-color:#6cead7;cursor:pointer;margin:10px 0 0}
+#rxCompare svg{width:100%;cursor:crosshair;display:block}
+#rxCompare [data-result]{margin-top:14px}
+@media(max-width:600px){.rxGrid{grid-template-columns:1fr;gap:0}#rxCompare table{font-size:12px}#rxCompare th small{display:block}#rxCompare .rxLine{font-size:13px}}

@@ -39,5 +39,17 @@ code=code.replace('    capture_windows(result, detected, len(parsed.matrix), par
         except Exception:
             result["task_models"] = {"reason":"Model analysis unavailable. Reload to retry. Other signal results are unaffected."}""")
 code=code.replace('"recording_summary": report.get("recording_summary"),', '"task_models": report.get("task_models"),\n        "recording_summary": report.get("recording_summary"),')
+code=code.replace('("fingerprint_json", "TEXT"),','("fingerprint_json", "TEXT"), ("dashboard_blob", "BLOB"), ("library_channels", "TEXT"),')
+code=code.replace('interpretation, user_id, fingerprint_json)','interpretation, user_id, fingerprint_json, dashboard_blob, library_channels)')
+code=code.replace('VALUES ('+', '.join(['?']*22)+')','VALUES ('+', '.join(['?']*24)+')')
+code=code.replace('json.dumps(r["_profile"]) if r.get("_profile") else None,','''json.dumps(r["_profile"]) if r.get("_profile") else None,
+            library_snapshot(r),
+            " ".join(k for k in ("ECG","EDA","EEG") if r.get("detected_channels",{}).get(k)),''')
+code=code.replace("routes={'/upload':upload", "routes={'/library':library,'/upload':upload")
+code+='\n'+(root/'library.py').read_text()
+
+code=code.replace('        "ml_active":       ml_active,','''        "ml_active":       ml_active,
+        "sensitivity": feature_sensitivity(model, Xs, sub_scores["radar_data"], decision_score, pair),''')
+code+='\n'+(root/'explain_body.py').read_text()
 ast.parse(code)
 (static/'signals.py').write_text(code)

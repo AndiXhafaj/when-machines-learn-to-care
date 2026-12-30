@@ -37,8 +37,8 @@ async function localAPI(url,options={}){
     }
   }else if(options.body)request.json=JSON.parse(options.body);
   if(files.reduce((a,f)=>a+f.size,0)>50*1024*1024)throw Error('Choose up to 50 MB at a time for local analysis.');
-  if(!science&&method==='GET'&&['/goals','/history'].includes(request.path)&&!hasHistory())
-    return Response.json({ok:true,history:[],goals:[]});
+  if(!science&&method==='GET'&&['/goals','/history','/library'].includes(request.path)&&!hasHistory())
+    return Response.json({ok:true,history:[],goals:[],items:[]});
   const {value,status}=await runLocal(request,files);
   if(carePrivacy.persist&&status===200&&method!=='GET'&&request.path!=='/experiment')try{localStorage.setItem('careSaved','1')}catch{}
   return Response.json(value,{status});
