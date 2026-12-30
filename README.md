@@ -173,3 +173,7 @@ On the hosted site, sign in and choose **Account → Profile & friends**. Choose
 Messages are stored on the server without end-to-end encryption. The app restricts chat access to the two friends. Friend chat does not send anything to the AI assistant or automatically share measurements. Removing a friend deletes the conversation for both people. Under **Edit**, deleting a social profile removes its friendships, messages, and pending requests. Rotating the friend code prevents new requests with the old code.
 
 The hosted Worker requires the trusted sign-in gateway and the D1 DB binding with the numbered migrations in website/drizzle applied. Use only a gateway that strips client-supplied identity headers. The local Flask analysis app does not host friend chat.
+
+## Offline EEG and ECG model experiment
+
+[Training, evaluation and exported models](ml/eegmat/README.md) for background versus mental arithmetic on PhysioNet EEGMAT. This optional experiment runs separately from the website and the personal Isolation Forest comparisons.
