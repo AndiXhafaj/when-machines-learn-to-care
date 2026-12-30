@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 import numpy as np
 from scipy.signal import welch
+from scipy.special import expit
 
 CHANNELS = ["Fp1_uV", "Fp2_uV", "ECG_mV"]
 WEIGHTS = Path(__file__).with_name("weights.npz")
@@ -21,12 +22,17 @@ def spectra(x):
 
 
 def predict(x, weights=WEIGHTS, *, model="cnn"):
-    """Return uncalibrated arithmetic-task scores using only NumPy and SciPy."""
+    """Return temperature-scaled arithmetic-task probabilities using only NumPy and SciPy."""
     with np.load(weights, allow_pickle=False) as w:
+        if "temperatures" not in w:
+            raise ValueError("This export lacks calibration. Use the new weights or retrain.")
+        temps = w["temperatures"]
+        if temps.shape != (2,) or not np.isfinite(temps).all() or (temps <= 0).any():
+            raise ValueError("Invalid calibration temperatures")
         z = (spectra(x) - w["mean"]) / w["scale"]
         if model == "linear":
             logits = z.reshape(len(z), -1) @ w["linear_coef"].T + w["linear_intercept"]
-            return 1 / (1 + np.exp(-np.clip(logits[:, 0], -80, 80)))
+            return expit(logits[:, 0] / temps[1])
         if model != "cnn":
             raise ValueError("Choose cnn or linear")
         for layer in ("0", "3"):
@@ -36,7 +42,7 @@ def predict(x, weights=WEIGHTS, *, model="cnn"):
             z = np.maximum(0, z + w[layer + ".bias"][None, :, None])
             z = z.reshape(*z.shape[:2], -1, 2).mean(axis=-1)
         logits = z.reshape(len(z), -1) @ w["8.weight"].T + w["8.bias"]
-        return 1 / (1 + np.exp(-np.clip(logits[:, 0], -80, 80)))
+        return expit(logits[:, 0] / temps[0])
 
 
 if __name__ == "__main__":
@@ -49,4 +55,4 @@ if __name__ == "__main__":
         if int(data["fs"]) != 500 or data["channels"].tolist() != CHANNELS:
             parser.error("Expected 500 Hz and channels " + str(CHANNELS))
         score = predict(data["X"][[args.index]], model=args.model)[0]
-    print(f"Arithmetic task score {score:.3f} (research only, uncalibrated)")
+    print(f"Estimated arithmetic task probability {score:.1%} (EEGMAT research only)")
