@@ -24,7 +24,9 @@
 <div id="funnel"></div><details id="errors"><summary>Upload issues by type</summary><div id="breakdown"></div></details>
 <p>Counts are independent. One visit can include several actions. Browser blockers can affect counts. Demo clicks include instant and sample buttons. Successful runs exclude built-in samples. A partially successful batch can also report an issue.</p>
 </section></div>
-<section class="directory"><div class="row"><h2>Users</h2><form id="search"><input id="query" type="search" placeholder="Search by email" aria-label="Search by email" maxlength="254" autocomplete="off"><button>Search</button></form></div>
-<table><thead><tr><th><button data-sort="email">Email</button></th><th><button data-sort="first_seen">First visit</button></th><th><button data-sort="last_seen">Latest visit</button></th></tr></thead><tbody id="people"></tbody></table>
+<section class="directory"><div class="row"><h2>Users</h2><form id="search"><input id="query" type="search" placeholder="Username or old email" aria-label="Username or old email" maxlength="254" autocomplete="off"><button>Search</button></form></div>
+<p>Unlinked accounts show their previous email. Signup and last login refer to the new sign-in system. Verify identity privately before issuing a code.</p>
+<dialog id="result"><h2 id="resultTitle"></h2><p id="resultText"></p><code id="resultCode"></code><form method="dialog"><button>Close</button></form></dialog>
+<div class="directory-scroll"><table><thead><tr><th><button data-sort="username">Username</button></th><th><button data-sort="signup">Signup</button></th><th><button data-sort="last_login">Last login</button></th><th><button data-sort="status">Status</button></th><th>Actions</th></tr></thead><tbody id="people"></tbody></table></div>
 <p id="empty"></p><div class="row"><span id="matches"></span><nav aria-label="User pages"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></nav></div></section>
 </div></main></body></html>

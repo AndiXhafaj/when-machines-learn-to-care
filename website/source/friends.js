@@ -2,7 +2,7 @@
 async function friendsAPI(req,env){
   const reply=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'private, no-store'}});
   const error=(message,status=400)=>reply({error:message},status);
-  const account=req.headers.get('oai-authenticated-user-id');
+  const account=userID(req,env);
   if(!account)return error('Sign in to open Friends.',401);
   if(req.method!=='POST'||req.headers.get('origin')!==new URL(req.url).origin||
     req.headers.get('content-type')?.split(';')[0]!=='application/json')return error('Use the Friends page.',403);

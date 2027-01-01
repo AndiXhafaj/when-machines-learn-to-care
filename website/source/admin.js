@@ -1,4 +1,4 @@
-// The host authenticates visitors. Only the paired account can read dashboard data.
+// Only the paired account can read dashboard data.
 async function digestText(text){
   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
   return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
@@ -23,13 +23,13 @@ async function anonymousEvent(req,env){
   return new Response(null,{status:204,headers:{'Cache-Control':'no-store'}});
 }
 async function registerVisit(req,env){
-  const id=req.headers.get('oai-authenticated-user-id');
+  const id=userID(req,env);
   if(!id||!env.DB)return;
   const now=Date.now(),day=Math.floor(now/DAY);
   const upsert=env.DB.prepare(`INSERT INTO care_members(identity,email,first_seen,last_seen) VALUES(?,?,?,?)
     ON CONFLICT(identity) DO UPDATE SET email=coalesce(nullif(excluded.email,''),email),
     last_seen=max(last_seen,excluded.last_seen)`)
-    .bind(id,(req.headers.get('oai-authenticated-user-email')||'').slice(0,254),now,now);
+    .bind(id,(env.local?'':req.headers.get('oai-authenticated-user-email')||'').slice(0,254),now,now);
   const mark=env.DB.prepare('INSERT OR IGNORE INTO care_activity(day,member) SELECT ?,id FROM care_members WHERE identity=?').bind(day,id);
   const prune=env.DB.prepare('DELETE FROM care_activity WHERE day<?').bind(day-29);
   await env.DB.batch([upsert,mark,prune]);
@@ -37,13 +37,14 @@ async function registerVisit(req,env){
 const adminHeaders={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
  'Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"};
 async function adminRoute(req,env,path){
-  const id=req.headers.get('oai-authenticated-user-id');
+  const id=userID(req,env);
   if(!await ownerAccess(id,env))return new Response('Not authorized',{status:403,headers:adminHeaders});
   if(path==='/admin'||path==='/admin/'||path==='/static/admin-ui.js'||path==='/static/admin.css'){
     if(req.method!=='GET'&&req.method!=='HEAD')return fail('Method not allowed',405);
     const [mime,,body]=assets[path.startsWith('/static/')?path:'/admin.html'];
     return new Response(req.method==='HEAD'?null:body,{headers:{...adminHeaders,'Content-Type':mime}});
   }
+  if(path==='/admin/accounts')return manageAccount(req,env);
   if(path!=='/admin/data')return fail('Not found',404);
   if(req.method!=='POST'||req.headers.get('origin')!==new URL(req.url).origin||
      req.headers.get('content-type')?.split(';')[0]!=='application/json')return fail('Use the dashboard.',403);
@@ -53,8 +54,8 @@ async function adminRoute(req,env,path){
   let filter;
   try{filter=JSON.parse(raw)}catch{return fail('Invalid filters',400)}
   if(!filter||typeof filter!=='object'||Array.isArray(filter)||Object.keys(filter).some(k=>!['q','sort','dir','page'].includes(k)))return fail('Invalid filters',400);
-  const {q='',sort='last_seen',dir='desc',page=1}=filter;
-  if(typeof q!=='string'||q.length>254||!['email','first_seen','last_seen'].includes(sort)||
+  const {q='',sort='last_login',dir='desc',page=1}=filter;
+  if(typeof q!=='string'||q.length>254||!['username','signup','last_login','status'].includes(sort)||
      !['asc','desc'].includes(dir)||!Number.isSafeInteger(page)||page<1)return fail('Invalid filters',400);
   const sql=(s,...args)=>env.DB.prepare(s).bind(...args);
   const today=Math.floor(Date.now()/DAY),start=today-29,week=(today-6)*DAY,term=q.trim();
@@ -63,10 +64,12 @@ async function adminRoute(req,env,path){
     count(CASE WHEN last_seen>=? THEN 1 END) AS active,
     count(CASE WHEN CAST(first_seen/86400000 AS INTEGER)<CAST(last_seen/86400000 AS INTEGER) THEN 1 END) AS returning_users,
     (SELECT count(*) FROM care_shares) AS shared,
-    count(CASE WHEN instr(lower(email),lower(?))>0 THEN 1 END) AS matches FROM care_members`,week,week,term).first();
+    count(CASE WHEN instr(lower(coalesce(username,email)),lower(?))>0 THEN 1 END) AS matches FROM care_members`,week,week,term).first();
   const pages=Math.max(1,Math.ceil(totals.matches/20)),current=Math.min(page,pages);
-  const {results:items}=await sql(`SELECT email,first_seen,last_seen FROM care_members
-    WHERE instr(lower(email),lower(?))>0 ORDER BY ${sort} ${sort==='email'?'COLLATE NOCASE':''} ${dir}, id ASC LIMIT 20 OFFSET ?`,term,(current-1)*20).all();
+  const {results:items}=await sql(`SELECT id,username,CASE WHEN username IS NULL THEN email END AS legacy,
+    signup,last_login,CASE WHEN disabled THEN 'Disabled' WHEN is_admin THEN 'Admin'
+    WHEN username IS NULL THEN 'Unlinked' ELSE 'Active' END AS status FROM care_members
+    WHERE instr(lower(coalesce(username,email)),lower(?))>0 ORDER BY ${sort==='username'?'coalesce(username,email) COLLATE NOCASE':sort} ${dir}, id ASC LIMIT 20 OFFSET ?`,term,(current-1)*20).all();
   const {results:daily}=await sql(`SELECT CAST(first_seen/86400000 AS INTEGER) AS day,count(*) AS n
     FROM care_members WHERE first_seen>=? GROUP BY 1`,start*DAY).all();
   const {results:visits}=await sql('SELECT day,count(*) AS n FROM care_activity WHERE day>=? GROUP BY day',start).all();
@@ -80,10 +83,10 @@ async function adminRoute(req,env,path){
       active:day<activeSince?null:visits.find(r=>r.day===day)?.n??0};
   });
   const funnel=Object.fromEntries(['visit',...eventKinds].map(key=>[key,counts.find(c=>c.event===key)?.total??0]));
-  return Response.json({totals,items,series,since,funnel:since===null?null:funnel,page:current,pages},{headers:adminHeaders});
+  return Response.json({management:!!env.local,totals,items,series,since,funnel:since===null?null:funnel,page:current,pages},{headers:adminHeaders});
 }
 async function sharingRoute(req,env,path){
-  const id=req.headers.get('oai-authenticated-user-id');
+  const id=userID(req,env);
   if(!id)return fail('Sign in first.',401);
   if(!env.DB)return fail('Storage unavailable.',503);
   if(req.method!=='POST'||req.headers.get('origin')!==new URL(req.url).origin||
@@ -96,7 +99,7 @@ async function sharingRoute(req,env,path){
   const sql=(query,...values)=>env.DB.prepare(query).bind(...values);
   const now=Date.now();
   if(path==='/sharing'){
-    const member=await sql('SELECT id,email FROM care_members WHERE identity=?',id).first();
+    const member=await sql('SELECT id,coalesce(username,email) AS email FROM care_members WHERE identity=?',id).first();
     if(!member)return fail('Open the account page and sign in again.',409);
     if(body.action==='remove'){
       await sql('DELETE FROM care_shares WHERE member=? AND digest=?',member.id,String(body.key)).run();

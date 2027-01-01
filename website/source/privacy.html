@@ -21,7 +21,9 @@
       <a href="/static/mesh-license.txt">MakeHuman model credits</a>
     </details>
     <section><strong>Site activity</strong>
-      <p>The owner sees signed-in emails and first and latest visits to the home or account page. We use your account ID to count one active visit per UTC day. We keep daily markers for 30 days and prune older ones on the next signed-in visit. First and latest visits stay in the account directory.</p>
+      <p>During the sign-in transition, the site retains existing account IDs and emails to keep profiles, friends and shared results connected. The owner sees old emails for unlinked accounts, then usernames, signup dates, last logins and account status. The owner can suspend accounts and issue single-use link or reset codes valid for 15 minutes. Never send anyone your password.</p>
+      <p>Username accounts use salted bcrypt password hashes. A secure HttpOnly session cookie lasts 12 hours. We store hashes of session tokens and codes. To limit attempts, the server uses temporary counters keyed by hashed usernames and network addresses when available. Expired entries are cleaned up during account activity. Logging out leaves browser history in place.</p>
+      <p>We use your account ID to count one active visit per UTC day. We keep daily markers for 30 days and prune older ones on the next signed-in visit. First and latest visits stay in the account directory.</p>
       <p>Separate anonymous totals count homepage loads, demo clicks, successful analysis runs and upload issues by category. Counters contain no account information, filenames, readings, error text, messages, AI prompts or passwords. They count events, not individual visitors. Normal hosting requests still reach the site host.</p>
     </section>
     <section><strong>Account &amp; shared results</strong>

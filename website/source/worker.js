@@ -7,7 +7,7 @@ function openAIKey(env){
 const reply=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store'}});
 const fail=(error,status)=>reply({ok:false,error},status);
 async function chat(req,env,path){
-  const user=req.headers.get('oai-authenticated-user-id');
+  const user=userID(req,env);
   if(path==='/chat/status'&&req.method==='GET'){
     return reply({configured:!!openAIKey(env),signedIn:!!user});
   }
@@ -51,8 +51,18 @@ export default {
   async fetch(request,env){
     const path=new URL(request.url).pathname;
     try{
+      if(needsAccount(path)){
+        const context=await accountContext(request,env,path).catch(error=>{
+          // Guest analysis stays available even during database downtime.
+          if(path==='/'||path==='/index.html')return {request,local:true,account:null};
+          throw error;
+        });
+        if(context instanceof Response)return context;
+        request=context.request;
+        env={...env,local:context.local,account:context.account};
+      }
       if(path==='/api/friends')return await friendsAPI(request,env);
-      if(path==='/friends'&&!request.headers.get('oai-authenticated-user-id'))return Response.redirect(new URL('/login',request.url),302);
+      if(path==='/friends'&&!userID(request,env))return Response.redirect(new URL('/login',request.url),302);
       if(path==='/admin'||path.startsWith('/admin/')||path==='/admin.html'||path==='/static/admin-ui.js'||path==='/static/admin.css')return await adminRoute(request,env,path);
       if(path==='/sharing')return await sharingRoute(request,env,path);
       if(path==='/events')return await anonymousEvent(request,env);
@@ -63,10 +73,10 @@ export default {
     if(!['GET','HEAD'].includes(request.method))return fail('Unavailable route.',405);
     const route=path==='/friends'?'/static/friends.html':path==='/'?'/index.html':path==='/login'?'/login.html':path;
     if(route==='/login.html'||route==='/index.html'){
-      const signedIn=!!request.headers.get('oai-authenticated-user-id');
+      const signedIn=!!userID(request,env);
       if(route==='/index.html'&&request.method==='GET'&&env.DB)await countEvent(env.DB,'visit').catch(()=>{});
       if(signedIn&&request.method==='GET')await registerVisit(request,env).catch(()=>{});
-      const owner=route==='/login.html'&&await ownerAccess(request.headers.get('oai-authenticated-user-id'),env);
+      const owner=route==='/login.html'&&await ownerAccess(userID(request,env),env);
       const html=assets[route][2]
         .replace('<!--OWNER-->',owner?'<a href="/admin" class="secondary">Admin dashboard</a>':'')
         .replace('__GUEST__',signedIn?'hidden':'')

@@ -1,7 +1,7 @@
 import re,pathlib,json,base64,mimetypes
 root=pathlib.Path(__file__).parent
 assets={}
-for f in [root/'index.html',root/'login.html',root/'admin.html',*sorted((root/'static').glob('*'))]:
+for f in [root/'index.html',root/'login.html',root/'account.html',root/'admin.html',*sorted((root/'static').glob('*'))]:
  if not f.is_file():continue
  binary=f.suffix in ('.webp','.png','.bin','.gz','.zip','.npz')
  mime={'.npz':'application/octet-stream','.zip':'application/zip','.js':'application/javascript','.py':'text/plain','.gz':'application/octet-stream','.bin':'application/octet-stream'}.get(f.suffix,mimetypes.guess_type(f)[0])
@@ -13,5 +13,5 @@ for f in [root/'index.html',root/'login.html',root/'admin.html',*sorted((root/'s
  assets['/'+f.relative_to(root).as_posix()]=[mime if binary else mime+'; charset=utf-8',binary,body]
 output=pathlib.Path('dist/server/index.js')
 output.parent.mkdir(exist_ok=True,parents=True)
-output.write_text((root/'static/summary.js').read_text()+'\n'+(root/'policy.js').read_text()+(root/'admin.js').read_text()+(root/'friends.js').read_text()+(root/'worker.js').read_text()+'\nconst assets='+json.dumps(assets,ensure_ascii=False)+';\n')
+output.write_text((root/'vendor/bcrypt.js').read_text()+'\n'+(root/'static/summary.js').read_text()+'\n'+(root/'policy.js').read_text()+(root/'admin.js').read_text()+(root/'friends.js').read_text()+(root/'auth.js').read_text()+(root/'worker.js').read_text()+'\nconst assets='+json.dumps(assets,ensure_ascii=False)+';\n')
 print(output.stat().st_size,'bytes,',len(assets),'assets')

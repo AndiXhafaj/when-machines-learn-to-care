@@ -1,4 +1,12 @@
-import w from '../dist/server/index.js';
+import worker from '../dist/server/index.js';
+// The original endpoint tests use partial mock databases from before enrollment.
+const w={fetch:(request,env)=>worker.fetch(request,{...env,DB:{
+ ...env.DB,prepare(sql){
+   if(sql==='SELECT id FROM care_members WHERE is_admin=1')return {first:()=>null};
+   if(!env.DB&&sql.startsWith('SELECT sealed'))return {first:()=>null};
+   return env.DB.prepare(sql);
+ }
+}})};
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 const origin='https://unit.example';
@@ -214,6 +222,7 @@ console.log('Hosted login, guest access and signed-in view verified');
  const database=new DatabaseSync(':memory:');
  database.exec(readFileSync('drizzle/0001_admin.sql','utf8'));
  database.exec(readFileSync('drizzle/0003_activity.sql','utf8'));
+ database.exec(readFileSync('drizzle/0004_accounts.sql','utf8'));
  const env={CARE_OWNER_ID:hash('care-groq-setup-v1/owner').slice(0,24),
    DB:{batch:async statements=>Promise.all(statements.map(s=>s.run())),prepare(sql){
      const stmt=database.prepare(sql);
@@ -261,7 +270,7 @@ console.log('Hosted login, guest access and signed-in view verified');
  assert.equal(result.totals.users,2);assert.equal(result.totals.shared,1);
  assert.equal(result.series.at(-1).active,2);assert.equal(result.series.at(-1).fresh,2);
  assert.equal(result.series.at(-2).active,null);assert.equal(result.funnel.visit,4);
- assert.deepEqual(Object.keys(result.items[0]),['email','first_seen','last_seen']);
+ assert.deepEqual(Object.keys(result.items[0]),['id','username','legacy','signup','last_login','status']);
  assert(!JSON.stringify(result).includes('heart_rate'));
  for(const invalid of [{action:'history',member:1},{sort:'invalid'},{dir:'other'},{page:-1}]){
    assert.equal((await call('/admin/data','owner',invalid)).status,400);
@@ -272,13 +281,13 @@ console.log('Hosted login, guest access and signed-in view verified');
  const insert=database.prepare('INSERT INTO care_members(identity,email,first_seen,last_seen) VALUES(?,?,?,?)');
  for(let i=0;i<22;i++)insert.run('id'+i,'person'+i+'@example.invalid',midnight-8*day,midnight-7*day);
  insert.run('edge','edge@example.invalid',midnight-6*day,midnight-6*day);
- const old=await load({sort:'first_seen',dir:'asc'});
+ const old=await load({sort:'signup',dir:'asc'});
  assert.equal(old.totals.returning_users,22);assert.equal(old.totals.active,3);assert.equal(old.totals.fresh,3);
  assert.equal(old.items.length,20);assert.equal(old.pages,2);
  assert.equal((await load({page:2})).items.length,5);
  assert.equal((await load({q:'PERSON'})).totals.matches,22);
  assert.equal((await load({q:'%'})).totals.matches,0);
- assert.equal((await load({sort:'email',dir:'asc'})).items[0].email,'edge@example.invalid');
+ assert.equal((await load({sort:'username',dir:'asc'})).items[0].legacy,'edge@example.invalid');
  const send=(body,from=origin)=>w.fetch(new Request(origin+'/events',{method:'POST',headers:{origin:from,'content-type':'text/plain'},body}),env);
  for(const event of ['analysis','demo','demo','unreadable'])assert.equal((await send(event)).status,204);
  for(const event of ['visit','unexpected',JSON.stringify({email:'omit'})])assert.equal((await send(event)).status,400);

@@ -54,3 +54,17 @@ time span{color:var(--soft)}
 @media(max-width:580px){header .row{flex-wrap:nowrap}header a{font-size:13px}.badge{white-space:nowrap;font-size:10px;padding:6px}.heading{margin-top:18px}#cards,.grid{gap:8px}#cards article{font-size:13px}form,nav{width:100%;justify-content:space-between}form input{flex:1;font-size:16px}.directory th:first-child{width:40%}td,th button{font-size:12px}td,th{padding:10px 2px}.directory{padding:12px}button{padding:10px}.row{gap:8px}#graph svg{height:160px}time{white-space:normal}}
 #graph.compact text{font-size:17px}
 #report[aria-busy]{opacity:.65}
+.directory-scroll{overflow-x:auto}
+.directory table{min-width:650px}
+.directory th:first-child{width:25%}
+.directory th:last-child{width:28%}
+.directory td button{padding:8px;margin:3px;font-size:13px}
+dialog{border:1px solid #305573;border-radius:20px;background:#081d33;color:#e8f8ff;max-width:min(92vw,450px);overflow-wrap:anywhere;padding:24px}
+dialog::backdrop{background:#020913cc}
+dialog code{display:block;user-select:all;color:var(--aqua);font-size:17px;margin-bottom:20px}
+@media(max-width:700px){
+.directory table{display:block;min-width:0}.directory thead tr{display:flex;gap:12px;flex-wrap:wrap}.directory th:first-child,.directory th{width:auto}.directory th:last-child{display:none}
+.directory tbody{display:block}.directory tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-top:1px solid #34526a;padding:12px 0}
+.directory td{border:none;text-align:left;padding:4px;font-size:14px}.directory td:first-child,.directory td:last-child{grid-column:1/-1}.directory td:first-child{font-weight:bold;font-size:16px}
+.directory td:nth-child(2):before,.directory td:nth-child(3):before{display:block;color:var(--soft);font-size:12px}.directory td:nth-child(2):before{content:'Signup'}.directory td:nth-child(3):before{content:'Last login'}
+}

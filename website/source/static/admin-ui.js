@@ -3,8 +3,8 @@ const el=id=>document.getElementById(id);
 const node=(tag,value)=>{const e=document.createElement(tag);e.textContent=value;return e};
 const number=n=>n==null?'Unavailable':n.toLocaleString();
 const dayLabel=day=>new Date(day*86400000).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
-const state={page:1,sort:'last_seen',dir:'desc',q:''};
-const headings={email:'Email',first_seen:'First visit',last_seen:'Latest visit'};
+const state={page:1,sort:'last_login',dir:'desc',q:''};
+const headings={username:'Username',signup:'Signup',last_login:'Last login',status:'Status'};
 const issues={format:'Unsupported file',duplicate:'Duplicate name',rate:'Missing sample rate',size:'Size limit',unreadable:'Unreadable recording',engine:'Analysis engine',processing:'Processing error',mixed:'Sample mixed with upload'};
 const sorts=document.querySelectorAll('[data-sort]');
 let rows=[],generation=0;
@@ -89,8 +89,20 @@ function render(data){
  }
  state.page=data.page;
  el('people').replaceChildren();
- for(const item of data.items)row(el('people'),[item.email||'Email unavailable',timestamp(item.first_seen),timestamp(item.last_seen)]);
- el('empty').textContent=data.items.length?'':t.users?'No matching emails. Try a shorter search.':'No signed-in users yet.';
+ for(const item of data.items){
+   const label=item.username||item.legacy||'Account #'+item.id;
+   const actions=node('div','');
+   if(data.management&&item.status!=='Admin'){
+     const disabled=item.status==='Disabled';
+     for(const [action,title] of [[disabled?'enable':'disable',disabled?'Enable':'Disable'],...disabled?[]:[['issue',item.username?'Reset code':'Link code']]]){
+       const button=node('button',title);
+       button.onclick=()=>manage(item.id,label,action,title);
+       actions.append(button);
+     }
+   }else actions.textContent=item.status==='Admin'?'You':'Pending setup';
+   row(el('people'),[label,item.signup?timestamp(item.signup):'—',item.last_login?timestamp(item.last_login):'—',item.status,actions]);
+ }
+ el('empty').textContent=data.items.length?'':t.users?'No matching accounts. Try a shorter search.':'No signed-in users yet.';
  el('matches').textContent=number(t.matches)+' of '+number(t.users)+' users · UTC';
  el('page').textContent=data.page+' / '+data.pages;
  el('prev').disabled=data.page===1;el('next').disabled=data.page===data.pages;
@@ -100,6 +112,21 @@ function render(data){
    if(selected)b.parentElement.setAttribute('aria-sort',state.dir==='asc'?'ascending':'descending');
    else b.parentElement.removeAttribute('aria-sort');
  }
+}
+async function manage(id,label,action,title){
+ if(!confirm(title+' · '+label+'?'+(action==='issue'?' Verify identity first. This replaces any previous code.':'')))return;
+ try{
+   const r=await fetch('/admin/accounts',{method:'POST',headers:{'Content-Type':'application/json','X-Care-Form':'1'},body:JSON.stringify({id,action})});
+   if(!r.ok)throw Error();
+   const result=await r.json();
+   if(result.code){
+     el('resultTitle').textContent=title+' · '+label;
+     el('resultText').textContent='Share privately. This code works once within 15 minutes at /login. Closing hides it.';
+     el('resultCode').textContent=result.code;
+     el('result').onclose=()=>{el('resultCode').textContent=''};
+     el('result').showModal();
+   }else await load();
+ }catch{el('message').textContent='Could not confirm this change. Refresh and try again.';el('message').scrollIntoView()}
 }
 async function load(){
  const version=++generation,msg=el('message');
@@ -128,6 +155,6 @@ for(const b of sorts)b.onclick=()=>{
  state.dir=state.sort===b.dataset.sort&&state.dir==='asc'?'desc':'asc';
  state.sort=b.dataset.sort;state.page=1;load();
 };
-window.addEventListener('pagehide',()=>{generation++;el('report').hidden=true;el('people').replaceChildren()});
+window.addEventListener('pagehide',()=>{el('resultCode').textContent='';generation++;el('report').hidden=true;el('people').replaceChildren()});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 load();
