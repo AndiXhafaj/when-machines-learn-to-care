@@ -41,6 +41,12 @@ Choose [Log in](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/l
 
 Guest analysis remains available. Sign-in enables access to configured AI chat and does not sync or isolate the browser's local analysis history. Use separate browser profiles on shared computers. Sign in before starting a session to avoid losing unsaved work.
 
+### Account security
+
+- From **Account**, use **Log out** for this browser or **Log out everywhere** to revoke all current sessions for the username. Clear local history separately on shared devices. Previously displayed or downloaded data cannot be recalled.
+- The server checks incoming request sizes in bytes before parsing and limits Medaur to 20 external requests per account per 15-minute window. A temporary counter uses a hashed identifier and contains no prompts. For a spending cap across accounts, configure limits with your AI provider.
+- Friends pages require authentication, prevent framing and request that browsers avoid caching. The app reloads restored Friends tabs to recheck access.
+
 ## Owner dashboard and shared results
 
 The [dashboard](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/admin) checks the owner on every request. It shows user totals, daily activity, anonymous event counts and the number of shared results. Search by username or legacy email and sort by username, signup date, last login or status. Unlinked accounts display their old email when available. After activation, the owner can suspend or re-enable members and issue link or reset codes. Verify identity privately before issuing a code. Suspension invalidates sessions and outstanding codes.
