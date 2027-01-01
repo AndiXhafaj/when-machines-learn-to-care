@@ -130,26 +130,49 @@ async function manage(id,label,action,title){
    }else await load();
  }catch{el('message').textContent='Could not confirm this change. Refresh and try again.';el('message').scrollIntoView()}
 }
-async function load(){
+let timer,loading=false,denied=false,lastUpdate='';
+function schedule(){
+ clearTimeout(timer);
+ if(!document.hidden&&!denied&&!loading)timer=setTimeout(()=>load(true),30000);
+}
+document.addEventListener('visibilitychange',()=>{
+ clearTimeout(timer);
+ if(!document.hidden&&!denied&&!loading)return load(true);
+});
+async function load(background=false){
+ clearTimeout(timer);
+ loading=true;
  const version=++generation,msg=el('message');
- msg.setAttribute('role','status');msg.textContent='Loading site activity…';
- el('report').setAttribute('aria-busy','true');
+ if(!background){
+   msg.setAttribute('role','status');msg.textContent='Loading site activity…';
+   el('report').setAttribute('aria-busy','true');
+ }
  try{
    const res=await fetch('/admin/data',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)});
    if(version!==generation)return;
-   if(!res.ok)throw new Error(res.status===403?'Not authorized':'Could not load activity. Select Refresh to retry.');
+   if(!res.ok)throw new Error([401,403].includes(res.status)?'Not authorized':'Could not load activity. Select Refresh to retry.');
    const data=await res.json();
    if(version!==generation)return;
    el('report').hidden=false;render(data);
-   msg.textContent='Updated '+new Date().toISOString().slice(11,19)+' UTC';
+   denied=false;
+   lastUpdate='Updated '+new Date().toISOString().slice(11,19)+' UTC';
+   msg.setAttribute('role','status');
+   msg.textContent=lastUpdate+' · Auto-refresh every 30s';
  }catch(e){
    if(version!==generation)return;
+   denied=e.message==='Not authorized';
+   if(!denied&&background&&lastUpdate&&!el('report').hidden){
+     msg.textContent=lastUpdate+' · Refresh failed. Retrying in 30s.';
+     return;
+   }
+   el('resultCode').textContent='';
+   if(el('result').open)el('result').close();
    rows=[];el('report').hidden=true;el('people').replaceChildren();
    msg.setAttribute('role','alert');msg.textContent=e.message==='Not authorized'?e.message:'Could not load activity. Select Refresh to retry.';
- }finally{if(version===generation)el('report').removeAttribute('aria-busy')}
+ }finally{if(version===generation){loading=false;el('report').removeAttribute('aria-busy');schedule()}}
 }
 el('day').oninput=inspect;
-el('refresh').onclick=load;
+el('refresh').onclick=()=>load();
 el('prev').onclick=()=>{state.page=Math.max(1,state.page-1);load()};
 el('next').onclick=()=>{state.page++;load()};
 el('search').onsubmit=e=>{e.preventDefault();state.q=el('query').value.trim();state.page=1;load()};
@@ -157,6 +180,6 @@ for(const b of sorts)b.onclick=()=>{
  state.dir=state.sort===b.dataset.sort&&state.dir==='asc'?'desc':'asc';
  state.sort=b.dataset.sort;state.page=1;load();
 };
-window.addEventListener('pagehide',()=>{el('resultCode').textContent='';generation++;el('report').hidden=true;el('people').replaceChildren()});
+window.addEventListener('pagehide',()=>{clearTimeout(timer);denied=true;el('resultCode').textContent='';generation++;el('report').hidden=true;el('people').replaceChildren()});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 load();
