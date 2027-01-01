@@ -168,6 +168,20 @@ The standalone Flask app stores results on its server. Keep shared devices, down
 
 See [3D mesh credits and license](website/source/static/mesh-license.txt). The project is an exploratory research demo and has no clinical validation.
 
+### Experiment challenges after analysis
+
+Open a recording’s results and choose **Start challenge** under the signal label. Switching the recording changes the suggestion. The instant demo also works. If the signal is insufficient, check contact and record a longer sample.
+
+| Demo label | Optional activity |
+| --- | --- |
+| Calm | Match symbols in eight rounds |
+| Active | Unwind for 30 seconds |
+| Stress | Follow four gentle breaths over 40 seconds |
+| Possible risk | Notice sights, sounds and textures for 35 seconds |
+| High risk | Take a quiet seated minute if you feel well |
+
+Timed activities pause when the tab is hidden. Choose **Resume** to continue or **Close** to stop. The challenge runs locally without saving a score or measuring a health change. For a comparison, record a second sample separately and open **Compare recordings** with both samples available. These labels describe signal patterns and cannot assess medical risk.
+
 ### Recording card demo labels
 
 The card uses sustained changes from the coordinator (at least two consecutive five-second windows). Calm means no sustained change, Active means a change, and Stress means changes overlap across distinct sensors. Larger changes take priority. Possible risk starts at twice a metric’s change threshold and High risk at three times. These illustrative labels describe signal deviations only. They cannot determine mental state, activity, or medical risk. Insufficient signal appears when the data cannot support a comparison.
