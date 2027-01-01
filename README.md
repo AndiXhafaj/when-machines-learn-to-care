@@ -47,7 +47,7 @@ The [dashboard](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/a
 
 - From History, review the measurements before sharing. Each account can share up to 100 distinct summaries. The server keeps those values until withdrawn. The dashboard only shows the count.
 - Use **Privacy & data → Manage shared results** to withdraw a summary. Clearing local history leaves server copies in place.
-- Anonymous counters record visits, demo clicks, completed analyses and upload error categories separately from member identities. Daily activity markers are pruned on signed-in visits after 30 days.
+- Guest visits count signed-out homepage loads, including reloads, from the date shown on the dashboard. They are included in all visits and never added to the account total. No guest identifier or tracking cookie is created. Anonymous counters record visits, demo clicks, completed analyses and upload error categories separately from member identities. Daily activity markers are pruned on signed-in visits after 30 days.
 
 ### Activate username sign-in on an existing Sites deployment
 
