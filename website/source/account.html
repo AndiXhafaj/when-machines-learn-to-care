@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Account · When Machines Learn to Care</title>
+<link rel="stylesheet" href="/static/login.css">
+<script defer src="/static/account.js"></script></head>
+<body>
+<header><a href="/" class="brand"><img src="/static/care-logo.png" width="44" height="44" alt="">When Machines Learn to Care</a></header>
+<svg class="wave" viewBox="0 0 1200 330" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <path id="pulse" d="M-20 165 Q50 165 90 165 T144 142 L169 190 211 41 252 286 296 134 328 165 H872 L907 191 945 83 986 263 1020 133 1042 165 H1220"/>
+    <g id="beam"><use href="#pulse"/><use href="#pulse" y="5" opacity=".6"/><use href="#pulse" y="10" opacity=".35"/><use href="#pulse" y="15" opacity=".16"/></g>
+  </defs>
+  <use href="#beam"/><use href="#beam" y="20" opacity=".15"/>
+</svg>
+<main data-mode="__MODE__" data-name="__NAME__">
+  <img class="avatar" src="/static/medaur.svg" width="76" height="76" alt="">
+  <small>MEDAUR</small>
+
+  <h1 id="title">Your account</h1>
+  <p id="hint">Loading account…</p>
+  <section hidden id="pair"><code>__PAIR__</code><a class="secondary" href="/owner-setup">Check approval</a></section>
+  <section hidden id="member">
+    <a class="primary" href="/friends">Profile &amp; friends</a>
+    <a class="secondary" hidden id="dashboard" href="/admin">Admin dashboard</a>
+    <button class="secondary" id="logout">Log out</button>
+  </section>
+  <form hidden id="credentials" method="post" action="/account">
+    <label>Username<input id="username" required autocomplete="username" pattern="[a-zA-Z0-9_]{3,32}" maxlength="32" autocapitalize="none" spellcheck="false"></label>
+    <label>One-time code<input type="password" id="code" required autocomplete="one-time-code"></label>
+    <label>Current password<input type="password" id="current" required autocomplete="current-password"></label>
+    <label><span id="label">Password</span><input id="password" type="password" minlength="12" required autocomplete="new-password"></label>
+    <button class="primary" id="submit">Log in</button>
+  </form>
+  <p role="status" id="notice"></p>
+  <nav hidden id="choices"><button class="secondary" id="login">Log in</button><button class="secondary" id="signup">Create account</button><button class="secondary" id="redeem">Link an old account or reset a password</button></nav>
+  <a class="secondary" href="/">Back to analysis</a>
+  <footer><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v11H4zM7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg><span>Analysis works without signing in. Unshared history stays in this browser and is shared across accounts on this browser profile.</span></footer>
+</main>
+</body>
+</html>

@@ -20,3 +20,13 @@ strong{color:#edfaff;font-weight:600}
 .secondary:hover{text-decoration:underline}
 footer{border-top:1px solid #99deff35;padding-top:19px;display:flex;gap:10px;color:#adcadf;font-size:13px;text-align:left}
 footer svg{width:18px;height:18px;stroke:#79e7d8;stroke-width:1.7;stroke-linejoin:round;fill:none;flex:none}
+[hidden]{display:none!important}
+button,input{font:inherit;border:0;width:100%;background:transparent;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.6}
+label{display:block;text-align:left;color:#bdd6e6;font-size:14px}
+input,code{display:block;padding:12px;border-radius:12px;background:#031526;color:white;border:1px solid #305573;margin:5px 0 16px;font-size:16px;overflow-wrap:anywhere}
+#notice{color:#ffcbac;margin:12px 0}
+#notice:empty{display:none}
+main[data-mode] h1{overflow-wrap:anywhere}
+nav .secondary{padding:9px;margin:2px 0}
