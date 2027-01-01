@@ -118,7 +118,44 @@ for(const action of ['disable','enable']){
  assert.equal((await call('/sharing',valid,{action:'list'})).status,401);
  if(action==='disable')assert.equal((await call(api,'',login)).status,401);
 }
+// Revocation affects only the requesting username, including already open devices.
+const deviceA=ticket(await call(api,'',login)),deviceB=ticket(await call(api,'',login));
+assert.equal((await call(api,deviceA,{action:'logoutAll'},{origin:'null'})).status,403);
+for(const url of ['/friends','/static/friends.html']){
+ const page=await call(url,deviceB);
+ assert.equal(page.status,200);
+ assert.match(page.headers.get('cache-control'),/no-store/);
+ assert.match(page.headers.get('content-security-policy'),/frame-ancestors 'none'/);
+}
+assert.equal((await call(api,deviceA,{action:'logoutAll'})).status,200);
+for(const cookie of [deviceA,deviceB]){
+ assert.equal((await call('/api/friends',cookie,{action:'list'})).status,401);
+ assert.equal((await call('/static/friends.html',cookie)).status,302);
+}
+assert.equal((await call('/admin',owner)).status,200);
+assert.equal((await call('/sharing',former,{action:'list'})).status,200);
 const last=ticket(await call(api,'',login));
+const originalFetch=globalThis.fetch;
+let external=0;
+globalThis.fetch=async()=>{external++;return Response.json({status:'completed',
+ output:[{type:'message',role:'assistant',content:[{type:'output_text',text:'OK'}]}],
+ choices:[{message:{content:'OK'}}]})};
+try{
+ env.GROQ_API_KEY=env.OPENAI_API_KEY=randomUUID();
+ const question={message:'How do I upload a recording?',consent_to_external_processing:true};
+ for(let i=1;i<=20;i++)assert.equal((await call('/chat',last,question)).status,200);
+ assert.equal((await call('/chat',last,question)).status,429);
+ assert.equal(external,20);
+ assert.equal((await call('/chat',former,question)).status,200);
+ assert.equal(external,21);
+ assert.equal((await call('/chat',last,{...question,message:'a'.repeat(9000)})).status,413);
+ assert.equal((await call('/sharing',last,{action:'list',pad:'€'.repeat(800)})).status,413);
+ assert.equal((await call('/api/friends',last,{action:'list',pad:'a'.repeat(33000)})).status,413);
+ assert.equal((await call(api,last,{action:'logoutAll',pad:'a'.repeat(2100)})).status,403);
+ assert.equal((await call('/admin/data',owner,{q:'x'.repeat(1050)})).status,400);
+}finally{globalThis.fetch=originalFetch;delete env.GROQ_API_KEY;delete env.OPENAI_API_KEY}
+console.log('Multi-device revocation, private page policies, per-account AI quota and request byte limits passed.');
+
 assert.equal((await call(api,last,{action:'logout'})).status,200);
 assert.equal((await call('/sharing',last,{action:'list'})).status,401);
 for(let i=0;i<9;i++)assert.equal((await call(api,'',{...login,password:randomUUID()})).status,i===8?429:401);
