@@ -315,6 +315,13 @@ console.log('Hosted login, guest access and signed-in view verified');
  }
  function get(k){if(!nodes.has(k))nodes.set(k,element());return nodes.get(k)}
  const ui=await (await call('/static/admin-ui.js','owner')).text();
+ const makeClock=runInNewContext(ui.slice(ui.indexOf('function localClock'),ui.indexOf('const clock=localClock'))+'\nlocalClock');
+ const tirana=makeClock('en-US','Europe/Tirane');
+ assert.equal(tirana.full(Date.parse('2027-01-01T12:56:40Z')).replace(/\s/g,' '),'1:56:40 PM');
+ assert.equal(tirana.full(Date.parse('2027-07-01T12:56:40Z')).replace(/\s/g,' '),'2:56:40 PM');
+ const yearBoundary=Date.parse('2026-12-31T23:30:00Z');
+ assert.equal(tirana.day(yearBoundary),'Jan 1, 2027');
+ assert.equal(makeClock('en-GB','America/New_York').short(yearBoundary),'18:30');
  let who='owner',tick,onVisibility,requests=0,offline=false;
  const doc={getElementById:get,querySelectorAll:()=>[],createElement:element,createElementNS:element,
    addEventListener(name,fn){if(name==='visibilitychange')onVisibility=fn}};
@@ -331,7 +338,7 @@ console.log('Hosted login, guest access and signed-in view verified');
  assert.equal(get('daily').children.length,30);
  assert.equal(get('funnel').children.length,8);
  assert.equal(get('graph').children.length,1);
- assert.match(get('message').textContent,/Auto-refresh/);
+ assert.match(get('message').textContent,/local time · Auto-refresh/);
  await tick();
  assert.equal(requests,2);
  doc.hidden=true;onVisibility();assert.equal(tick,null);
