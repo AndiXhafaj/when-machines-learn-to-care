@@ -39,6 +39,122 @@ function patternMarkup(pattern, compact=false) {
   </div>`;
 }
 
+// Suggested activities are local to a report. They never update its measurements.
+function challengeFor(pattern){
+  switch(pattern?.label){
+    case 'Calm':return {title:'Spot the twin',intro:'Find the matching symbol in each of eight rounds. Take your time.',rounds:8};
+    case 'Active':return {title:'Unwind in three steps',intro:'Take a seated break and notice where you’re holding tension.',
+      steps:[[10,'Let your hands rest'],[10,'Soften your shoulders'],[10,'Relax your jaw and breathe normally']]};
+    case 'Stress':return {title:'Follow the tide',intro:'Try four gentle breaths. Follow your own pace if the timing feels uncomfortable.',
+      steps:Array.from({length:4},()=>[[4,'Breathe in gently'],[6,'Breathe out softly']]).flat()};
+    case 'Possible risk':return {title:'Find your surroundings',intro:'Take a moment to explore the room with three senses.',
+      steps:[[15,'Notice three things you can see'],[10,'Listen for two sounds'],[10,'Notice one texture you can feel']]};
+    case 'High risk':return {title:'A quiet minute',intro:'If you feel well, take a quiet seated pause. If you feel unwell, skip this and seek appropriate help.',
+      steps:[[20,'Sit comfortably'],[20,'Let your breathing stay natural'],[20,'Rest your gaze on a still object']]};
+    default:return null;
+  }
+}
+
+function challengeCard(pattern){
+  const plan=challengeFor(pattern);
+  if(!plan)return '<p class="dh-kicker">Challenge unavailable · Check sensor contact and try a longer recording.</p>';
+  const length=plan.rounds?plan.rounds+' rounds':plan.steps.reduce((n,[seconds])=>n+seconds,0)+' seconds';
+  return `<section class="cx-card"><div><span class="dh-kicker">Experiment challenge · ${pattern.label} · ${length}</span>
+    <h3>${plan.title}</h3><p>${plan.intro}</p></div>
+    <button type="button" id="startChallenge">Start challenge <span aria-hidden="true">→</span></button></section>`;
+}
+
+function runChallenge(pattern,compare){
+  const plan=challengeFor(pattern);
+  const modal=document.createElement('dialog');
+  modal.className='cx-modal';
+  modal.setAttribute('aria-labelledby','cx-title');
+  modal.innerHTML=`<div class="cx-top"><span>Experiment · ${pattern.label}</span><button type="button" data-close>Close ×</button></div>
+    <h2 id="cx-title">${plan.title}</h2><p>${plan.intro}</p>
+    <div class="cx-dial" aria-hidden="true"><b></b></div>
+    <h3 aria-live="polite"></h3><div class="cx-actions"></div>
+    <small>Based on a demo label. This activity does not monitor you or assess health. Stop if uncomfortable.</small>`;
+  document.body.append(modal);
+  const get=s=>modal.querySelector(s),dial=get('.cx-dial'),value=get('b'),cue=get('h3'),actions=get('.cx-actions');
+  let timer,paused=false,elapsed=0,started=0,done=false,round=0,score=0;
+  function button(label,handler){
+    const b=document.createElement('button');
+    b.type='button';b.textContent=label;b.onclick=handler;actions.append(b);return b;
+  }
+  function progress(text,fraction){
+    value.textContent=text;
+    dial.style.setProperty('--turn',fraction*360+'deg');
+  }
+  const stop=()=>clearInterval(timer);
+  function finish(){
+    done=true;stop();
+    progress('✓',1);
+    cue.textContent=plan.rounds?score+' of '+plan.rounds+' correct.':'Challenge complete';
+    get('p').textContent='Curious what changed? Record another sample with the same sensors, then compare both recordings. This activity did not record a new signal.';
+    actions.replaceChildren();
+    button('Back to results',()=>modal.close()).focus();
+    button('Try again',begin);
+    button('Compare recordings',()=>{modal.close();compare()});
+  }
+  const symbols=[['●','Circle'],['▲','Triangle'],['◆','Diamond'],['★','Star']];
+  function nextRound(){
+    const target=Math.floor(Math.random()*symbols.length);
+    progress(symbols[target][0],round/plan.rounds);
+    cue.textContent='Round '+(round+1)+' of '+plan.rounds+' · Find the '+symbols[target][1].toLowerCase();
+    const order=[0,1,2,3];
+    for(let i=3;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [order[i],order[j]]=[order[j],order[i]];
+    }
+    actions.replaceChildren();
+    for(const i of order){
+      const b=button(symbols[i][0],()=>{
+        if(i===target)score++;
+        if(++round===plan.rounds)finish();else nextRound();
+      });
+      b.className='cx-symbol';b.setAttribute('aria-label',symbols[i][1]);
+    }
+    actions.firstElementChild.focus();
+  }
+  function begin(){
+    done=false;paused=false;elapsed=round=score=0;
+    get('p').textContent=plan.intro;
+    if(plan.rounds)return nextRound();
+    actions.replaceChildren();
+    const total=plan.steps.reduce((n,[s])=>n+s,0);
+    function tick(){
+      const seconds=(elapsed+performance.now()-started)/1000;
+      if(seconds>=total)return finish();
+      progress(Math.ceil(total-seconds)+'s',seconds/total);
+      let end=0;
+      for(const [duration,text] of plan.steps){
+        end+=duration;
+        if(seconds<end){
+          if(cue.textContent!==text)cue.textContent=text;
+          break;
+        }
+      }
+    }
+    const toggle=button('Pause',()=>{
+      if(!paused){
+        elapsed+=performance.now()-started;
+        stop();paused=true;toggle.textContent='Resume';cue.textContent='Paused';
+      }else{
+        paused=false;toggle.textContent='Pause';startTimer();
+      }
+    });
+    function startTimer(){started=performance.now();timer=setInterval(tick,100);tick()}
+    startTimer();toggle.focus();
+  }
+  const visibility=()=>{
+    if(document.hidden&&!done&&!paused&&plan.steps)actions.firstElementChild.click();
+  };
+  document.addEventListener('visibilitychange',visibility);
+  get('[data-close]').onclick=()=>modal.close();
+  modal.onclose=()=>{stop();document.removeEventListener('visibilitychange',visibility);modal.remove()};
+  modal.showModal();begin();
+}
+
 // The same dashboard renders live analyses and the synthetic fixture.
 const sessionDashboard = (() => {
   const root = document.getElementById('sessionDashboard');
@@ -253,6 +369,7 @@ const sessionDashboard = (() => {
 
   function render(index){
     current=index;
+    const pattern=recordingPattern(reports[index]);
     const r=reports[index], d=r.dashboard;
     const measured=Object.keys(r.analysis).length>0;
     const standalone=r.recording_summary && d.brain_vote==null && d.body_vote==null;
@@ -266,7 +383,8 @@ const sessionDashboard = (() => {
       <button type="button" id="labReplayCurrent" ${Object.keys(d.metrics).length?'':'hidden'}>3D replay</button>
       ${archived?'<button id="backLibrary" type="button">← Library</button><button id="exitSample" type="button">Close saved view</button>':isDemo?'<button id="exitSample" type="button">'+(upload.length?'Back to upload results':'Close demo')+'</button>':'<button type="button" id="dhMore">Recording details ↓</button>'}</div>
       ${archived?'<p class="dh-kicker">Saved dashboard · '+esc(r.person)+' · Upload details and PDF below apply to the current upload only.</p>':''}
-      ${patternMarkup(recordingPattern(r),true)}
+      ${patternMarkup(pattern,true)}
+      ${challengeCard(pattern)}
       <button type="button" id="explainReport">Ask Medaur about this recording ↗</button>
       <button id="compareReport" type="button">Compare recordings ⇄</button>
       ${reviewTools.explain(r)}
@@ -278,6 +396,7 @@ const sessionDashboard = (() => {
       ${timeline(d)}`;
     root.querySelector('.dh-row').appendChild(fab);
     root.querySelector('#explainReport').onclick=()=>openChatbot(true);
+    root.querySelector('#startChallenge')?.addEventListener('click',()=>runChallenge(pattern,()=>reviewTools.open(reports,index)));
     root.querySelector('#compareReport').onclick=()=>reviewTools.open(reports,index);
     if(measured)signalInsights.bind(root,r,selectWindow);
     root.querySelector('select').onchange=e=>render(Number(e.target.value));
