@@ -42,7 +42,16 @@ assert.equal((await call(setup,pair,ownerForm,{origin:'https://other.invalid'}))
 const owner=ticket(await call(setup,pair,ownerForm));
 assert.equal((await call(setup,pair,ownerForm)).status,403);
 assert.equal((await call('/admin',owner)).status,200);
+await call('/',owner);
+const report=async()=> (await call('/admin/data',owner,{})).json();
+assert.equal((await report()).guestVisits,0);
 assert.equal((await call('/')).status,200);
+await call('/index.html');
+await call('/login');
+await worker.fetch(new Request(origin+'/',{method:'HEAD'}),env);
+assert.equal((await report()).guestVisits,2);
+assert.equal((await report()).funnel.visit,3);
+assert.equal((await report()).totals.users,2);
 assert.doesNotMatch(await (await call('/login')).text(),/chatgpt|google/i);
 assert.equal((await call(api,'',{...auth,password:'x'.repeat(11)})).status,400);
 assert.equal((await call(api,'',{...auth,password:'x'.repeat(73)})).status,400);

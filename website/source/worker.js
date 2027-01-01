@@ -54,12 +54,12 @@ export default {
       if(needsAccount(path)){
         const context=await accountContext(request,env,path).catch(error=>{
           // Guest analysis stays available even during database downtime.
-          if(path==='/'||path==='/index.html')return {request,local:true,account:null};
+          if(path==='/'||path==='/index.html')return {request,local:true,account:null,unknown:true};
           throw error;
         });
         if(context instanceof Response)return context;
         request=context.request;
-        env={...env,local:context.local,account:context.account};
+        env={...env,local:context.local,account:context.account,unknown:context.unknown};
       }
       if(path==='/api/friends')return await friendsAPI(request,env);
       if(path==='/friends'&&!userID(request,env))return Response.redirect(new URL('/login',request.url),302);
@@ -74,7 +74,7 @@ export default {
     const route=path==='/friends'?'/static/friends.html':path==='/'?'/index.html':path==='/login'?'/login.html':path;
     if(route==='/login.html'||route==='/index.html'){
       const signedIn=!!userID(request,env);
-      if(route==='/index.html'&&request.method==='GET'&&env.DB)await countEvent(env.DB,'visit').catch(()=>{});
+      if(route==='/index.html'&&request.method==='GET'&&env.DB)await countHomepage(env.DB,env.unknown?null:signedIn).catch(()=>{});
       if(signedIn&&request.method==='GET')await registerVisit(request,env).catch(()=>{});
       const owner=route==='/login.html'&&await ownerAccess(userID(request,env),env);
       const html=assets[route][2]

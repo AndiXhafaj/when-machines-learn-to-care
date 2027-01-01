@@ -64,9 +64,11 @@ function render(data){
  const {totals:t,funnel:f,since}=data;
  rows=data.series;
  el('cards').replaceChildren();
- for(const [label,n] of [['Total users',t.users],['New · 7 days',t.fresh],['Active · 7 days',t.active],['Returning · All time',t.returning_users],['Shared results',t.shared]]){
+ for(const [label,n] of [['Total users',t.users],['New · 7 days',t.fresh],['Active · 7 days',t.active],['Returning · All time',t.returning_users],['Guest visits',data.guestVisits],['Shared results',t.shared]]){
    const card=node('article',label);card.append(node('b',number(n)));el('cards').append(card);
  }
+ el('guestCoverage').textContent=data.guestSince==null?'Guest visits will appear after the first homepage load.':
+   'Guest visits count signed-out homepage loads since '+new Date(data.guestSince*86400000).toISOString().slice(0,10)+' UTC. Refreshes count again. These visits are included in the funnel.';
  el('daily').replaceChildren();
  for(const r of [...rows].reverse())row(el('daily'),[dayLabel(r.day),number(r.fresh),number(r.active)]);
  el('coverage').textContent=(t.users?'':'No signed-in users yet. ')+

@@ -13,6 +13,15 @@ async function countEvent(db,event,day=Math.floor(Date.now()/DAY)){
   await db.prepare(`INSERT INTO care_counters(event,started_day,total) VALUES(?,?,1)
     ON CONFLICT(event) DO UPDATE SET total=total+1`).bind(event,day).run();
 }
+// Record both counters atomically. A null identity state means the session lookup failed.
+async function countHomepage(db,signedIn){
+  if(signedIn===null)return countEvent(db,'visit');
+  const day=Math.floor(Date.now()/DAY);
+  await db.prepare(`INSERT INTO care_counters(event,started_day,total)
+    VALUES('visit',?,1),('guest_visit',?,?)
+    ON CONFLICT(event) DO UPDATE SET total=care_counters.total+excluded.total`)
+    .bind(day,day,signedIn?0:1).run();
+}
 async function anonymousEvent(req,env){
   if(req.method!=='POST'||req.headers.get('origin')!==new URL(req.url).origin||
      req.headers.get('content-type')?.split(';')[0]!=='text/plain'||Number(req.headers.get('content-length'))>32)
@@ -83,7 +92,8 @@ async function adminRoute(req,env,path){
       active:day<activeSince?null:visits.find(r=>r.day===day)?.n??0};
   });
   const funnel=Object.fromEntries(['visit',...eventKinds].map(key=>[key,counts.find(c=>c.event===key)?.total??0]));
-  return Response.json({management:!!env.local,totals,items,series,since,funnel:since===null?null:funnel,page:current,pages},{headers:adminHeaders});
+  const guest=counts.find(c=>c.event==='guest_visit');
+  return Response.json({guestVisits:guest?.total??null,guestSince:guest?.started_day??null,management:!!env.local,totals,items,series,since,funnel:since===null?null:funnel,page:current,pages},{headers:adminHeaders});
 }
 async function sharingRoute(req,env,path){
   const id=userID(req,env);
