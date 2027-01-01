@@ -315,10 +315,14 @@ console.log('Hosted login, guest access and signed-in view verified');
  }
  function get(k){if(!nodes.has(k))nodes.set(k,element());return nodes.get(k)}
  const ui=await (await call('/static/admin-ui.js','owner')).text();
- let who='owner';
+ let who='owner',tick,onVisibility,requests=0,offline=false;
+ const doc={getElementById:get,querySelectorAll:()=>[],createElement:element,createElementNS:element,
+   addEventListener(name,fn){if(name==='visibilitychange')onVisibility=fn}};
  const ready=runInNewContext(ui,{
-   document:{getElementById:get,querySelectorAll:()=>[],createElement:element,createElementNS:element},
-   window:{addEventListener(){}},fetch:(url,opts)=>call(url,who,JSON.parse(opts.body))
+   document:doc,window:{addEventListener(){}},
+   setTimeout(fn,delay){assert.equal(delay,30000);tick=fn;return 1},
+   clearTimeout(){tick=null},
+   fetch(url,opts){requests++;if(offline)throw Error();return call(url,who,JSON.parse(opts.body))}
  });
  await ready;
  assert.equal(get('report').hidden,false);
@@ -327,8 +331,17 @@ console.log('Hosted login, guest access and signed-in view verified');
  assert.equal(get('daily').children.length,30);
  assert.equal(get('funnel').children.length,8);
  assert.equal(get('graph').children.length,1);
+ assert.match(get('message').textContent,/Auto-refresh/);
+ await tick();
+ assert.equal(requests,2);
+ doc.hidden=true;onVisibility();assert.equal(tick,null);
+ doc.hidden=false;await onVisibility();assert.equal(requests,3);
+ offline=true;await tick();assert.equal(get('report').hidden,false);
+ assert.match(get('message').textContent,/Retrying/);
+ offline=false;await get('refresh').onclick();
+ assert.equal(requests,5);
  who='other';
- await get('refresh').onclick();
+ await tick();assert.equal(tick,null);
  assert.equal(get('report').hidden,true);
  assert.equal(get('message').textContent,'Not authorized');
  database.close();
