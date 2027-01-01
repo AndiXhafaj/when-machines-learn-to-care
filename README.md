@@ -35,9 +35,9 @@ cd when-machines-learn-to-care
 
 ## Sign in on the hosted website
 
-Visit [Log in](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/login). The existing sign-in method stays available until the owner activates the username system. After activation, sign up with a unique username (3–32 letters, digits or underscores) and a password of at least 12 characters and at most 72 UTF-8 bytes. Usernames are case-insensitive. The server stores salted bcrypt hashes, limits repeated attempts and uses a Secure, HttpOnly cookie for 12-hour sessions.
+Choose [Log in](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/login) or [Sign up](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/signup) directly from the homepage. Neither requires a recording, a demo or owner activation. Sign up with a unique username (3–32 letters, digits or underscores) and a password of at least 12 characters and at most 72 UTF-8 bytes. Usernames are case-insensitive. The server stores salted bcrypt hashes, limits repeated attempts and uses a Secure, HttpOnly cookie for 12-hour sessions.
 
-**Already have a profile?** Request a private link code from the owner instead of creating another account. Select **Link an old account or reset a password** and enter the code, a username and a new password. Linking preserves the original member ID, shared results, profile and friendships. For a reset, use your existing username. Codes expire after 15 minutes and work once. Changing or resetting your password invalidates previous sessions.
+**Already have a profile?** Before owner activation, choose **Use my previous account**. After activation, request a private link code from the owner instead of creating another account. Select **Link an old account or reset a password** and enter the code, a username and a new password. Linking preserves the original member ID, shared results, profile and friendships. For a reset, use your existing username. Codes expire after 15 minutes and work once. Changing or resetting your password invalidates previous sessions.
 
 Guest analysis remains available. Sign-in enables access to configured AI chat and does not sync or isolate the browser's local analysis history. Use separate browser profiles on shared computers. Sign in before starting a session to avoid losing unsaved work.
 
@@ -52,8 +52,8 @@ The [dashboard](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/a
 ### Activate username sign-in on an existing Sites deployment
 
 1. Back up the database. Apply the numbered migrations in `website/drizzle` in order to the existing D1 binding `DB`. Keep the original `CARE_OWNER_ID` pairing and ensure the original owner has visited the account page. This migration requires an existing paired owner.
-2. Open `/owner-setup` in the owner's browser. Approve only the request ID from that browser via the private Sites setting `CARE_BOOTSTRAP_ID` and redeploy. Never publish cookies, credentials or reset codes.
-3. In the same browser, check approval and choose private credentials. Activation switches the app to server-verified sessions and closes enrollment. Public signup cannot grant admin rights. Remove the bootstrap setting after activation. The previous dashboard password is obsolete.
+2. Log out of any new username account and open `/owner-setup` in the owner's browser. Approve only the request ID from that browser via the private Sites setting `CARE_BOOTSTRAP_ID` and redeploy. Never publish cookies, credentials or reset codes.
+3. In the same browser, check approval and choose private credentials. Activation ends legacy sign-in and closes owner enrollment. New username accounts keep working. Public signup cannot grant admin rights. Remove the bootstrap setting after activation. The previous dashboard password is obsolete.
 
 ## Run the website locally
 
