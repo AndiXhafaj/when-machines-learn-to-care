@@ -163,3 +163,9 @@
 .cx-dial{border-radius:50%;width:min(160px,38vw,30vh);aspect-ratio:1;margin:22px auto;padding:6px;background:conic-gradient(#68f0d6 var(--turn,0deg),#20465d 0);box-shadow:0 0 35px #21bcb82b}
 .cx-dial b{height:100%;display:grid;place-items:center;background:#0c1e30;border-radius:50%;font:600 clamp(28px,8vw,44px) system-ui;color:#81f6e3;font-variant-numeric:tabular-nums}
 @media print{.cx-card,.cx-modal{display:none}}
+
+.cx-music{margin-top:16px;border-top:1px solid #27455e;padding-top:14px}
+.cx-music button{border-radius:24px;color:#80f1db;background:#0c3038;border-color:#29605d}
+.cx-music small{margin-top:6px}
+.cx-player iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:0;border-radius:12px;margin:12px auto 6px;background:#030915}
+.cx-player a{font-size:13px;color:#85dafb}

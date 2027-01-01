@@ -73,6 +73,7 @@ function runChallenge(pattern,compare){
     <h2 id="cx-title">${plan.title}</h2><p>${plan.intro}</p>
     <div class="cx-dial" aria-hidden="true"><b></b></div>
     <h3 aria-live="polite"></h3><div class="cx-actions"></div>
+    ${plan.steps?'<div class="cx-music"><button type="button" aria-pressed="false">♫ Play music</button><small>Optional · Loads the YouTube player</small><div class="cx-player"></div></div>':''}
     <small>Based on a demo label. This activity does not monitor you or assess health. Stop if uncomfortable.</small>`;
   document.body.append(modal);
   const get=s=>modal.querySelector(s),dial=get('.cx-dial'),value=get('b'),cue=get('h3'),actions=get('.cx-actions');
@@ -85,7 +86,34 @@ function runChallenge(pattern,compare){
     value.textContent=text;
     dial.style.setProperty('--turn',fraction*360+'deg');
   }
-  const stop=()=>clearInterval(timer);
+  // No requests to YouTube until a visitor chooses music.
+  const music=plan.steps&&get('.cx-music'),play=music&&get('.cx-music button'),player=music&&get('.cx-player');
+  function stopMusic(){
+    if(!music)return;
+    player.replaceChildren();
+    play.textContent='♫ Play music';
+    play.setAttribute('aria-pressed','false');
+    music.hidden=true;
+  }
+  if(play)play.onclick=()=>{
+    if(paused||done)return;
+    if(player.firstElementChild){stopMusic();music.hidden=false;return}
+    const frame=document.createElement('iframe');
+    frame.title='Relaxation music on YouTube';
+    frame.allow='autoplay; encrypted-media; picture-in-picture';
+    // YouTube requires a referring origin. Never send the page path or query.
+    frame.referrerPolicy='strict-origin';
+    frame.src='https://www.youtube-nocookie.com/embed/BUvKU0xqEHs?autoplay=1&playsinline=1&rel=0';
+    const link=document.createElement('a');
+    link.href='https://www.youtube.com/watch?v=BUvKU0xqEHs';
+    link.target='_blank';link.rel='noopener noreferrer';
+    link.textContent='Playback blocked? Open on YouTube ↗';
+    player.append(frame);player.append(link);
+    play.textContent='Stop music';
+    play.setAttribute('aria-pressed','true');
+    frame.scrollIntoView({block:'nearest'});
+  };
+  const stop=()=>{clearInterval(timer);stopMusic()};
   function finish(){
     done=true;stop();
     progress('✓',1);
@@ -143,7 +171,7 @@ function runChallenge(pattern,compare){
         paused=false;toggle.textContent='Pause';startTimer();
       }
     });
-    function startTimer(){started=performance.now();timer=setInterval(tick,100);tick()}
+    function startTimer(){music.hidden=false;started=performance.now();timer=setInterval(tick,100);tick()}
     startTimer();toggle.focus();
   }
   const visibility=()=>{
