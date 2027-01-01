@@ -36,7 +36,7 @@ function render(next){
 async function submit(kind){
  $('notice').textContent='Working…';
  const payload={action:kind};
- if(kind!=='logout')for(const id of ['username','current','code','password'])if(!$(id).disabled)payload[id]=$(id).value;
+ if(!['logout','logoutAll'].includes(kind))for(const id of ['username','current','code','password'])if(!$(id).disabled)payload[id]=$(id).value;
  for(const b of document.querySelectorAll('button'))b.disabled=true;
  try{
    const res=await fetch(mode==='owner'?'/owner-setup':'/account',{method:'POST',headers:{'Content-Type':'application/json','X-Care-Form':'1'},body:JSON.stringify(payload)});
@@ -51,6 +51,9 @@ async function submit(kind){
 }
 $('credentials').onsubmit=e=>{e.preventDefault();submit(action)};
 $('logout').onclick=()=>submit('logout');
+$('logoutAll').onclick=()=>{
+ if(confirm('End all sessions for this username, including this device? Local analysis history stays on each device.'))submit('logoutAll');
+};
 for(const b of $('choices').children)b.onclick=()=>render(b.id);
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 render(signed?'change':mode);

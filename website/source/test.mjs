@@ -3,6 +3,7 @@ import worker from '../dist/server/index.js';
 const w={fetch:(request,env)=>worker.fetch(request,{...env,DB:{
  ...env.DB,prepare(sql){
    if(sql==='SELECT id FROM care_members WHERE is_admin=1')return {first:()=>null};
+   if(sql.startsWith('INSERT INTO care_limits'))return {bind:()=>({first:()=>({attempts:1})})};
    if(!env.DB&&sql.startsWith('SELECT sealed'))return {first:()=>null};
    return env.DB.prepare(sql);
  }

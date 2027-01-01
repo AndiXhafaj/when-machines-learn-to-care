@@ -181,3 +181,7 @@ task(async()=>{await refresh();notice('')})();
 setInterval(()=>{
   if(!busy&&!document.hidden&&$('editor').hidden)refresh().catch(e=>notice(e.message));
 },5000);
+
+// A restored tab must reauthorize before displaying a previous conversation.
+window.addEventListener('pagehide',()=>{document.body.hidden=true});
+window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});

@@ -1202,6 +1202,7 @@
     </section>
     <section><label class="pvToggle"><strong>Allow Medaur AI chat</strong><input id="allowChat" type="checkbox" role="switch" aria-describedby="chatHint"></label>
       <p id="chatHint"></p>
+      <p>Medaur limits external requests to 20 per account every 15 minutes. The server stores a temporary counter under a hashed account identifier without message content.</p>
       <button id="eraseChat" type="button">Clear this tab’s chat</button>
       <p>Clearing chat removes the conversation and draft here. It cannot recall messages already sent to OpenAI.</p>
     </section>
@@ -1214,7 +1215,7 @@
     <section><strong>Optional relaxation music</strong><p>Choosing Play music loads YouTube’s privacy-enhanced player. YouTube receives your IP address, browser information and the site origin. We send no measurements, signal labels or account details to the player. You can complete every challenge without music.</p></section>
     <section><strong>Site activity</strong>
       <p>During the sign-in transition, the site retains existing account IDs and emails to keep profiles, friends and shared results connected. The owner sees old emails for unlinked accounts, then usernames, signup dates, last logins and account status. The owner can suspend accounts and issue single-use link or reset codes valid for 15 minutes. Never send anyone your password.</p>
-      <p>Username accounts use salted bcrypt password hashes. A secure HttpOnly session cookie lasts 12 hours. We store hashes of session tokens and codes. To limit attempts, the server uses temporary counters keyed by hashed usernames and network addresses when available. Expired entries are cleaned up during account activity. Logging out leaves browser history in place.</p>
+      <p>Use Log out everywhere on your account page to end all username sessions. This leaves local history on each device. Username accounts use salted bcrypt password hashes. A secure HttpOnly session cookie lasts 12 hours. We store hashes of session tokens and codes. To limit attempts, the server uses temporary counters keyed by hashed usernames and network addresses when available. Expired entries are cleaned up during account activity. Logging out leaves browser history in place.</p>
       <p>We use your account ID to count one active visit per UTC day. We keep daily markers for 30 days and prune older ones on the next signed-in visit. First and latest visits stay in the account directory.</p>
       <p>We count signed-out homepage loads separately as guest visits, including refreshes. This counter uses no guest identifiers or tracking cookies. Anonymous totals also count all homepage loads, demo clicks, successful analysis runs and upload issues by category. Counters contain no account information, filenames, readings, error text, messages, AI prompts or passwords. They count events, not individual visitors. Normal hosting requests still reach the site host.</p>
     </section>

@@ -6,8 +6,8 @@ async function friendsAPI(req,env){
   if(!account)return error('Sign in to open Friends.',401);
   if(req.method!=='POST'||req.headers.get('origin')!==new URL(req.url).origin||
     req.headers.get('content-type')?.split(';')[0]!=='application/json')return error('Use the Friends page.',403);
-  const raw=await req.text();
-  if(raw.length>32000)return error('Request too large.',413);
+  const raw=await readLimited(req,32000);
+  if(raw===null)return error('Request too large.',413);
   let data;
   try{data=JSON.parse(raw)}catch{return error('Invalid request.')}
   const {action,link,code}=data||{};

@@ -5,7 +5,7 @@ const getCookie=(r,name)=>(r.headers.get('cookie')||'').split(';').map(x=>x.trim
 const cookieLine=(name,value,ttl)=>name+'='+value+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+ttl;
 const forbidden=()=>new Response('Not authorized',{status:403,headers:adminHeaders});
 function needsAccount(path){
-  return ['/','/index.html','/login','/signup','/login.html','/account.html','/owner-setup','/account','/api/friends','/friends','/sharing','/setup','/chat','/chat/status','/static/admin-ui.js','/static/admin.css'].includes(path)||path.startsWith('/admin');
+  return ['/','/index.html','/login','/signup','/login.html','/account.html','/owner-setup','/account','/api/friends','/static/friends.html','/friends','/sharing','/setup','/chat','/chat/status','/static/admin-ui.js','/static/admin.css'].includes(path)||path.startsWith('/admin');
 }
 function userID(req,env){
   return env.local?env.account?.identity:req.headers.get('oai-authenticated-user-id');
@@ -52,12 +52,31 @@ async function accountContext(request,env,path){
   }
   return {request,local,account};
 }
+// Bound memory even when the sender omits Content-Length. Limit bytes before decoding.
+async function readLimited(req,limit){
+  const reader=req.body?.getReader();
+  if(!reader)return '';
+  const bytes=new Uint8Array(limit);
+  let size=0;
+  try{
+    if(Number(req.headers.get('content-length'))>limit)return null;
+    while(true){
+      const {done,value}=await reader.read();
+      if(done)break;
+      if(value.byteLength>limit-size)return null;
+      bytes.set(value,size);
+      size+=value.byteLength;
+    }
+    return new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,size));
+  }catch{return null}
+  finally{reader.cancel().catch(()=>{});reader.releaseLock()}
+}
 async function formDataJSON(req){
   if(req.method!=='POST'||req.headers.get('origin')!==new URL(req.url).origin||
      req.headers.get('content-type')!=='application/json'||req.headers.get('x-care-form')!=='1'||
      Number(req.headers.get('content-length'))>2048)return null;
-  const body=await req.text();
-  if(body.length>2048)return null;
+  const body=await readLimited(req,2048);
+  if(body===null)return null;
   try{return JSON.parse(body)}catch{return null}
 }
 async function withinLimit(db,key,max){
@@ -74,6 +93,14 @@ async function accountAction(req,env,account,owner){
   const db=env.DB,sql=(q,...a)=>db.prepare(q).bind(...a);
   const action=owner?'owner':body.action;
   const clear=()=>Response.json({ok:true},{headers:{...adminHeaders,'Set-Cookie':cookieLine(sessionName,'',0)}});
+  if(action==='logoutAll'){
+    if(!account)return forbidden();
+    await db.batch([
+      sql('UPDATE care_members SET epoch=epoch+1 WHERE id=? AND epoch=?',account.id,account.epoch),
+      sql('DELETE FROM care_sessions WHERE member=? AND epoch<=?',account.id,account.epoch)
+    ]);
+    return clear();
+  }
   if(action==='logout'){
     await sql('DELETE FROM care_sessions WHERE token=?',await digestText(getCookie(req,sessionName)||'')).run();
     return clear();

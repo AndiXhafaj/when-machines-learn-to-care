@@ -15,9 +15,12 @@ async function chat(req,env,path){
   if(!user)return fail('Please sign in to use chat.',401);
   const key=openAIKey(env);
   if(!key)return fail('Chat is awaiting setup by the site owner.',503);
-  if(req.headers.get('origin')!==new URL(req.url).origin||!req.headers.get('content-type')?.startsWith('application/json'))return fail('Use the site chat form.',403);
+  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/json')return fail('Use the site chat form.',403);
   if(Number(req.headers.get('content-length')||0)>8192)return fail('Message too long.',413);
-  const data=await req.json().catch(()=>null);
+  const raw=await readLimited(req,8192);
+  if(raw===null)return fail('Invalid or oversized message.',413);
+  let data;
+  try{data=JSON.parse(raw)}catch{return fail('Invalid message.',400)}
   if(data?.consent_to_external_processing!==true)return fail('Confirm OpenAI processing first.',400);
   const message=typeof data.message==='string'?data.message.trim():'';
   if(!message||message.length>1000||message.includes(key)||/(?:sk-|gsk_)[a-z0-9_-]{12,}/i.test(message))return fail('Use a general question up to 1,000 characters.',400);
@@ -25,6 +28,8 @@ async function chat(req,env,path){
   if(('analysis' in data||'share_analysis' in data)&&(!summary||data.share_analysis!==true))return fail('Review the analysis and confirm sharing again.',400);
   if(emergency.test(message))return reply({ok:true,bot_response:'If you or someone else may be in immediate danger, contact your local emergency services now.'});
   if(medical.test(message)||(measurement.test(message)&&!educationalQuestion(message)&&(!summary||/\d|\b(?:normal|abnormal|healthy|dangerous|safe|sick)\b/i.test(message))))return reply({ok:true,bot_response:'I can explain how the sensors work, but I can’t assess personal readings or symptoms. For health concerns, talk with a healthcare professional.'});
+  // Only count requests that would reach the paid provider.
+  if(!await withinLimit(env.DB,'medaur/'+user,20))return fail('Medaur allows 20 requests per 15 minutes. Please try again later.',429);
   try{
     const result=await fetch('https://api.openai.com/v1/responses',{
       method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),
@@ -62,7 +67,7 @@ export default {
         env={...env,local:context.local,account:context.account,unknown:context.unknown};
       }
       if(path==='/api/friends')return await friendsAPI(request,env);
-      if(path==='/friends'&&!userID(request,env))return Response.redirect(new URL('/login',request.url),302);
+      if((path==='/friends'||path==='/static/friends.html')&&!userID(request,env))return Response.redirect(new URL('/login',request.url),302);
       if(path==='/admin'||path.startsWith('/admin/')||path==='/admin.html'||path==='/static/admin-ui.js'||path==='/static/admin.css')return await adminRoute(request,env,path);
       if(path==='/sharing')return await sharingRoute(request,env,path);
       if(path==='/events')return await anonymousEvent(request,env);
@@ -85,10 +90,16 @@ export default {
         .replaceAll('<span>Log in</span>',signedIn?'<span>Account</span>':'<span>Log in</span>');
       return new Response(request.method==='HEAD'?null:html,{headers:{
         'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store',
+        'Content-Security-Policy':"object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+        'Permissions-Policy':'camera=(), microphone=(), geolocation=()',
         'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'
       }});
     }
     if(!Object.hasOwn(assets,route))return new Response('Not found',{status:404});
+    if(route==='/static/friends.html')return new Response(request.method==='HEAD'?null:assets[route][2],{headers:{
+      ...adminHeaders,'Content-Type':'text/html;charset=utf-8','Referrer-Policy':'same-origin',
+      'Content-Security-Policy':adminHeaders['Content-Security-Policy']+"; img-src 'self' data: blob:"
+    }});
     const [mime,encoded,value]=assets[route];
     const body=encoded?Uint8Array.from(atob(value),c=>c.charCodeAt(0)):value;
     return new Response(request.method==='HEAD'?null:body,{headers:{

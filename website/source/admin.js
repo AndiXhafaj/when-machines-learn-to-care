@@ -26,7 +26,7 @@ async function anonymousEvent(req,env){
   if(req.method!=='POST'||req.headers.get('origin')!==new URL(req.url).origin||
      req.headers.get('content-type')?.split(';')[0]!=='text/plain'||Number(req.headers.get('content-length'))>32)
     return fail('Invalid event',400);
-  const event=await req.text();
+  const event=await readLimited(req,32);
   if(!eventKinds.includes(event))return fail('Invalid event',400);
   await countEvent(env.DB,event);
   return new Response(null,{status:204,headers:{'Cache-Control':'no-store'}});
@@ -58,8 +58,8 @@ async function adminRoute(req,env,path){
   if(req.method!=='POST'||req.headers.get('origin')!==new URL(req.url).origin||
      req.headers.get('content-type')?.split(';')[0]!=='application/json')return fail('Use the dashboard.',403);
   if(!env.DB)return fail('Storage unavailable.',503);
-  const raw=await req.text();
-  if(raw.length>1024)return fail('Invalid filters',400);
+  const raw=await readLimited(req,1024);
+  if(raw===null)return fail('Invalid filters',400);
   let filter;
   try{filter=JSON.parse(raw)}catch{return fail('Invalid filters',400)}
   if(!filter||typeof filter!=='object'||Array.isArray(filter)||Object.keys(filter).some(k=>!['q','sort','dir','page'].includes(k)))return fail('Invalid filters',400);
@@ -101,8 +101,8 @@ async function sharingRoute(req,env,path){
   if(!env.DB)return fail('Storage unavailable.',503);
   if(req.method!=='POST'||req.headers.get('origin')!==new URL(req.url).origin||
      req.headers.get('content-type')!=='application/json')return fail('Use the site form.',403);
-  const raw=await req.text();
-  if(raw.length>2048)return fail('Request too large.',413);
+  const raw=await readLimited(req,2048);
+  if(raw===null)return fail('Request too large.',413);
   let body;
   try{body=JSON.parse(raw)}catch{return fail('Invalid request.',400)}
   if(!body||typeof body!=='object')return fail('Invalid request.',400);
