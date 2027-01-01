@@ -78,6 +78,7 @@ export default {
       if(signedIn&&request.method==='GET')await registerVisit(request,env).catch(()=>{});
       const owner=route==='/login.html'&&await ownerAccess(userID(request,env),env);
       const html=assets[route][2]
+        .replace('<!--SIGNUP-->',signedIn?'':'<a class="siteAccount startAccount" href="/signup">Sign up</a>')
         .replace('<!--OWNER-->',owner?'<a href="/admin" class="secondary">Admin dashboard</a>':'')
         .replace('__GUEST__',signedIn?'hidden':'')
         .replace('__MEMBER__',signedIn?'':'hidden')

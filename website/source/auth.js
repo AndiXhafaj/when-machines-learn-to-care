@@ -5,22 +5,24 @@ const getCookie=(r,name)=>(r.headers.get('cookie')||'').split(';').map(x=>x.trim
 const cookieLine=(name,value,ttl)=>name+'='+value+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+ttl;
 const forbidden=()=>new Response('Not authorized',{status:403,headers:adminHeaders});
 function needsAccount(path){
-  return ['/','/index.html','/login','/login.html','/account.html','/owner-setup','/account','/api/friends','/friends','/sharing','/setup','/chat','/chat/status','/static/admin-ui.js','/static/admin.css'].includes(path)||path.startsWith('/admin');
+  return ['/','/index.html','/login','/signup','/login.html','/account.html','/owner-setup','/account','/api/friends','/friends','/sharing','/setup','/chat','/chat/status','/static/admin-ui.js','/static/admin.css'].includes(path)||path.startsWith('/admin');
 }
 function userID(req,env){
   return env.local?env.account?.identity:req.headers.get('oai-authenticated-user-id');
 }
-function accountPage(mode,name='',pair='',setCookie=''){
-  const html=assets['/account.html'][2].replace('__MODE__',mode).replace('__NAME__',name).replace('__PAIR__',pair);
+function accountPage(mode,name='',pair='',setCookie='',previous=false){
+  const html=assets['/account.html'][2].replace('<!--PREVIOUS-->',previous?'<a class="secondary" href="/login?previous=1">Use my previous account</a>':'').replace('__MODE__',mode).replace('__NAME__',name).replace('__PAIR__',pair);
   return new Response(html,{headers:{...adminHeaders,'Content-Type':'text/html;charset=utf-8','Referrer-Policy':'same-origin',...(setCookie?{'Set-Cookie':setCookie}:{})}});
 }
 async function accountContext(request,env,path){
   const db=env.DB;
-  const local=!!(await db.prepare('SELECT id FROM care_members WHERE is_admin=1').first());
+  const enrolled=!!(await db.prepare('SELECT id FROM care_members WHERE is_admin=1').first());
   const token=getCookie(request,sessionName);
-  const account=local&&token?await db.prepare(`SELECT m.id,m.identity,m.is_admin,m.username,m.epoch FROM care_sessions s
+  const account=token?await db.prepare(`SELECT m.id,m.identity,m.is_admin,m.username,m.epoch FROM care_sessions s
     JOIN care_members m ON m.id=s.member AND s.epoch=m.epoch
     WHERE s.token=? AND s.expires>? AND m.disabled=0`).bind(await digestText(token),Date.now()).first():null;
+  // New accounts can use their own sessions before the owner completes migration.
+  const local=enrolled||!!account;
   const get=['GET','HEAD'].includes(request.method);
   if(path==='/owner-setup'){
     if(local)return forbidden();
@@ -33,14 +35,20 @@ async function accountContext(request,env,path){
     return accountAction(request,env,null,true);
   }
   if(path==='/account.html')return new Response('Not found',{status:404});
-  if(path==='/account')return local?accountAction(request,env,account,false):forbidden();
+  if(path==='/account')return accountAction(request,env,account,false);
+  const signup=path==='/signup';
+  if(signup||path==='/login'||path==='/login.html'){
+    if(!get)return fail('Method not allowed',405);
+    const legacy=!local&&(request.headers.get('oai-authenticated-user-id')||
+      new URL(request.url).searchParams.get('previous')==='1');
+    if(!legacy||signup){
+      if(account&&request.method==='GET')await registerVisit(request,{...env,local,account});
+      return accountPage(account?(account.is_admin?'admin':'member'):signup?'signup':'login',account?.username,'','',!local);
+    }
+  }
   if(local){
     if((path.startsWith('/admin')||path.startsWith('/static/admin')||path==='/setup')&&!account?.is_admin)return forbidden();
-    if(path==='/login'||path==='/login.html'){
-      if(!get)return fail('Method not allowed',405);
-      if(account&&request.method==='GET')await registerVisit(request,{...env,local,account});
-      return accountPage(account?(account.is_admin?'admin':'member'):'login',account?.username);
-    }
+
   }
   return {request,local,account};
 }

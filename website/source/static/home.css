@@ -199,3 +199,8 @@ html:has(body.landing){overscroll-behavior-y:contain}
  #launch header{gap:3px}
  #launch .siteAccount{font-size:12px}
 }
+
+#launch header .startAccount{padding:10px 17px;border-radius:24px;background:#75f2db;color:#042231;font-weight:700}
+#launch header .startAccount:hover{background:#a0ffeb;text-decoration:none}
+@media(max-width:760px){#launch header .startAccount{padding:10px 12px}#launch header .launchBrand span{display:none}}
+@media(max-width:380px){#launch header{padding-inline:2vw;gap:4px}#launch header .startAccount{padding:10px 8px}#launch header button{padding-inline:4px}}

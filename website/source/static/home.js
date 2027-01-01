@@ -118,9 +118,12 @@
 })();
 
 // A top-level authentication redirect replaces the in-memory workspace.
-document.querySelectorAll('a[href="/login"]').forEach(link=>{
+document.querySelectorAll('a[href="/login"],a[href="/signup"]').forEach(link=>{
   link.addEventListener('click',event=>{
     if(event.ctrlKey||event.metaKey||event.shiftKey)return;
+    // The landing screen can run background checks before a file is selected.
+    if(document.body.classList.contains('landing')&&!selectedFiles.length&&el('sessionDashboard').hidden&&
+       !el('chatLog').childElementCount&&!el('chatText').value&&!document.querySelector('.guiding,#lvStop:not([hidden])'))return;
     if(document.querySelector('.guiding,#lvStop:not([hidden])')||pending.size){
       event.preventDefault();
       alert('Finish your recording, experiment or analysis before leaving this page.');

@@ -198,7 +198,7 @@ console.log('Session isolation, profile retention and storage fallback verified'
 assert(html.includes('class="siteAccount" href="/login"'));
 for(const member of [false,true]){
  const headers=member?{'oai-authenticated-user-id':'test-owner-id','oai-authenticated-user-email':'guest@example.invalid'}:{};
- const login=await w.fetch(new Request(origin+'/login?return_to=https://outside.invalid',{headers}),{});
+ const login=await w.fetch(new Request(origin+'/login?previous=1&return_to=https://outside.invalid',{headers}),{});
  assert.equal(login.status,200);
  assert.match(login.headers.get('cache-control'),/no-store/);
  const content=await login.text();
@@ -208,6 +208,7 @@ for(const member of [false,true]){
  assert(content.includes('href="/signout-with-chatgpt?return_to=%2F" target="_top"'));
  assert.equal(content.includes('<section hidden>\n    <h1>Sign in to chat'),member);
  const page=await (await w.fetch(new Request(origin,{headers}),{})).text();
+ assert.equal(page.includes('href="/signup"'),!member);
  assert(page.includes(member?'<span>Account</span>':'<span>Log in</span>'));
 }
 assert.equal((await w.fetch(new Request(origin+'/login',{method:'POST'}),{})).status,405);

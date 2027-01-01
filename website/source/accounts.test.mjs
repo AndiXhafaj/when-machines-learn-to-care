@@ -32,7 +32,23 @@ function ticket(r){
 const setup='/owner-setup',api='/account',manage='/admin/accounts';
 const auth={username:'Example',password:randomUUID(),action:'signup',is_admin:1,identity:'old-owner'};
 const ownerForm={username:'Private',password:randomUUID()};
-assert.equal((await call(api,'',auth)).status,403);
+// Exercise direct access on a fresh visit before any owner setup or analysis.
+db.exec('SAVEPOINT public_signup');
+for(const mode of ['signup','login']){
+ const page=await call('/'+mode);
+ assert.equal(page.status,200);
+ assert((await page.text()).includes('data-mode="'+mode+'"'));
+}
+const first=ticket(await call(api,'',auth));
+assert.equal((await call('/admin',first)).status,403);
+assert.equal((await call(manage,first,{action:'issue',id:2})).status,403);
+assert.equal((await call('/owner-setup',first)).status,403);
+assert.equal((await call('/sharing',first,{action:'list'})).status,200);
+assert.equal((await call(api,first,{action:'logout'})).status,200);
+const again=ticket(await call(api,'',{...auth,action:'login'}));
+assert.match(await (await call('/login',again)).text(),/data-mode="member"/);
+assert.equal(db.prepare('SELECT count(*) n FROM care_members WHERE is_admin=1').get().n,0);
+db.exec('ROLLBACK TO public_signup; RELEASE public_signup');
 const r=await call(setup),pair=ticket(r);
 const id=(await r.text()).match(/<code>([a-f0-9]{64})<\/code>/)[1];
 assert.equal((await call(setup,pair,ownerForm)).status,403);

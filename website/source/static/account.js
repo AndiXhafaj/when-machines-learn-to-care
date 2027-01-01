@@ -6,8 +6,8 @@ const rules='Use 3–32 letters, numbers or underscores and at least 12 password
 const screens={
  pair:['Private setup','Send only this request ID to the site owner’s original Codex conversation. After approval, return in this browser within 24 hours.'],
  owner:['Set up admin','This links your existing owner account. '+rules],
- login:['Welcome back','Log in for friends, shared results and Medaur.'],
- signup:['Create account',rules+' Already have a profile? Use a link code instead.'],
+ login:['Welcome back','Log in for friends, shared results and Medaur. No recording required.'],
+ signup:['Create account',rules+' No recording required. Already have a profile? Use your previous account or a link code.'],
  redeem:['Use a private code','Ask the owner for a code. Enter your existing username for a reset or choose one when linking. '+rules],
  change:['Hi, '+name,'Change your password below. This signs you out everywhere.']
 };
@@ -22,7 +22,7 @@ function render(next){
  $('dashboard').hidden=mode!=='admin';
  $('pair').hidden=next!=='pair';
  $('credentials').hidden=next==='pair';
- $('choices').hidden=mode!=='login';
+ $('choices').hidden=!['login','signup'].includes(mode);
  for(const b of $('choices').children)b.hidden=b.id===next;
  $('credentials').reset();
  for(const [field,show] of [['current',signed],['code',next==='redeem'],['username',!signed]]){
