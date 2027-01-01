@@ -568,3 +568,44 @@ console.log('Hosted login, guest access and signed-in view verified');
  console.log('XAI, sensor exclusions, percentage changes, missing segments and synchronized cursors passed');
 }
 await import('./accounts.test.mjs');
+
+// Exercise the actual dashboard activities with a controllable monotonic clock.
+{
+ let now=0,tick,visibility,modal,compared=false;
+ const nodes={};
+ function element(){
+   return {children:[],style:{setProperty(){}},setAttribute(k,v){this[k]=v},
+     focus(){},append(child){this.children.push(child)},replaceChildren(){this.children=[]},
+     get firstElementChild(){return this.children[0]},click(){this.onclick()},
+     querySelector(k){return nodes[k]??=element()},showModal(){},close(){this.onclose()},remove(){}};
+ }
+ const document={hidden:false,body:{append(m){modal=m}},createElement:element,
+   addEventListener(_,fn){visibility=fn},removeEventListener(){visibility=null}};
+ const {challengeFor,challengeCard,runChallenge,recordingPattern}=runInNewContext(
+   recordingJS.split('const sessionDashboard =')[0]+'\n({challengeFor,challengeCard,runChallenge,recordingPattern})',
+   {document,performance:{now:()=>now},setInterval(fn){tick=fn;return 1},clearInterval(){tick=null}});
+ assert.doesNotMatch(challengeCard(null),/startChallenge/);
+ assert(recordingJS.includes('${challengeCard(pattern)}'));
+ const demo=await (await read('/static/session-demo.json')).json();
+ assert(demo.some(r=>challengeCard(recordingPattern(r)).includes('startChallenge')));
+ for(const [label,duration] of [['Active',30],['Stress',40],['Possible risk',35],['High risk',60]]){
+   const pattern={label};
+   assert.equal(challengeFor(pattern).steps.reduce((sum,[s])=>sum+s,0),duration);
+   runChallenge(pattern,()=>{compared=true});
+   document.hidden=true;visibility();assert.equal(tick,null);
+   now+=60000;document.hidden=false;nodes['.cx-actions'].firstElementChild.click();
+   assert.equal(nodes.b.textContent,duration+'s');
+   now+=4000;tick();
+   if(label==='Stress')assert.equal(nodes.h3.textContent,'Breathe out softly');
+   now+=(duration-4)*1000;tick();
+   assert.equal(tick,null);assert.equal(nodes.h3.textContent,'Challenge complete');
+   nodes['.cx-actions'].children[2].click();assert(compared);assert.equal(visibility,null);
+ }
+ nodes['.cx-actions'].replaceChildren();
+ runChallenge({label:'Calm'},()=>{});
+ for(let i=0;i<8;i++)nodes['.cx-actions'].children.find(b=>(b.textContent===nodes.b.textContent)===(i!==0)).click();
+ assert.equal(nodes.h3.textContent,'7 of 8 correct.');
+ modal.close();
+ runChallenge({label:'Active'},()=>{});modal.close();assert.equal(tick,null);
+ console.log('All five challenges, sample selection, insufficient signal, pause, cleanup, scoring and comparison passed');
+}
