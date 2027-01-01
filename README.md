@@ -35,19 +35,25 @@ cd when-machines-learn-to-care
 
 ## Sign in on the hosted website
 
-Open **Log in** or visit [the account page](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/login). Choose **Continue to ChatGPT**, then **Continue with Google** if offered. ChatGPT Sites manages the identity and sign-out flow. The app receives sign-in status from trusted hosting headers. It has no Google password form or independent Google OAuth client.
+Visit [Log in](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/login). The existing sign-in method stays available until the owner activates the username system. After activation, sign up with a unique username (3–32 letters, digits or underscores) and a password of at least 12 characters and at most 72 UTF-8 bytes. Usernames are case-insensitive. The server stores salted bcrypt hashes, limits repeated attempts and uses a Secure, HttpOnly cookie for 12-hour sessions.
+
+**Already have a profile?** Request a private link code from the owner instead of creating another account. Select **Link an old account or reset a password** and enter the code, a username and a new password. Linking preserves the original member ID, shared results, profile and friendships. For a reset, use your existing username. Codes expire after 15 minutes and work once. Changing or resetting your password invalidates previous sessions.
 
 Guest analysis remains available. Sign-in enables access to configured AI chat and does not sync or isolate the browser's local analysis history. Use separate browser profiles on shared computers. Sign in before starting a session to avoid losing unsaved work.
 
 ## Owner dashboard and shared results
 
-The hosted [admin page](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/admin) requires the approved Sites owner identity and a separate generated password. Five failed attempts block further attempts for the rest of the ten-minute window. The dashboard locks after ten minutes. Use **Lock now** before leaving a shared computer.
+The [dashboard](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/admin) checks the owner on every request. It shows user totals, daily activity, anonymous event counts and the number of shared results. Search by username or legacy email and sort by username, signup date, last login or status. Unlinked accounts display their old email when available. After activation, the owner can suspend or re-enable members and issue link or reset codes. Verify identity privately before issuing a code. Suspension invalidates sessions and outstanding codes.
 
-Signed-in homepage and account page visits update a directory with account email and first and latest visit times. It cannot list historical visitors from before the feature launched. Guests are excluded. Select a member to see their voluntarily shared summaries. These are user-submitted measurements and may be inaccurate.
+- From History, review the measurements before sharing. Each account can share up to 100 distinct summaries. The server keeps those values until withdrawn. The dashboard only shows the count.
+- Use **Privacy & data → Manage shared results** to withdraw a summary. Clearing local history leaves server copies in place.
+- Anonymous counters record visits, demo clicks, completed analyses and upload error categories separately from member identities. Daily activity markers are pruned on signed-in visits after 30 days.
 
-- Under History, select **Review & share with owner** and check the account and measurements before confirming. Each account can share up to 100 distinct summaries. The server keeps the shared values and sharing time until withdrawn. Raw files, filenames, free text, nicknames and conversations are excluded.
-- Use **Privacy & data → Manage shared results** to withdraw a summary. Clearing local history does not delete server copies. Withdrawal cannot recall information the owner has already seen.
-- Hosting requires the D1 binding `DB`, migrations under `website/drizzle`, trusted Sites identity headers and the server secrets `CARE_OWNER_ID` (the existing approved owner pairing ID) and `CARE_ADMIN_DIGEST` (hex SHA-256 of a machine-generated random password with at least 192 bits of entropy). Never use a human-chosen password with this verifier. Rotate by provisioning a fresh random password and replacing the digest, then redeploying. Never commit the password or digest. The local dev server lacks trusted identity and production storage.
+### Activate username sign-in on an existing Sites deployment
+
+1. Back up the database. Apply the numbered migrations in `website/drizzle` in order to the existing D1 binding `DB`. Keep the original `CARE_OWNER_ID` pairing and ensure the original owner has visited the account page. This migration requires an existing paired owner.
+2. Open `/owner-setup` in the owner's browser. Approve only the request ID from that browser via the private Sites setting `CARE_BOOTSTRAP_ID` and redeploy. Never publish cookies, credentials or reset codes.
+3. In the same browser, check approval and choose private credentials. Activation switches the app to server-verified sessions and closes enrollment. Public signup cannot grant admin rights. Remove the bootstrap setting after activation. The previous dashboard password is obsolete.
 
 ## Run the website locally
 
@@ -125,7 +131,7 @@ Set `OPENAI_API_KEY` as a production secret for the Sites Worker before deployin
 
 Signed-in visitors share the owner’s quota. After confirmation, only the current question and Medaur’s instructions go to OpenAI. Recordings and conversation history stay out of the request.
 
-For another deployment, copy `website/.openai/hosting.example.json` to `website/.openai/hosting.json` and supply your Sites project ID. Keep this file out of Git. Preserve trusted Sites authentication. Never trust client-provided identity headers on an unprotected server.
+For another deployment, copy `website/.openai/hosting.example.json` to `website/.openai/hosting.json` and supply your Sites project ID. Keep this file out of Git. Keep the trusted Sites gateway in place during migration. Never trust client-provided identity headers on an unprotected server.
 
 ## Build and test
 
@@ -172,7 +178,7 @@ On the hosted site, sign in and choose **Account → Profile & friends**. Choose
 
 Messages are stored on the server without end-to-end encryption. The app restricts chat access to the two friends. Friend chat does not send anything to the AI assistant or automatically share measurements. Removing a friend deletes the conversation for both people. Under **Edit**, deleting a social profile removes its friendships, messages, and pending requests. Rotating the friend code prevents new requests with the old code.
 
-The hosted Worker requires the trusted sign-in gateway and the D1 DB binding with the numbered migrations in website/drizzle applied. Use only a gateway that strips client-supplied identity headers. The local Flask analysis app does not host friend chat.
+The hosted Worker requires the D1 DB binding with the numbered migrations in website/drizzle applied. Use only a gateway that strips client-supplied identity headers. The local Flask analysis app does not host friend chat.
 
 ## EEG and ECG research models
 
