@@ -1,4 +1,4 @@
-// The host authenticates visitors. Only the previously paired owner may unlock reports.
+// The host authenticates visitors. Only the paired account can read dashboard data.
 async function digestText(text){
   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
   return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
@@ -7,26 +7,84 @@ async function ownerAccess(id,env){
   if(!id||!env.CARE_OWNER_ID)return false;
   return (await digestText('care-groq-setup-v1/'+id)).slice(0,24)===env.CARE_OWNER_ID;
 }
+const DAY=86400000;
+const eventKinds=['demo','analysis','format','duplicate','rate','size','unreadable','engine','processing','mixed'];
+async function countEvent(db,event,day=Math.floor(Date.now()/DAY)){
+  await db.prepare(`INSERT INTO care_counters(event,started_day,total) VALUES(?,?,1)
+    ON CONFLICT(event) DO UPDATE SET total=total+1`).bind(event,day).run();
+}
+async function anonymousEvent(req,env){
+  if(req.method!=='POST'||req.headers.get('origin')!==new URL(req.url).origin||
+     req.headers.get('content-type')?.split(';')[0]!=='text/plain'||Number(req.headers.get('content-length'))>32)
+    return fail('Invalid event',400);
+  const event=await req.text();
+  if(!eventKinds.includes(event))return fail('Invalid event',400);
+  await countEvent(env.DB,event);
+  return new Response(null,{status:204,headers:{'Cache-Control':'no-store'}});
+}
 async function registerVisit(req,env){
   const id=req.headers.get('oai-authenticated-user-id');
   if(!id||!env.DB)return;
-  const now=Date.now();
-  await env.DB.prepare(`INSERT INTO care_members(identity,email,first_seen,last_seen) VALUES(?,?,?,?)
-    ON CONFLICT(identity) DO UPDATE SET email=excluded.email,last_seen=excluded.last_seen`)
-    .bind(id,(req.headers.get('oai-authenticated-user-email')||'').slice(0,254),now,now).run();
+  const now=Date.now(),day=Math.floor(now/DAY);
+  const upsert=env.DB.prepare(`INSERT INTO care_members(identity,email,first_seen,last_seen) VALUES(?,?,?,?)
+    ON CONFLICT(identity) DO UPDATE SET email=coalesce(nullif(excluded.email,''),email),
+    last_seen=max(last_seen,excluded.last_seen)`)
+    .bind(id,(req.headers.get('oai-authenticated-user-email')||'').slice(0,254),now,now);
+  const mark=env.DB.prepare('INSERT OR IGNORE INTO care_activity(day,member) SELECT ?,id FROM care_members WHERE identity=?').bind(day,id);
+  const prune=env.DB.prepare('DELETE FROM care_activity WHERE day<?').bind(day-29);
+  await env.DB.batch([upsert,mark,prune]);
 }
+const adminHeaders={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
+ 'Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"};
 async function adminRoute(req,env,path){
   const id=req.headers.get('oai-authenticated-user-id');
-  const owner=await ownerAccess(id,env);
-  if(!id)return path==='/admin'?Response.redirect(new URL('/signin-with-chatgpt?return_to=%2Fadmin',req.url),302):fail('Sign in first.',401);
-  if(path!=='/sharing'&&!owner)return fail('Owner account required.',403);
-  if(path==='/admin'&&req.method==='GET'){
-    return new Response(assets['/admin.html'][2],{headers:{
-      'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store',
-      'Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
-      'Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'
-    }});
+  if(!await ownerAccess(id,env))return new Response('Not authorized',{status:403,headers:adminHeaders});
+  if(path==='/admin'||path==='/admin/'||path==='/static/admin-ui.js'||path==='/static/admin.css'){
+    if(req.method!=='GET'&&req.method!=='HEAD')return fail('Method not allowed',405);
+    const [mime,,body]=assets[path.startsWith('/static/')?path:'/admin.html'];
+    return new Response(req.method==='HEAD'?null:body,{headers:{...adminHeaders,'Content-Type':mime}});
   }
+  if(path!=='/admin/data')return fail('Not found',404);
+  if(req.method!=='POST'||req.headers.get('origin')!==new URL(req.url).origin||
+     req.headers.get('content-type')?.split(';')[0]!=='application/json')return fail('Use the dashboard.',403);
+  if(!env.DB)return fail('Storage unavailable.',503);
+  const raw=await req.text();
+  if(raw.length>1024)return fail('Invalid filters',400);
+  let filter;
+  try{filter=JSON.parse(raw)}catch{return fail('Invalid filters',400)}
+  if(!filter||typeof filter!=='object'||Array.isArray(filter)||Object.keys(filter).some(k=>!['q','sort','dir','page'].includes(k)))return fail('Invalid filters',400);
+  const {q='',sort='last_seen',dir='desc',page=1}=filter;
+  if(typeof q!=='string'||q.length>254||!['email','first_seen','last_seen'].includes(sort)||
+     !['asc','desc'].includes(dir)||!Number.isSafeInteger(page)||page<1)return fail('Invalid filters',400);
+  const sql=(s,...args)=>env.DB.prepare(s).bind(...args);
+  const today=Math.floor(Date.now()/DAY),start=today-29,week=(today-6)*DAY,term=q.trim();
+  const totals=await sql(`SELECT count(*) AS users,min(first_seen) AS earliest,
+    count(CASE WHEN first_seen>=? THEN 1 END) AS fresh,
+    count(CASE WHEN last_seen>=? THEN 1 END) AS active,
+    count(CASE WHEN CAST(first_seen/86400000 AS INTEGER)<CAST(last_seen/86400000 AS INTEGER) THEN 1 END) AS returning_users,
+    (SELECT count(*) FROM care_shares) AS shared,
+    count(CASE WHEN instr(lower(email),lower(?))>0 THEN 1 END) AS matches FROM care_members`,week,week,term).first();
+  const pages=Math.max(1,Math.ceil(totals.matches/20)),current=Math.min(page,pages);
+  const {results:items}=await sql(`SELECT email,first_seen,last_seen FROM care_members
+    WHERE instr(lower(email),lower(?))>0 ORDER BY ${sort} ${sort==='email'?'COLLATE NOCASE':''} ${dir}, id ASC LIMIT 20 OFFSET ?`,term,(current-1)*20).all();
+  const {results:daily}=await sql(`SELECT CAST(first_seen/86400000 AS INTEGER) AS day,count(*) AS n
+    FROM care_members WHERE first_seen>=? GROUP BY 1`,start*DAY).all();
+  const {results:visits}=await sql('SELECT day,count(*) AS n FROM care_activity WHERE day>=? GROUP BY day',start).all();
+  const {results:counts}=await sql('SELECT event,total,started_day FROM care_counters').all();
+  const since=counts.length?Math.min(...counts.map(row=>row.started_day)):null;
+  const activeSince=Math.min(since??Infinity,...visits.map(row=>row.day));
+  const first=Math.min(activeSince,totals.earliest==null?Infinity:Math.floor(totals.earliest/DAY));
+  const series=Array.from({length:30},(_,i)=>{
+    const day=start+i;
+    return {day,fresh:day<first?null:daily.find(r=>r.day===day)?.n??0,
+      active:day<activeSince?null:visits.find(r=>r.day===day)?.n??0};
+  });
+  const funnel=Object.fromEntries(['visit',...eventKinds].map(key=>[key,counts.find(c=>c.event===key)?.total??0]));
+  return Response.json({totals,items,series,since,funnel:since===null?null:funnel,page:current,pages},{headers:adminHeaders});
+}
+async function sharingRoute(req,env,path){
+  const id=req.headers.get('oai-authenticated-user-id');
+  if(!id)return fail('Sign in first.',401);
   if(!env.DB)return fail('Storage unavailable.',503);
   if(req.method!=='POST'||req.headers.get('origin')!==new URL(req.url).origin||
      req.headers.get('content-type')!=='application/json')return fail('Use the site form.',403);
@@ -59,34 +117,4 @@ async function adminRoute(req,env,path){
     const list=await sql('SELECT digest,created,summary FROM care_shares WHERE member=? ORDER BY created DESC',member.id).all();
     return reply({member,items:list.results});
   }
-  if(!env.CARE_ADMIN_DIGEST)return fail('Admin access is not configured.',503);
-  if(path==='/admin/unlock'){
-    const attempt=await sql(`INSERT INTO care_unlock(owner,attempts,since) VALUES(?,1,?)
-      ON CONFLICT(owner) DO UPDATE SET
-      attempts=CASE WHEN since<? THEN 1 ELSE attempts+1 END,
-      since=CASE WHEN since<? THEN ? ELSE since END RETURNING attempts`,
-      id,now,now-600000,now-600000,now).first();
-    if(attempt.attempts>5)return fail('Too many attempts. Try again in 10 minutes.',429);
-    if(typeof body.password!=='string'||await digestText(body.password)!==env.CARE_ADMIN_DIGEST)return fail('Incorrect password.',403);
-    const token=crypto.randomUUID()+crypto.randomUUID();
-    await sql('UPDATE care_unlock SET token=?,expires=?,attempts=0 WHERE owner=?',await digestText(token),now+600000,id).run();
-    return reply({token});
-  }
-  if(!body.token||typeof body.token!=='string')return fail('Unlock required.',403);
-  const hash=await digestText(body.token);
-  const unlocked=await sql('SELECT expires FROM care_unlock WHERE owner=? AND token=? AND expires>?',id,hash,now).first();
-  if(!unlocked)return fail('Unlock again to continue.',403);
-  if(body.action==='lock'){
-    await sql('UPDATE care_unlock SET token=NULL WHERE owner=? AND token=?',id,hash).run();
-    return reply({ok:true});
-  }
-  if(body.action==='history'){
-    const rows=await sql('SELECT created,summary FROM care_shares WHERE member=? ORDER BY created DESC',Number(body.member)).all();
-    return reply({items:rows.results});
-  }
-  const offset=Number.isSafeInteger(body.offset)&&body.offset>=0?body.offset:0;
-  const totals=await env.DB.prepare('SELECT COUNT(*) AS members,(SELECT COUNT(*) FROM care_shares) AS shared FROM care_members').first();
-  const list=await sql(`SELECT id,email,first_seen,last_seen,(SELECT COUNT(*) FROM care_shares WHERE member=id) AS shares
-    FROM care_members ORDER BY id DESC LIMIT 25 OFFSET ?`,offset).all();
-  return reply({totals,items:list.results});
 }

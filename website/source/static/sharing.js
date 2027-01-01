@@ -15,13 +15,13 @@
      const summary=summaryOf({...history[index],...history[index].eeg_bands});
      if(!Object.keys(summary).length)return;
      const button=document.createElement('button');
-     button.type='button';button.className='joke-another';button.textContent='Review & share with owner';
+     button.type='button';button.className='joke-another';button.textContent='Review & share summary';
      card.append(button);
      button.onclick=async()=>{
        button.disabled=true;
        try{
          const {member}=await request({action:'list'});
-         if(!confirm('Share these readings as '+(member.email||'Account '+member.id)+' with the site owner? Only share data you have permission to disclose. A server copy stays until withdrawn in Privacy & data.\n\n'+describe(summary)))return;
+         if(!confirm('Share these readings as '+(member.email||'Account '+member.id)+' with the site? The owner dashboard counts shared results. Only share data you have permission to disclose. A server copy stays until withdrawn in Privacy & data.\n\n'+describe(summary)))return;
          await request({action:'share',member:member.id,consent:true,summary});
          alert('Shared. You can withdraw the server copy in Privacy & data.');
        }catch(e){alert(e.message)}
@@ -41,7 +41,7 @@
      values.textContent=describe(JSON.parse(item.summary));
      const remove=document.createElement('button');remove.textContent='Withdraw result';
      remove.onclick=async()=>{
-       if(!confirm('Remove this result from the owner dashboard? This cannot recall copies already seen.'))return;
+       if(!confirm('Remove this result from the server? This cannot recall copies already seen.'))return;
        try{render(await request({action:'remove',key:item.digest}))}catch(e){alert(e.message)}
      };
      row.append(title,values,remove);list.append(row);

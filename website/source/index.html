@@ -1210,8 +1210,12 @@
       <p>This research demo cannot diagnose illness or determine mental state. Motion and sensor contact can change readings.</p>
       <a href="/static/mesh-license.txt">MakeHuman model credits</a>
     </details>
+    <section><strong>Site activity</strong>
+      <p>The owner sees signed-in emails and first and latest visits to the home or account page. We use your account ID to count one active visit per UTC day. We keep daily markers for 30 days and prune older ones on the next signed-in visit. First and latest visits stay in the account directory.</p>
+      <p>Separate anonymous totals count homepage loads, demo clicks, successful analysis runs and upload issues by category. Counters contain no account information, filenames, readings, error text, messages, AI prompts or passwords. They count events, not individual visitors. Normal hosting requests still reach the site host.</p>
+    </section>
     <section><strong>Account &amp; shared results</strong>
-      <p>The site owner can see your signed-in account email and first and latest visits. Analysis history stays local unless you share a summary from History. Shared readings are linked to your account and stored on the server until withdrawn.</p>
+      <p>Local analysis history stays in this browser. Summaries you explicitly share from History are stored on the server with your account until withdrawn. The owner dashboard shows the total number of shared results only.</p>
       <p>Profile &amp; friends is optional. Requests show your nickname and photo. Accepted friends can message you. The server stores profiles and messages separately from Medaur. Removing a friend deletes that chat for both people. Delete your social profile under Account → Profile &amp; friends → Edit.</p>
       <p>Deleting local data or signing out does not remove shared results. Withdraw them here separately.</p>
       <button id="manageShares" type="button">Manage shared results</button>
@@ -1764,7 +1768,7 @@
 </div>
 
 <script src="/static/insights.js"></script>
-<script src="/static/summary.js"></script><script src="/static/compare.js"></script><script src="/static/privacy.js"></script><script src="/static/local.js"></script>
+<script src="/static/summary.js"></script><script src="/static/compare.js"></script><script src="/static/privacy.js"></script><script src="/static/local.js"></script><script src="/static/events.js"></script>
 <script src="/static/dashboard.js"></script>
 <script>
 // ═══ UTILS ════════════════════════════════════════════════
@@ -1929,11 +1933,16 @@ function removeFile(idx) {
 
 function addFiles(newFiles) {
   let skipped=false;
+  const rejected=new Set();
   for (const f of newFiles) {
     if (f.name.toLowerCase().endsWith('.txt') && !selectedFiles.find(x=>x.name===f.name)) {
       selectedFiles.push(f);
-    }else skipped=true;
+    }else{
+      skipped=true;
+      rejected.add(f.name.toLowerCase().endsWith('.txt')?'duplicate':'format');
+    }
   }
+  rejected.forEach(countAction);
   window.bitImport?.alertUser(skipped?'Skipped duplicate names or unsupported files. Use a unique BITalino .txt name.':'');
   updateFileList();
 }
@@ -2941,6 +2950,7 @@ uploadBtn.addEventListener('click', async()=>{
   if(!selectedFiles.length) return;
   const demoBatch = selectedFiles.every(file=>demoRecordings.has(file));
   if(!demoBatch && selectedFiles.some(file=>demoRecordings.has(file))){
+    countAction('mixed');
     window.bitImport.alertUser('Remove the sample files before analyzing your own recordings.');
     return;
   }
@@ -2953,6 +2963,7 @@ uploadBtn.addEventListener('click', async()=>{
   }
   const rate=document.getElementById('biRate');
   if(!document.getElementById('biRaw').hidden&&!rate.value){
+    countAction('rate');
     window.bitImport.alertUser('Choose the original sampling rate for the rows without a header.');
     rate.focus();
     return;
@@ -2979,7 +2990,7 @@ uploadBtn.addEventListener('click', async()=>{
   if(activity) form.append('activity',activity);
 
   try{
-    const res=await localAPI('/upload',{method:'POST',body:form});
+    const res=await analyzeUpload(form,demoBatch);
     const data=await res.json();
     if(!data.ok){
       document.getElementById('feedback').innerHTML=`<div class="fb error">⚠ ${esc(data.error||'Unknown error')}</div>`;

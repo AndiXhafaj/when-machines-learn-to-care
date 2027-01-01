@@ -1,74 +1,133 @@
-(()=>{
- const $=id=>document.getElementById(id);
- let token='',offset=0,timer,sequence=0;
- const labels={alpha:'EEG alpha (%)',beta:'EEG beta (%)',theta:'EEG theta (%)',delta:'EEG delta (%)',gamma:'EEG gamma (%)',heart_rate:'Heart rate (bpm)',rmssd:'RMSSD (ms)',sdnn:'SDNN (ms)',mean_eda:'Mean EDA (counts)',scr_per_min:'Skin responses/min',recording_duration_seconds:'Duration (s)',ecg_score:'ECG score',eda_score:'EDA score'};
- const time=value=>new Date(value).toLocaleString();
- async function send(action,params={}){
-   const response=await fetch(action==='unlock'?'/admin/unlock':'/admin/data',{
-     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,token,...params})
+'use strict';
+const el=id=>document.getElementById(id);
+const node=(tag,value)=>{const e=document.createElement(tag);e.textContent=value;return e};
+const number=n=>n==null?'Unavailable':n.toLocaleString();
+const dayLabel=day=>new Date(day*86400000).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const state={page:1,sort:'last_seen',dir:'desc',q:''};
+const headings={email:'Email',first_seen:'First visit',last_seen:'Latest visit'};
+const issues={format:'Unsupported file',duplicate:'Duplicate name',rate:'Missing sample rate',size:'Size limit',unreadable:'Unreadable recording',engine:'Analysis engine',processing:'Processing error',mixed:'Sample mixed with upload'};
+const sorts=document.querySelectorAll('[data-sort]');
+let rows=[],generation=0;
+function row(parent,values){
+ const tr=document.createElement('tr');
+ for(const v of values){const td=document.createElement('td');td.append(v);tr.append(td)}
+ parent.append(tr);
+}
+function timestamp(ms){
+ const date=new Date(ms),time=node('time',dayLabel(Math.floor(ms/86400000))+' '+date.getUTCFullYear());
+ time.dateTime=date.toISOString();
+ time.append(node('span',' '+time.dateTime.slice(11,16)));
+ return time;
+}
+function inspect(){
+ if(!rows.length)return;
+ const i=Number(el('day').value),r=rows[i];
+ el('reading').textContent=dayLabel(r.day)+'  ·  New '+number(r.fresh)+'  ·  Active '+number(r.active);
+ el('day').setAttribute('aria-valuetext',el('reading').textContent);
+ el('cursor').setAttribute('x',40+i*20);
+}
+function plot(){
+ const max=Math.max(1,...rows.flatMap(r=>[r.fresh||0,r.active||0]));
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ const compact=el('graph').clientWidth<480;
+ svg.setAttribute('viewBox','0 0 650 200');svg.setAttribute('preserveAspectRatio','none');
+ svg.setAttribute('aria-hidden','true');
+ function add(tag,attrs,label){
+   const n=document.createElementNS(svg.namespaceURI,tag);
+   for(const [key,v] of Object.entries(attrs))n.setAttribute(key,v);
+   if(label!==undefined)n.textContent=label;
+   svg.append(n);
+ }
+ add('rect',{id:'cursor',y:3,width:20,height:171,fill:'#25445a',rx:4});
+ for(const value of new Set([0,Math.floor(max/2),max])){
+   const y=170-154*value/max;
+   add('line',{x1:40,x2:640,y1:y,y2:y,stroke:'#355067'});
+   add('text',{x:0,y:y+4},value);
+ }
+ rows.forEach((r,i)=>{
+   const x=40+i*20;
+   [r.fresh,r.active].forEach((value,j)=>{
+     const h=value==null?4:154*value/max;
+     add('rect',{x:x+2+j*8,y:170-h,width:7,height:h,rx:2,fill:value==null?'#597082':j?'#78b6ff':'#57ead1'});
    });
-   const data=await response.json();
-   if(!response.ok)throw Error(data.error||'Request failed.');
-   return data;
- }
- function lock(){
-   ++sequence;clearTimeout(timer);
-   if(token)send('lock').catch(()=>{});
-   token='';offset=0;
-   $('detail').close();
-   for(const id of ['records','people','counts','who','message','page'])$(id).replaceChildren();
-   $('pass').value='';$('gate').hidden=false;$('directory').hidden=$('lock').hidden=true;
- }
- function add(parent,tag,text){
-   const n=document.createElement(tag);n.textContent=text;parent.append(n);return n;
- }
- async function load(action,params){
-   const current=++sequence;
-   $('message').textContent='Loading…';
-   try{
-     const data=await send(action,params);
-     if(current!==sequence)return;
-     $('message').textContent='';
-     return data;
-   }catch(e){if(current===sequence){lock();$('message').textContent=e.message}}
- }
- async function list(){
-   const data=await load('list',{offset});
-   if(!data)return;
-   $('directory').hidden=$('lock').hidden=false;
-   $('gate').hidden=true;
-   $('counts').textContent=data.totals.members+' accounts   ·   '+data.totals.shared+' shared results';
-   $('people').replaceChildren();
-   for(const user of data.items){
-     const label=user.email||'Account '+user.id;
-     const row=add($('people'),'button',label);
-     add(row,'span','First visit '+time(user.first_seen)+' · Last visit '+time(user.last_seen));
-     add(row,'b',user.shares+' shared ›');
-     row.onclick=async()=>{
-       const records=await load('history',{member:user.id});
-       if(!records)return;
-       $('who').textContent=label;$('records').replaceChildren();
-       if(!records.items.length)add($('records'),'p','No results shared.');
-       for(const item of records.items){
-         const box=add($('records'),'article','Shared '+time(item.created));
-         for(const [key,value] of Object.entries(JSON.parse(item.summary)))add(box,'span',labels[key]+' · '+value);
-       }
-       $('detail').showModal();
-     };
-   }
-   $('prev').disabled=offset===0;$('next').disabled=offset+25>=data.totals.members;
-   $('page').textContent='Page '+(offset/25+1);
- }
- $('gate').onsubmit=async e=>{
-   e.preventDefault();
-   const password=$('pass').value;$('pass').value='';
-   const data=await load('unlock',{password});
-   if(data){token=data.token;timer=setTimeout(lock,600000);list()}
+   if([0,7,14,21,29].includes(i))add('text',{x:x+10,y:194,'text-anchor':i===29?'end':'middle'},dayLabel(r.day));
+ });
+ svg.onclick=e=>{
+   const rect=svg.getBoundingClientRect();
+   el('day').value=Math.floor(((e.clientX-rect.left)/rect.width*650-40)/20);inspect();
  };
- $('prev').onclick=()=>{offset-=25;list()};
- $('next').onclick=()=>{offset+=25;list()};
- $('closeDetail').onclick=()=>$('detail').close();
- $('detail').onclose=()=>{$('records').replaceChildren();$('who').textContent=''};
- $('lock').onclick=lock;
- window.addEventListener('pagehide',lock);
-})();
+ el('graph').replaceChildren(svg);
+ el('graph').classList.toggle('compact',compact);
+ inspect();
+}
+function render(data){
+ const {totals:t,funnel:f,since}=data;
+ rows=data.series;
+ el('cards').replaceChildren();
+ for(const [label,n] of [['Total users',t.users],['New · 7 days',t.fresh],['Active · 7 days',t.active],['Returning · All time',t.returning_users],['Shared results',t.shared]]){
+   const card=node('article',label);card.append(node('b',number(n)));el('cards').append(card);
+ }
+ el('daily').replaceChildren();
+ for(const r of [...rows].reverse())row(el('daily'),[dayLabel(r.day),number(r.fresh),number(r.active)]);
+ el('coverage').textContent=(t.users?'':'No signed-in users yet. ')+
+   (rows.some(r=>r.active===null||r.fresh===null)?'Gray marks mean unavailable. Daily activity starts with tracking and its first day may be partial. New counts use recorded first visits. ':'')+
+   'Today is in progress. Shared results exclude withdrawals.';
+ plot();
+ el('since').textContent=since==null?'Tracking has not started yet.':'Since '+new Date(since*86400000).toISOString().slice(0,10)+' UTC · First day may be partial.';
+ el('funnel').replaceChildren();el('breakdown').replaceChildren();el('errors').hidden=!f;
+ if(f){
+   const failures=Object.keys(issues).reduce((sum,key)=>sum+f[key],0);
+   const steps=[['Visits · Homepage loads',f.visit],['Demo clicks',f.demo],['Successful analyses',f.analysis],['Failed uploads & issues',failures]];
+   for(const [name,value] of steps){
+     const line=node('div',name);line.className='row';line.append(node('b',number(value)));
+     const bar=document.createElement('meter');bar.max=Math.max(1,...steps.map(s=>s[1]));bar.value=value;bar.setAttribute('aria-label',name);
+     el('funnel').append(line,bar);
+   }
+   for(const [key,name] of Object.entries(issues)){
+     const line=node('div',name);line.className='row';line.append(node('b',number(f[key])));el('breakdown').append(line);
+   }
+ }
+ state.page=data.page;
+ el('people').replaceChildren();
+ for(const item of data.items)row(el('people'),[item.email||'Email unavailable',timestamp(item.first_seen),timestamp(item.last_seen)]);
+ el('empty').textContent=data.items.length?'':t.users?'No matching emails. Try a shorter search.':'No signed-in users yet.';
+ el('matches').textContent=number(t.matches)+' of '+number(t.users)+' users · UTC';
+ el('page').textContent=data.page+' / '+data.pages;
+ el('prev').disabled=data.page===1;el('next').disabled=data.page===data.pages;
+ for(const b of sorts){
+   const key=b.dataset.sort,selected=key===state.sort;
+   b.textContent=headings[key]+(selected?(state.dir==='asc'?' ↑':' ↓'):'');
+   if(selected)b.parentElement.setAttribute('aria-sort',state.dir==='asc'?'ascending':'descending');
+   else b.parentElement.removeAttribute('aria-sort');
+ }
+}
+async function load(){
+ const version=++generation,msg=el('message');
+ msg.setAttribute('role','status');msg.textContent='Loading site activity…';
+ el('report').setAttribute('aria-busy','true');
+ try{
+   const res=await fetch('/admin/data',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)});
+   if(version!==generation)return;
+   if(!res.ok)throw new Error(res.status===403?'Not authorized':'Could not load activity. Select Refresh to retry.');
+   const data=await res.json();
+   if(version!==generation)return;
+   el('report').hidden=false;render(data);
+   msg.textContent='Updated '+new Date().toISOString().slice(11,19)+' UTC';
+ }catch(e){
+   if(version!==generation)return;
+   rows=[];el('report').hidden=true;el('people').replaceChildren();
+   msg.setAttribute('role','alert');msg.textContent=e.message==='Not authorized'?e.message:'Could not load activity. Select Refresh to retry.';
+ }finally{if(version===generation)el('report').removeAttribute('aria-busy')}
+}
+el('day').oninput=inspect;
+el('refresh').onclick=load;
+el('prev').onclick=()=>{state.page=Math.max(1,state.page-1);load()};
+el('next').onclick=()=>{state.page++;load()};
+el('search').onsubmit=e=>{e.preventDefault();state.q=el('query').value.trim();state.page=1;load()};
+for(const b of sorts)b.onclick=()=>{
+ state.dir=state.sort===b.dataset.sort&&state.dir==='asc'?'desc':'asc';
+ state.sort=b.dataset.sort;state.page=1;load();
+};
+window.addEventListener('pagehide',()=>{generation++;el('report').hidden=true;el('people').replaceChildren()});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+load();

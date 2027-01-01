@@ -1,14 +1,30 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Owner dashboard · Medaur</title><link rel="stylesheet" href="/static/admin.css"><script src="/static/admin-ui.js" defer></script></head>
-<body><main><header><a href="/">← Home</a><button id="lock" hidden>Lock now</button></header>
-<small>MEDAUR · OWNER ACCESS</small><h1>Admin dashboard</h1>
-<form id="gate" method="post" action="/admin/unlock">
-<label for="pass">Admin password</label><input required type="password" maxlength="128" id="pass" autocomplete="current-password"><button>Unlock for 10 minutes</button>
-</form>
-<p id="message" role="status"></p>
-<section hidden id="directory"><div id="counts"></div>
-<h2>Signed-in users</h2><p>Visits since the directory launched. Select an account to see the results they chose to share.</p>
-<div id="people"></div><nav><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></nav>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Admin dashboard · When Machines Learn to Care</title>
+<link rel="stylesheet" href="/static/admin.css"><script src="/static/admin-ui.js" defer></script></head>
+<body>
+<header><div class="wrap row"><a href="/"><img src="/static/care-logo.png" alt="" width="38" height="38">When Machines Learn to Care</a><span class="badge">Owner only</span></div></header>
+<main class="wrap">
+<div class="row heading"><div><small>ADMIN DASHBOARD</small><h1>Site activity</h1></div><button id="refresh">↻ Refresh</button></div>
+<p id="message" role="status">Loading site activity…</p>
+<div id="report" hidden>
+<div id="cards"></div>
+<p>Users are signed-in accounts visiting the home or account page. Seven days includes today. Returning users visited on two or more UTC dates.</p>
+<div class="grid">
+<section><div class="row"><h2>Daily users</h2><small>30 DAYS · UTC</small></div>
+<div class="legend"><span>New</span><span>Active</span></div>
+<div id="graph"></div>
+<input type="range" id="day" aria-label="Inspect daily user counts" min="0" max="29" value="29">
+<output id="reading" for="day"></output>
+<p id="coverage"></p>
+<details><summary>Daily counts</summary><table><thead><tr><th>Date</th><th>New</th><th>Active</th></tr></thead><tbody id="daily"></tbody></table></details>
 </section>
-<dialog id="detail"><button id="closeDetail">Close</button><h2 id="who"></h2><div id="records"></div></dialog>
-</main></body></html>
+<section><div class="row"><h2>Activity funnel</h2><small>ANONYMOUS</small></div><p id="since"></p>
+<div id="funnel"></div><details id="errors"><summary>Upload issues by type</summary><div id="breakdown"></div></details>
+<p>Counts are independent. One visit can include several actions. Browser blockers can affect counts. Demo clicks include instant and sample buttons. Successful runs exclude built-in samples. A partially successful batch can also report an issue.</p>
+</section></div>
+<section class="directory"><div class="row"><h2>Users</h2><form id="search"><input id="query" type="search" placeholder="Search by email" aria-label="Search by email" maxlength="254" autocomplete="off"><button>Search</button></form></div>
+<table><thead><tr><th><button data-sort="email">Email</button></th><th><button data-sort="first_seen">First visit</button></th><th><button data-sort="last_seen">Latest visit</button></th></tr></thead><tbody id="people"></tbody></table>
+<p id="empty"></p><div class="row"><span id="matches"></span><nav aria-label="User pages"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></nav></div></section>
+</div></main></body></html>

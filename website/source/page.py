@@ -121,5 +121,17 @@ s=s.replace('</head>','<link rel="stylesheet" href="/static/privacy.css"></head>
 s=s.replace('<script src="/static/local.js">','<script src="/static/summary.js"></script><script src="/static/compare.js"></script><script src="/static/privacy.js"></script><script src="/static/local.js">')
 s=s.replace('    renderHistory(data.history, person);',"""    renderHistory(data.history, person);
     if(data.history?.length)enableReportSharing(el('historySection'),data.history);""")
+s=s.replace('<script src="/static/local.js"></script>','<script src="/static/local.js"></script><script src="/static/events.js"></script>')
+s=s.replace("const res=await localAPI('/upload',{method:'POST',body:form});","const res=await analyzeUpload(form,demoBatch);")
+s=s.replace("  let skipped=false;\n  for (const f of newFiles)", "  let skipped=false;\n  const rejected=new Set();\n  for (const f of newFiles)")
+s=s.replace("    }else skipped=true;\n  }\n  window.bitImport", """    }else{
+      skipped=true;
+      rejected.add(f.name.toLowerCase().endsWith('.txt')?'duplicate':'format');
+    }
+  }
+  rejected.forEach(countAction);
+  window.bitImport""")
+s=s.replace("    window.bitImport.alertUser('Choose the original sampling rate", "    countAction('rate');\n    window.bitImport.alertUser('Choose the original sampling rate")
+s=s.replace("    window.bitImport.alertUser('Remove the sample files", "    countAction('mixed');\n    window.bitImport.alertUser('Remove the sample files")
 assert '{{' not in s and '{%' not in s
 Path('source/index.html').write_text(s)

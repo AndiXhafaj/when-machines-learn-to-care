@@ -213,9 +213,9 @@ console.log('Hosted login, guest access and signed-in view verified');
  const hash=value=>createHash('sha256').update(value).digest('hex');
  const database=new DatabaseSync(':memory:');
  database.exec(readFileSync('drizzle/0001_admin.sql','utf8'));
- const password=randomUUID();
- const env={CARE_OWNER_ID:hash('care-groq-setup-v1/owner').slice(0,24),CARE_ADMIN_DIGEST:hash(password),
-   DB:{prepare(sql){
+ database.exec(readFileSync('drizzle/0003_activity.sql','utf8'));
+ const env={CARE_OWNER_ID:hash('care-groq-setup-v1/owner').slice(0,24),
+   DB:{batch:async statements=>Promise.all(statements.map(s=>s.run())),prepare(sql){
      const stmt=database.prepare(sql);
      function bound(...args){return {bind:bound,first:()=>stmt.get(...args),all:()=>({results:stmt.all(...args)}),run:()=>({meta:stmt.run(...args)})}}
      return bound();
@@ -223,37 +223,105 @@ console.log('Hosted login, guest access and signed-in view verified');
  const call=(path,user,data,from=origin)=>w.fetch(new Request(origin+path,{
    method:data?'POST':'GET',headers:{origin:from,'content-type':'application/json',...(user?{'oai-authenticated-user-id':user,'oai-authenticated-user-email':user+'@example.invalid'}:{})},
    body:data?JSON.stringify(data):undefined}),env);
- assert.equal((await call('/admin')).status,302);
+ for(const who of [undefined,'visitor'])for(const path of ['/admin','/admin/','/admin/data','/admin/unlock','/admin.html','/static/admin-ui.js','/static/admin.css']){
+   for(const data of [null,{}]){
+     const denied=await call(path,who,data);
+     assert.equal(denied.status,403);
+     assert.equal(await denied.text(),'Not authorized');
+     assert.match(denied.headers.get('cache-control'),/no-store/);
+   }
+ }
  assert.equal((await call('/admin.html','owner')).status,404);
- assert.equal((await call('/admin','visitor')).status,403);
- assert.equal((await call('/admin','owner')).status,200);
- for(const user of ['one','two','one'])await call('/',user);
- assert.equal((await call('/admin/unlock','one',{password})).status,403);
- assert.equal((await call('/admin/unlock','owner',{password},'https://other.invalid')).status,403);
- assert.equal((await call('/admin/unlock','owner',{password:'wrong'})).status,403);
- const {token}=await (await call('/admin/unlock','owner',{password})).json();
- assert(token);
+ assert.equal((await call('/admin/unlock','owner',{})).status,404);
+ assert.equal((await call('/admin/data','owner',{},'https://other.invalid')).status,403);
+ for(const path of ['/admin','/static/admin-ui.js','/static/admin.css']){
+   const response=await call(path,'owner');
+   assert.equal(response.status,200);
+   assert(!/password|unlock/i.test(await response.text()));
+ }
+ const load=async(filter={})=>{
+   const res=await call('/admin/data','owner',filter);
+   assert.equal(res.status,200);return res.json();
+ };
+ const empty=await load();
+ assert.equal(empty.totals.users,0);assert.equal(empty.funnel,null);
+ assert.equal(empty.series.length,30);
+ assert(empty.series.every(x=>x.active===null&&x.fresh===null));
+ for(const user of ['one','two','one',undefined])await call('/',user);
  const report={action:'share',summary:{heart_rate:73,alpha:24,file_name:'omit',message:'omit'},member:1};
  assert.equal((await call('/sharing','one',report)).status,400);
  report.consent=true;
  const shared=await (await call('/sharing','one',report)).json();
  assert.equal(shared.items.length,1);
+ assert.deepEqual(JSON.parse(shared.items[0].summary),{heart_rate:73,alpha:24});
  assert.equal((await call('/sharing','two',report)).status,400);
  const remove={action:'remove',key:shared.items[0].digest};
  await call('/sharing','two',remove);
- assert.equal((await call('/admin/data','two',{token})).status,403);
- const result=await (await call('/admin/data','owner',{token})).json();
- assert.deepEqual(result.totals,{members:2,shared:1});
- assert.equal(result.items.find(r=>r.id===1).shares,1);
- const history=await (await call('/admin/data','owner',{action:'history',member:1,token})).json();
- assert.deepEqual(JSON.parse(history.items[0].summary),{heart_rate:73,alpha:24});
+ const result=await load();
+ assert.equal(result.totals.users,2);assert.equal(result.totals.shared,1);
+ assert.equal(result.series.at(-1).active,2);assert.equal(result.series.at(-1).fresh,2);
+ assert.equal(result.series.at(-2).active,null);assert.equal(result.funnel.visit,4);
+ assert.deepEqual(Object.keys(result.items[0]),['email','first_seen','last_seen']);
+ assert(!JSON.stringify(result).includes('heart_rate'));
+ for(const invalid of [{action:'history',member:1},{sort:'invalid'},{dir:'other'},{page:-1}]){
+   assert.equal((await call('/admin/data','owner',invalid)).status,400);
+ }
  assert.equal((await (await call('/sharing','one',remove)).json()).items.length,0);
- await call('/admin/data','owner',{action:'lock',token});
- assert.equal((await call('/admin/data','owner',{token})).status,403);
- for(let i=0;i<5;i++)await call('/admin/unlock','owner',{password:'wrong'});
- assert.equal((await call('/admin/unlock','owner',{password})).status,429);
+ assert.equal((await load()).totals.shared,0);
+ const day=86400000,midnight=Math.floor(Date.now()/day)*day;
+ const insert=database.prepare('INSERT INTO care_members(identity,email,first_seen,last_seen) VALUES(?,?,?,?)');
+ for(let i=0;i<22;i++)insert.run('id'+i,'person'+i+'@example.invalid',midnight-8*day,midnight-7*day);
+ insert.run('edge','edge@example.invalid',midnight-6*day,midnight-6*day);
+ const old=await load({sort:'first_seen',dir:'asc'});
+ assert.equal(old.totals.returning_users,22);assert.equal(old.totals.active,3);assert.equal(old.totals.fresh,3);
+ assert.equal(old.items.length,20);assert.equal(old.pages,2);
+ assert.equal((await load({page:2})).items.length,5);
+ assert.equal((await load({q:'PERSON'})).totals.matches,22);
+ assert.equal((await load({q:'%'})).totals.matches,0);
+ assert.equal((await load({sort:'email',dir:'asc'})).items[0].email,'edge@example.invalid');
+ const send=(body,from=origin)=>w.fetch(new Request(origin+'/events',{method:'POST',headers:{origin:from,'content-type':'text/plain'},body}),env);
+ for(const event of ['analysis','demo','demo','unreadable'])assert.equal((await send(event)).status,204);
+ for(const event of ['visit','unexpected',JSON.stringify({email:'omit'})])assert.equal((await send(event)).status,400);
+ assert.equal((await send('demo','https://other.invalid')).status,400);
+ const counts=(await load()).funnel;
+ assert.equal(counts.demo,2);assert.equal(counts.analysis,1);assert.equal(counts.unreadable,1);
+ assert.deepEqual(database.prepare('PRAGMA table_info(care_counters)').all().map(r=>r.name),['event','started_day','total']);
+ const posts=[];
+ const track=runInNewContext(await (await read('/static/events.js')).text()+'\nanalyzeUpload',{
+   document:{addEventListener(){}},fetch:async(url,opts)=>posts.push(opts),
+   localAPI:async()=>Response.json({ok:true,skipped:[{file:'private',error:'details'}]})
+ });
+ await track({},false);await track({},true);
+ assert.deepEqual(posts.map(p=>p.body),['analysis','unreadable']);
+ assert(posts.every(p=>p.credentials==='omit'&&p.referrerPolicy==='no-referrer'));
+ // Exercise the dashboard with actual worker responses and a minimal DOM.
+ const nodes=new Map();
+ function element(){
+   return {children:[],value:'29',clientWidth:320,classList:{toggle(){}},
+    setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},
+    append(...xs){this.children.push(...xs)},replaceChildren(...xs){this.children=xs}};
+ }
+ function get(k){if(!nodes.has(k))nodes.set(k,element());return nodes.get(k)}
+ const ui=await (await call('/static/admin-ui.js','owner')).text();
+ let who='owner';
+ const ready=runInNewContext(ui,{
+   document:{getElementById:get,querySelectorAll:()=>[],createElement:element,createElementNS:element},
+   window:{addEventListener(){}},fetch:(url,opts)=>call(url,who,JSON.parse(opts.body))
+ });
+ await ready;
+ assert.equal(get('report').hidden,false);
+ assert.equal(get('cards').children.length,5);
+ assert.equal(get('people').children.length,20);
+ assert.equal(get('daily').children.length,30);
+ assert.equal(get('funnel').children.length,8);
+ assert.equal(get('graph').children.length,1);
+ who='other';
+ await get('refresh').onclick();
+ assert.equal(get('report').hidden,true);
+ assert.equal(get('message').textContent,'Not authorized');
  database.close();
- console.log('Owner checks, lockout, sharing consent, data minimization and withdrawal verified');
+ console.log('Owner-only admin, daily counts, dates, search, paging, sharing and anonymous events passed');
+
 }
 
 {

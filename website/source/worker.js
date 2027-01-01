@@ -53,8 +53,10 @@ export default {
     try{
       if(path==='/api/friends')return await friendsAPI(request,env);
       if(path==='/friends'&&!request.headers.get('oai-authenticated-user-id'))return Response.redirect(new URL('/login',request.url),302);
-      if(['/admin','/admin/unlock','/admin/data','/sharing'].includes(path))return await adminRoute(request,env,path);
-      if(path==='/admin.html')return fail('Not found.',404);
+      if(path==='/admin'||path.startsWith('/admin/')||path==='/admin.html'||path==='/static/admin-ui.js'||path==='/static/admin.css')return await adminRoute(request,env,path);
+      if(path==='/sharing')return await sharingRoute(request,env,path);
+      if(path==='/events')return await anonymousEvent(request,env);
+
       if(path==='/setup'&&request.method==='GET')return Response.redirect(new URL('/',request.url),302);
       if(path==='/chat'||path==='/chat/status')return await chat(request,env,path);
     }catch{return fail('Secure configuration unavailable. Please try again.',503)}
@@ -62,6 +64,7 @@ export default {
     const route=path==='/friends'?'/static/friends.html':path==='/'?'/index.html':path==='/login'?'/login.html':path;
     if(route==='/login.html'||route==='/index.html'){
       const signedIn=!!request.headers.get('oai-authenticated-user-id');
+      if(route==='/index.html'&&request.method==='GET'&&env.DB)await countEvent(env.DB,'visit').catch(()=>{});
       if(signedIn&&request.method==='GET')await registerVisit(request,env).catch(()=>{});
       const owner=route==='/login.html'&&await ownerAccess(request.headers.get('oai-authenticated-user-id'),env);
       const html=assets[route][2]
