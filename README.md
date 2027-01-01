@@ -180,6 +180,8 @@ Open a recording’s results and choose **Start challenge** under the signal lab
 | Possible risk | Notice sights, sounds and textures for 35 seconds |
 | High risk | Take a quiet seated minute if you feel well |
 
+Choose **Play music** in a timed activity to load the optional YouTube player. Pause, completion and closing the activity stop the embedded track. Select Play music again after resuming. If playback is blocked, the direct YouTube link opens separately and its playback is independent.
+
 Timed activities pause when the tab is hidden. Choose **Resume** to continue or **Close** to stop. The challenge runs locally without saving a score or measuring a health change. For a comparison, record a second sample separately and open **Compare recordings** with both samples available. These labels describe signal patterns and cannot assess medical risk.
 
 ### Recording card demo labels
