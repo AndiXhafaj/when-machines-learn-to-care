@@ -13,10 +13,19 @@ function row(parent,values){
  for(const v of values){const td=document.createElement('td');td.append(v);tr.append(td)}
  parent.append(tr);
 }
+// Exact instants follow the device clock. Day-only analytics stay in their original UTC buckets.
+function localClock(locale,timeZone){
+ const format=options=>new Intl.DateTimeFormat(locale,{timeZone,...options});
+ const day=format({day:'numeric',month:'short',year:'numeric'});
+ const short=format({hour:'numeric',minute:'2-digit'});
+ const full=format({hour:'numeric',minute:'2-digit',second:'2-digit'});
+ return {day:day.format,short:short.format,full:full.format};
+}
+const clock=localClock();
 function timestamp(ms){
- const date=new Date(ms),time=node('time',dayLabel(Math.floor(ms/86400000))+' '+date.getUTCFullYear());
- time.dateTime=date.toISOString();
- time.append(node('span',' '+time.dateTime.slice(11,16)));
+ const time=node('time',clock.day(ms));
+ time.dateTime=new Date(ms).toISOString();
+ time.append(node('span',' '+clock.short(ms)));
  return time;
 }
 function inspect(){
@@ -105,7 +114,7 @@ function render(data){
    row(el('people'),[label,item.signup?timestamp(item.signup):'—',item.last_login?timestamp(item.last_login):'—',item.status,actions]);
  }
  el('empty').textContent=data.items.length?'':t.users?'No matching accounts. Try a shorter search.':'No signed-in users yet.';
- el('matches').textContent=number(t.matches)+' of '+number(t.users)+' users · UTC';
+ el('matches').textContent=number(t.matches)+' of '+number(t.users)+' users · Local time';
  el('page').textContent=data.page+' / '+data.pages;
  el('prev').disabled=data.page===1;el('next').disabled=data.page===data.pages;
  for(const b of sorts){
@@ -155,7 +164,7 @@ async function load(background=false){
    if(version!==generation)return;
    el('report').hidden=false;render(data);
    denied=false;
-   lastUpdate='Updated '+new Date().toISOString().slice(11,19)+' UTC';
+   lastUpdate='Updated '+clock.full(Date.now())+' local time';
    msg.setAttribute('role','status');
    msg.textContent=lastUpdate+' · Auto-refresh every 30s';
  }catch(e){
