@@ -544,3 +544,4 @@ console.log('Hosted login, guest access and signed-in view verified');
  assert(!tools.compare(a,report(b.dashboard.windows,['ECG'])).html.includes('<svg'));
  console.log('XAI, sensor exclusions, percentage changes, missing segments and synchronized cursors passed');
 }
+await import('./accounts.test.mjs');
