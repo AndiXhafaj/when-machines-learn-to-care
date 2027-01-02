@@ -652,6 +652,31 @@ await import('./accounts.test.mjs');
  assert.equal(asked,0);assert(!node('appInstall').hidden);
  await node('appInstall').onclick();assert.equal(asked,1);assert(!panel.open);
  handlers.appinstalled();assert(node('getApp').hidden);
+ function phone(userAgent,standalone=false){
+   panel.open=false;
+   runInNewContext(mobile,{
+     document:{getElementById:node},location:{hostname:'localhost'},
+     navigator:{userAgent,standalone},
+     window:{addEventListener:(name,fn)=>handlers[name]=fn},
+     matchMedia:()=>({matches:false})
+   });
+ }
+ phone('iPhone');
+ await node('getApp').onclick();
+ assert(panel.open&&!node('iosSteps').hidden&&node('androidSteps').hidden);
+ phone('Android');
+ handlers.beforeinstallprompt({preventDefault(){},prompt:async()=>asked++,userChoice:Promise.resolve({outcome:'dismissed'})});
+ assert.equal(asked,1);
+ await node('getApp').onclick();
+ assert.equal(asked,2);
+ assert(panel.open&&node('iosSteps').hidden&&!node('androidSteps').hidden);
+ assert.match(node('appStatus').textContent,/cancelled/);
+ await node('getApp').onclick();assert.equal(asked,2);
+ handlers.beforeinstallprompt({preventDefault(){},prompt:async()=>asked++,userChoice:Promise.resolve({outcome:'accepted'})});
+ node('appDismiss').onclick();
+ await node('getApp').onclick();assert.equal(asked,3);assert(!panel.open);
+ phone('iPhone',true);assert(node('getApp').hidden);
+
  const sw=await read('/sw.js');
  assert.match(sw.headers.get('content-type'),/^application\/javascript/);
  let intercept;
