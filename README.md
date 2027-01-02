@@ -60,6 +60,8 @@ Guest analysis remains available. Sign-in enables access to configured AI chat a
 
 ## Owner dashboard and shared results
 
+**App installs** counts anonymous browser installation events from this release onward. **First app opens** counts standalone launches once per local storage area, including previously installed apps and iPhones. Clearing data can cause a repeat count. Blocked storage or requests can cause undercounts. Both totals can include the same device, so do not add them or interpret them as unique users. Install button clicks do not count.
+
 The [dashboard](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/admin) checks the owner on every request. It shows user totals, daily activity, anonymous event counts and the number of shared results. Search by username or legacy email and sort by username, signup date, last login or status. Unlinked accounts display their old email when available. After activation, the owner can suspend or re-enable members and issue link or reset codes. Verify identity privately before issuing a code. Suspension invalidates sessions and outstanding codes.
 
 - From History, review the measurements before sharing. Each account can share up to 100 distinct summaries. The server keeps those values until withdrawn. The dashboard only shows the count.
