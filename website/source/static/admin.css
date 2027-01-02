@@ -20,7 +20,7 @@ button,summary{cursor:pointer;font-weight:600;font-size:14px}
 button:hover:enabled{border-color:var(--aqua);color:var(--aqua)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
-#cards,.grid{display:grid;gap:14px;grid-template-columns:repeat(6,minmax(0,1fr))}
+#cards,.grid{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr))}
 #cards article,section{border-radius:18px;background:#0d1d30;border:1px solid var(--line);padding:clamp(14px,2vw,24px);min-width:0}
 #cards article{background:linear-gradient(135deg,#102b40,#0b1a2b);color:#bed2e6;font-size:14px}
 #cards article:last-child{background:#0b292f;border-color:#24524e}
@@ -50,7 +50,7 @@ td{font-size:14px}
 time{white-space:nowrap}
 time span{color:var(--soft)}
 #message[role=alert]{color:#ffbcab}
-@media(min-width:851px) and (max-width:1100px){#cards{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:851px) and (max-width:1100px){#cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:850px){#cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}time span{display:block}}
 @media(max-width:580px){header .row{flex-wrap:nowrap}header a{font-size:13px}.badge{white-space:nowrap;font-size:10px;padding:6px}.heading{margin-top:18px}#cards,.grid{gap:8px}#cards article{font-size:13px}form,nav{width:100%;justify-content:space-between}form input{flex:1;font-size:16px}.directory th:first-child{width:40%}td,th button{font-size:12px}td,th{padding:10px 2px}.directory{padding:12px}button{padding:10px}.row{gap:8px}#graph svg{height:160px}time{white-space:normal}}
 #graph.compact text{font-size:17px}

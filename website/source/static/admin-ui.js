@@ -73,7 +73,7 @@ function render(data){
  const {totals:t,funnel:f,since}=data;
  rows=data.series;
  el('cards').replaceChildren();
- for(const [label,n] of [['Total users',t.users],['New · 7 days',t.fresh],['Active · 7 days',t.active],['Returning · All time',t.returning_users],['Guest visits',data.guestVisits],['Shared results',t.shared]]){
+ for(const [label,n] of [['Total users',t.users],['New · 7 days',t.fresh],['Active · 7 days',t.active],['Returning · All time',t.returning_users],['Guest visits',data.guestVisits],['App installs',data.installs],['First app opens',data.firstOpens],['Shared results',t.shared]]){
    const card=node('article',label);card.append(node('b',number(n)));el('cards').append(card);
  }
  el('guestCoverage').textContent=data.guestSince==null?'Guest visits will appear after the first homepage load.':

@@ -27,7 +27,7 @@ async function anonymousEvent(req,env){
      req.headers.get('content-type')?.split(';')[0]!=='text/plain'||Number(req.headers.get('content-length'))>32)
     return fail('Invalid event',400);
   const event=await readLimited(req,32);
-  if(!eventKinds.includes(event))return fail('Invalid event',400);
+  if(!eventKinds.includes(event)&&!['app_install','app_open_first'].includes(event))return fail('Invalid event',400);
   await countEvent(env.DB,event);
   return new Response(null,{status:204,headers:{'Cache-Control':'no-store'}});
 }
@@ -93,7 +93,8 @@ async function adminRoute(req,env,path){
   });
   const funnel=Object.fromEntries(['visit',...eventKinds].map(key=>[key,counts.find(c=>c.event===key)?.total??0]));
   const guest=counts.find(c=>c.event==='guest_visit');
-  return Response.json({guestVisits:guest?.total??null,guestSince:guest?.started_day??null,management:!!env.local,totals,items,series,since,funnel:since===null?null:funnel,page:current,pages},{headers:adminHeaders});
+  const appCount=kind=>counts.find(c=>c.event===kind)?.total??0;
+  return Response.json({installs:appCount('app_install'),firstOpens:appCount('app_open_first'),guestVisits:guest?.total??null,guestSince:guest?.started_day??null,management:!!env.local,totals,items,series,since,funnel:since===null?null:funnel,page:current,pages},{headers:adminHeaders});
 }
 async function sharingRoute(req,env,path){
   const id=userID(req,env);

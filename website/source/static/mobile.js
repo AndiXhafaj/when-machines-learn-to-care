@@ -50,7 +50,26 @@
     promptEvent=event;
     update();
   });
+  // Send only a fixed event name. Keep the first-launch flag on this device.
+  async function report(kind){
+    try{
+      const response=await fetch('/events',{method:'POST',body:kind,credentials:'omit',
+        referrerPolicy:'no-referrer',keepalive:true,headers:{'Content-Type':'text/plain'}});
+      return response.status===204;
+    }catch{return false}
+  }
+  async function firstLaunch(){
+    const key='medaurFirstOpenReported';
+    try{
+      if(localStorage.getItem(key))return;
+      localStorage.setItem(key,'1');
+      if(!await report('app_open_first'))localStorage.removeItem(key);
+    }catch{} // Skip when storage is blocked instead of counting every launch.
+  }
+  if(standalone.matches||navigator.standalone===true)void firstLaunch();
   window.addEventListener('appinstalled',()=>{
+    if(installed)return;
+    void report('app_install');
     installed=true;
     promptEvent=null;
     update();
