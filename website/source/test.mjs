@@ -255,7 +255,7 @@ console.log('Hosted login, guest access and signed-in view verified');
    assert.equal(res.status,200);return res.json();
  };
  const empty=await load();
- assert.equal(empty.totals.users,0);assert.equal(empty.funnel,null);assert.equal(empty.guestVisits,null);
+ assert.equal(empty.totals.users,0);assert.equal(empty.funnel,null);assert.equal(empty.guestVisits,null);assert.equal(empty.installs,0);assert.equal(empty.firstOpens,0);
  assert.equal(empty.series.length,30);
  assert(empty.series.every(x=>x.active===null&&x.fresh===null));
  for(const user of ['one','two','one',undefined])await call('/',user);
@@ -296,7 +296,12 @@ console.log('Hosted login, guest access and signed-in view verified');
  for(const event of ['analysis','demo','demo','unreadable'])assert.equal((await send(event)).status,204);
  for(const event of ['visit','guest_visit','unexpected',JSON.stringify({email:'omit'})])assert.equal((await send(event)).status,400);
  assert.equal((await send('demo','https://other.invalid')).status,400);
- const counts=(await load()).funnel;
+ for(const kind of ['app_install','app_open_first','app_open_first'])assert.equal((await send(kind)).status,204);
+ assert.equal((await send('app_install','https://other.invalid')).status,400);
+ const appReport=await load();
+ assert.equal(appReport.installs,1);assert.equal(appReport.firstOpens,2);
+ assert(!('app_install' in appReport.funnel));
+ const counts=appReport.funnel;
  assert.equal(counts.demo,2);assert.equal(counts.analysis,1);assert.equal(counts.unreadable,1);
  assert.deepEqual(database.prepare('PRAGMA table_info(care_counters)').all().map(r=>r.name),['event','started_day','total']);
  const posts=[];
@@ -334,7 +339,7 @@ console.log('Hosted login, guest access and signed-in view verified');
  });
  await ready;
  assert.equal(get('report').hidden,false);
- assert.equal(get('cards').children.length,6);assert.match(get('guestCoverage').textContent,/Refreshes/);
+ assert.equal(get('cards').children.length,8);assert.equal(get('cards').children[5].children[0].textContent,'1');assert.equal(get('cards').children[6].children[0].textContent,'2');assert.match(get('guestCoverage').textContent,/Refreshes/);
  assert.equal(get('people').children.length,20);
  assert.equal(get('daily').children.length,30);
  assert.equal(get('funnel').children.length,8);
@@ -652,11 +657,15 @@ await import('./accounts.test.mjs');
  assert.equal(asked,0);assert(!node('appInstall').hidden);
  await node('appInstall').onclick();assert.equal(asked,1);assert(!panel.open);
  handlers.appinstalled();assert(node('getApp').hidden);
+ const reports=[],flags=new Map();
  function phone(userAgent,standalone=false){
+
    panel.open=false;
    runInNewContext(mobile,{
      document:{getElementById:node},location:{hostname:'localhost'},
      navigator:{userAgent,standalone},
+     localStorage:{getItem:k=>flags.get(k),setItem:(k,v)=>flags.set(k,v),removeItem:k=>flags.delete(k)},
+     fetch:async (url,opts)=>{reports.push([url,opts.body,opts.credentials]);return {status:204}},
      window:{addEventListener:(name,fn)=>handlers[name]=fn},
      matchMedia:()=>({matches:false})
    });
@@ -675,7 +684,11 @@ await import('./accounts.test.mjs');
  handlers.beforeinstallprompt({preventDefault(){},prompt:async()=>asked++,userChoice:Promise.resolve({outcome:'accepted'})});
  node('appDismiss').onclick();
  await node('getApp').onclick();assert.equal(asked,3);assert(!panel.open);
+ assert.deepEqual(reports,[]); // Button clicks and prompt acceptance alone don't count.
+ handlers.appinstalled();handlers.appinstalled();
  phone('iPhone',true);assert(node('getApp').hidden);
+ phone('iPhone',true);
+ assert.deepEqual(reports,[['/events','app_install','omit'],['/events','app_open_first','omit']]);
 
  const sw=await read('/sw.js');
  assert.match(sw.headers.get('content-type'),/^application\/javascript/);
