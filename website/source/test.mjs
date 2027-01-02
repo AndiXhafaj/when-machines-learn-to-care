@@ -592,7 +592,9 @@ await import('./accounts.test.mjs');
  for(const [label,duration] of [['Active',30],['Stress',40],['Possible risk',35],['High risk',60]]){
    const pattern={label};
    assert.equal(challengeFor(pattern).steps.reduce((sum,[s])=>sum+s,0),duration);
-   runChallenge(pattern,()=>{compared=true});
+   let completions=0;
+   runChallenge(pattern,()=>{compared=true},()=>{completions++});
+   assert.equal(completions,0);
    const play=nodes['.cx-music button'],player=nodes['.cx-player'];
    assert.equal(player.children.length,0);
    play.click();
@@ -609,14 +611,14 @@ await import('./accounts.test.mjs');
    if(label==='Stress')assert.equal(nodes.h3.textContent,'Breathe out softly');
    now+=(duration-4)*1000;tick();
    assert.equal(player.children.length,0);assert.equal(tick,null);assert.equal(nodes.h3.textContent,'Challenge complete');
-   nodes['.cx-actions'].children[2].click();assert(compared);assert.equal(visibility,null);
+   assert.equal(completions,1);nodes['.cx-actions'].children[2].click();assert(compared);assert.equal(visibility,null);
  }
  nodes['.cx-actions'].replaceChildren();
  runChallenge({label:'Calm'},()=>{});assert.doesNotMatch(modal.innerHTML,/cx-music/);
  for(let i=0;i<8;i++)nodes['.cx-actions'].children.find(b=>(b.textContent===nodes.b.textContent)===(i!==0)).click();
  assert.equal(nodes.h3.textContent,'7 of 8 correct.');
  modal.close();
- runChallenge({label:'Active'},()=>{});nodes['.cx-music button'].click();modal.close();assert.equal(tick,null);assert.equal(nodes['.cx-player'].children.length,0);
+ runChallenge({label:'Active'},()=>{},()=>assert.fail('Closing early should not start follow-up'));nodes['.cx-music button'].click();modal.close();assert.equal(tick,null);assert.equal(nodes['.cx-player'].children.length,0);
  console.log('All five challenges, sample selection, insufficient signal, pause, cleanup, scoring and comparison passed');
 }
 
@@ -663,4 +665,58 @@ await import('./accounts.test.mjs');
  assert.equal((await fallback).status,503);
  assert.match(await (await fallback).text(),/Try again/);
  console.log('Mobile manifest, icons, user-initiated install, offline landing and private route exclusions passed');
+}
+
+{
+ const coachJS=await (await read('/static/followup.js')).text();
+ assert(html.includes('/static/followup.js'));
+ const element=()=>({children:[],setAttribute(){},append(n){this.children.push(n)},replaceChildren(){this.children=[]}});
+ const env={document:{createElement:element},confirm:()=>true};
+ const coach=runInNewContext(recordingJS.split('const sessionDashboard =')[0]+coachJS+'\nexperimentCoach',env);
+ const sample=(key,values,events=[])=>({file:key+'.txt',person:'Test',sampling_rate_hz:100,
+   dashboard:{metrics:{[key]:{comparable:true,threshold:8}},events,windows:values.map((n,i)=>({start:5*i,[key]:n}))}});
+ const match=coach.evaluate;
+ const flat=sample('heart',[71,71,71,71]);
+ const varied=sample('heart',[64,80,64,80]);
+ const steady=sample('heart',[70,72,70,72]);
+ assert.equal(match(varied,steady,'Active').trend,'steadier');
+ assert.equal(match(flat,varied,'Calm').next,'High risk');
+ assert.equal(match(flat,steady,'Calm').next,'Active');
+ assert.equal(match(varied,steady,'Active').rows[0].delta,-1);
+ const large=sample('heart',[68,69,70,71],[{metric:'heart',delta:28,start:0,end:10}]);
+ assert.equal(match(varied,large,'Active').next,'High risk');
+ for(const key of ['skin','alpha','beta']){
+   const r=match(sample(key,[1,2,3,4]),sample(key,[3,4,5,6,100]),'Calm');
+   assert.equal(r.rows[0].delta,2);assert.equal(r.rows[0].count,4);
+   assert.equal(r.rows[0].unit,key==='skin'?'ADC':'pp');
+ }
+ for(const invalid of [flat,structuredClone(flat),{...steady,person:'Other'},
+    {...steady,sampling_rate_hz:1000},{...steady,recording_summary:{continuous:false}},
+    {...steady,quality_assessment:{channels:{ECG:{usable:false}}}},
+    sample('skin',[0,1,2,3]),sample('heart',[60,61,null,65])])assert(match(flat,invalid,'Calm').error);
+ const withBits=(r,bits)=>({...r,recording_summary:{channels:{ECG:{bits}}}});
+ assert(match(withBits(flat,10),withBits(steady,6),'Calm').error);
+ const host=element();host.nextElementSibling={};
+ const tree=n=>[n,...n.children.flatMap(tree)];
+ const click=prefix=>tree(host).find(n=>n.textContent?.startsWith(prefix)).onclick();
+ let next;
+ const launch=(source,plan,demo)=>{next={source,plan,demo}};
+ coach.complete(flat,{label:'Calm'},false);
+ coach.mount(host,flat,[flat],false,launch);
+ assert(!tree(host).some(n=>n.textContent?.startsWith('Use heart.txt')));
+ coach.mount(host,steady,[steady],false,launch);
+ env.confirm=()=>false;
+ click('Use heart.txt');
+ assert(!tree(host).some(n=>n.textContent?.startsWith('Next ·')));
+ env.confirm=()=>true;
+ click('Use heart.txt');click('Next ·');
+ assert.equal(next.source,steady);assert.equal(next.plan.label,'Active');assert(!next.demo);
+ click('Change after');click('Clear experiment');assert(!coach.active());assert(!host.nextElementSibling.hidden);
+ const files=await (await read('/static/session-demo.json')).json();
+ coach.complete(files[0],{label:'High risk'},true);
+ coach.mount(host,files[0],files,true,launch);
+ click('Preview sample 2');click('Next ·');
+ assert(next.demo);assert.equal(next.source,files[1]);assert.equal(next.plan.label,'Calm');
+ assert(tree(host).some(n=>n.textContent?.includes('Synthetic example only')));
+ console.log('Matched-window comparison, single sensors, invalid pairs, synthetic preview and adaptive next round passed');
 }
