@@ -33,6 +33,17 @@ git clone https://github.com/AndiXhafaj/when-machines-learn-to-care.git
 cd when-machines-learn-to-care
 ```
 
+## Install Medaur on a phone
+
+Open the [mobile website](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/) in your phone browser or scan the code below. Tap **Get the app** for instructions.
+
+<img src="website/source/static/mobile-qr.png" width="164" alt="Scan to open Medaur">
+
+- **iPhone and iPad** — In Safari, choose Share → Add to Home Screen → Add. Enable Open as Web App if offered.
+- **Android** — In Chrome, choose Install on this device when available, or ⋮ → Add to Home screen → Install.
+
+The installed web app uses the same accounts and requires an internet connection. A separate browser or installed app can have its own local storage. Saved analyses do not automatically transfer between devices. Use TXT import or the simulator if your browser lacks direct serial support. The service worker handles offline home navigation only and does not cache account data, API responses or recordings. The QR image points to the published project. Regenerate it and update the host check in mobile.js for a different deployment.
+
 ## Sign in on the hosted website
 
 Choose [Log in](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/login) or [Sign up](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/signup) directly from the homepage. Neither requires a recording, a demo or owner activation. Sign up with a unique username (3–32 letters, digits or underscores) and a password of at least 12 characters and at most 72 UTF-8 bytes. Usernames are case-insensitive. The server stores salted bcrypt hashes, limits repeated attempts and uses a Secure, HttpOnly cookie for 12-hour sessions.
