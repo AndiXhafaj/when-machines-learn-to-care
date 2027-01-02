@@ -85,6 +85,9 @@ const experimentCoach=(()=>{
     add('div',(current.demo?'SIMULATION · ':'')+'COMPLETED · '+plan.title,box).className='dh-kicker';
     add('h3','Before & after',box);
     add('p','Before · '+before.file,box);
+    if(!current.demo&&typeof medaurMemory!=='undefined'){
+      action('Remember this activity',()=>medaurMemory.open(false,plan.title),box);
+    }
     const controls=()=>{const div=add('div','',box);div.className='fx-actions';return div};
     if(!current.after){
       const note=add('p',current.demo?'Select another synthetic recording to preview the comparison. These samples were not recorded during this challenge.':

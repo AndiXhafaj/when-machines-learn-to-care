@@ -123,3 +123,18 @@ select,.lab-field select,.lab-replay select,#sessionDashboard select{appearance:
 #launch header [data-library] svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7}
 @media(max-width:1000px){#launch [data-library] span{display:none}}
 @media(max-width:480px){#launch .launchBrand span{display:none}#analysisLibrary input{flex-basis:100%}}
+
+#memoryDialog{box-sizing:border-box;width:min(94vw,470px);max-height:88dvh;overflow:auto;margin:auto;background:linear-gradient(150deg,#103047,#071525 60%);color:#e4f6ff;font:15px/1.5 system-ui;border:1px solid #36718a;padding:clamp(16px,4vw,26px);border-radius:22px}
+#memoryDialog::backdrop{background:#020913d9;backdrop-filter:blur(7px)}
+#memoryDialog h2{font:650 23px system-ui;margin:0}
+#memoryDialog p{color:#bdd5e6;margin:12px 0}
+#memoryDialog pre{font:14px/1.6 system-ui;white-space:pre-wrap;padding:12px;border-radius:12px;background:#031324;color:#a5e9ff}
+#memoryDialog label{display:block;flex:1;margin:12px 0;font-size:14px}
+#memoryDialog select{display:block;width:100%;color:white;background:#0a1e31;border:1px solid #355674;padding:10px;margin-top:6px;border-radius:10px;font:16px system-ui;min-height:44px}
+#memoryDialog .memRow,.memBar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+#memoryDialog button,#memoryDialog a,#chatWindow .memBar button,#memoryManage{background:#12334a;border:1px solid #35718a;border-radius:12px;color:#c3f4ff;padding:10px 14px;min-height:44px;font:600 14px system-ui;cursor:pointer}
+#memoryDialog .memPrimary,#chatWindow #memoryChip{background:#7af0d8;color:#052337}
+#memoryDialog strong{display:block;margin-top:14px;color:#8ae9d4}
+#memoryDialog :focus-visible{outline:2px solid #81fbe5;outline-offset:3px}
+#memoryDialog a{display:inline-block;margin-right:12px}
+#chatWindow #memoryChip[hidden]{display:none}

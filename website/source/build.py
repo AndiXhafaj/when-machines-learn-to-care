@@ -13,5 +13,5 @@ for f in [root/'index.html',root/'login.html',root/'account.html',root/'admin.ht
  assets['/'+f.relative_to(root).as_posix()]=[mime if binary else mime+'; charset=utf-8',binary,body]
 output=pathlib.Path('dist/server/index.js')
 output.parent.mkdir(exist_ok=True,parents=True)
-output.write_text((root/'vendor/bcrypt.js').read_text()+'\n'+(root/'static/summary.js').read_text()+'\n'+(root/'policy.js').read_text()+(root/'admin.js').read_text()+(root/'friends.js').read_text()+(root/'auth.js').read_text()+(root/'worker.js').read_text()+'\nconst assets='+json.dumps(assets,ensure_ascii=False)+';\n')
+output.write_text((root/'vendor/bcrypt.js').read_text()+'\n'+(root/'static/summary.js').read_text()+'\n'+(root/'policy.js').read_text()+(root/'admin.js').read_text()+(root/'friends.js').read_text()+(root/'auth.js').read_text()+(root/'memory.js').read_text()+(root/'worker.js').read_text()+'\nconst assets='+json.dumps(assets,ensure_ascii=False)+';\n')
 print(output.stat().st_size,'bytes,',len(assets),'assets')

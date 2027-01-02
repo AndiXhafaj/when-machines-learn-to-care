@@ -1226,6 +1226,10 @@
       <p>This research demo cannot diagnose illness or determine mental state. Motion and sensor contact can change readings.</p>
       <a href="/static/mesh-license.txt">MakeHuman model credits</a>
     </details>
+    <section><strong>Medaur memory · Optional</strong>
+      <p>Save selected preferences and feedback on up to five challenges in your account until you remove them. Memory excludes names, messages, files, measurements and signal labels. Review it before attaching it to a single question. Clearing this browser or chat leaves account memory intact. Forget all removes the saved memory and cannot recall information already sent.</p>
+      <button type="button" id="memoryManage">Manage memory</button>
+    </section>
     <section><strong>Challenge comparisons</strong><p>After a challenge, this tab keeps a reference to the selected before result and any follow-up you confirm. Clear experiment or reload to release the pairing. History settings still apply to each analysis. Suggestions run on this device without sending the pair to Medaur’s chat provider.</p></section>
     <section><strong>Optional relaxation music</strong><p>Choosing Play music loads YouTube’s privacy-enhanced player. YouTube receives your IP address, browser information and the site origin. We send no measurements, signal labels or account details to the player. You can complete every challenge without music.</p></section>
     <section><strong>Site activity</strong>
@@ -1271,6 +1275,7 @@
 <p>Open Live BITalino and choose Try simulator to explore without hardware. With a paired board, check the sensor mapping, set unused inputs to Off and choose Connect board. Stop recording before choosing Send to analysis or Download TXT.</p></details>
 </div>
 </details>
+<div class="memBar"><button type="button" id="memoryOpen">Medaur memory</button><button type="button" hidden id="memoryChip">Memory attached · Remove ×</button></div>
 <div id="chatLog" role="log" aria-label="Conversation" aria-live="polite"></div>
 <p id="chatState" role="status"></p>
 <a id="signin" hidden target="_top" style="color:var(--cyan)" href="/login">Sign in for AI chat</a>
@@ -1788,7 +1793,7 @@
 </div>
 
 <script src="/static/insights.js"></script>
-<script src="/static/summary.js"></script><script src="/static/compare.js"></script><script src="/static/followup.js"></script><script src="/static/privacy.js"></script><script src="/static/local.js"></script><script src="/static/events.js"></script>
+<script src="/static/summary.js"></script><script src="/static/compare.js"></script><script src="/static/memory.js"></script><script src="/static/followup.js"></script><script src="/static/privacy.js"></script><script src="/static/local.js"></script><script src="/static/events.js"></script>
 <script src="/static/dashboard.js"></script>
 <script>
 // ═══ UTILS ════════════════════════════════════════════════

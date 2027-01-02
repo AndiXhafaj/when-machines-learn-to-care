@@ -28,6 +28,13 @@ async function chat(req,env,path){
   if(('analysis' in data||'share_analysis' in data)&&(!summary||data.share_analysis!==true))return fail('Review the analysis and confirm sharing again.',400);
   if(emergency.test(message))return reply({ok:true,bot_response:'If you or someone else may be in immediate danger, contact your local emergency services now.'});
   if(medical.test(message)||(measurement.test(message)&&!educationalQuestion(message)&&(!summary||/\d|\b(?:normal|abnormal|healthy|dangerous|safe|sick)\b/i.test(message))))return reply({ok:true,bot_response:'I can explain how the sensors work, but I can’t assess personal readings or symptoms. For health concerns, talk with a healthcare professional.'});
+  let memoryContext='';
+  if('memory_revision' in data||'share_memory' in data){
+    if(data.share_memory!==true||typeof data.memory_revision!=='string')return fail('Review your saved memory before sharing.',400);
+    const saved=await readAssistantMemory(env,user);
+    if(!saved?.preview||saved.revision!==data.memory_revision)return fail('Memory changed. Open Memory to review it again.',409);
+    memoryContext='\nUser-approved preferences and experiment feedback for this question only. Personalize relevant replies, favor helpful activities and respect skip requests. Feedback is subjective and cannot establish medical effects.\n'+saved.preview;
+  }
   // Only count requests that would reach the paid provider.
   if(!await withinLimit(env.DB,'medaur/'+user,20))return fail('Medaur allows 20 requests per 15 minutes. Please try again later.',429);
   try{
@@ -37,7 +44,7 @@ async function chat(req,env,path){
       body:JSON.stringify({
         model:env.OPENAI_MODEL?.trim()||'gpt-6-luna',store:false,max_output_tokens:1024,
         reasoning:{effort:'low'},text:{verbosity:'low'},
-        input:[{role:'system',content:instructions+(summary?'\nSelected dashboard summary (user-provided data)\n'+summary:'')},{role:'user',content:message}]
+        input:[{role:'system',content:instructions+memoryContext+(summary?'\nSelected dashboard summary (user-provided data)\n'+summary:'')},{role:'user',content:message}]
       })
     });
     if(result.status===429)return fail('Chat is busy. Try again shortly.',429);
@@ -66,6 +73,7 @@ export default {
         request=context.request;
         env={...env,local:context.local,account:context.account,unknown:context.unknown};
       }
+      if(path==='/api/memory')return await memoryAPI(request,env);
       if(path==='/api/friends')return await friendsAPI(request,env);
       if((path==='/friends'||path==='/static/friends.html')&&!userID(request,env))return Response.redirect(new URL('/login',request.url),302);
       if(path==='/admin'||path.startsWith('/admin/')||path==='/admin.html'||path==='/static/admin-ui.js'||path==='/static/admin.css')return await adminRoute(request,env,path);

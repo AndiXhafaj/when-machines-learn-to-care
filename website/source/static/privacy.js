@@ -21,7 +21,7 @@ const carePrivacy=(()=>{
     byId('allowChat').checked=chat;
     byId('privacyMode').textContent=persist?'History on · Saved in this browser.':'Session only · Results disappear on reload.';
     byId('retentionHint').textContent=persist?'History is on for this browser. Turn it off for a fresh session without deleting saved data.':'Session only. Reloading clears new results. Turn this on before analysis for comparisons across visits.';
-    byId('chatHint').textContent=chat?'After sign-in and confirmation, OpenAI receives your question, assistant instructions and any analysis summary you choose to include for that question. Leave out names, readings and API keys.':'Only built-in answers are available. Medaur will not contact the AI service.';
+    byId('chatHint').textContent=chat?'After sign-in and confirmation, OpenAI receives your question, assistant instructions and any analysis summary or saved memory you choose to include for that question. Leave out names, readings and API keys.':'Only built-in answers are available. Medaur will not contact the AI service.';
     if(!chat&&typeof resetReport==='function')resetReport();
     byId('chatNote').hidden=!chat;
   }

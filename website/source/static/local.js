@@ -125,6 +125,7 @@ el('chatTopics').onclick=event=>{
   box.focus();
 };
 function resetReport(){
+  if(typeof medaurMemory!=='undefined')medaurMemory.detach();
   el('includeReport').checked=false;
   el('reportDetails').open=false;
   el('reportShare').hidden=true;
@@ -182,18 +183,22 @@ el('ask').onsubmit=async event=>{
     el('chatState').textContent='The recording changed. Reopen Medaur to review the new summary.';
     return;
   }
-  if(!confirm(share?'Send your question and these results to OpenAI? Only share with permission.\\n\\n'+preview:'Send only your question to OpenAI? Leave out personal details and readings.'))return;
+  const memory=typeof medaurMemory==='undefined'?null:medaurMemory.selected();
+  const extras=[share?preview:'',memory?.preview].filter(Boolean).join('\n\n');
+  const prompt=extras?'Send your question and the following information to OpenAI? Only share with permission.\n\n'+extras:'Send only your question to OpenAI? Leave out personal details and readings.';
+  if(!confirm(prompt))return;
+  if(memory)medaurMemory.detach();
   el('includeReport').checked=false;
   el('reportDetails').open=false;
   box.disabled=true;
   el('chatState').textContent='Medaur is typing…';
   try{
-    const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,consent_to_external_processing:true,...(share?{analysis,share_analysis:true}:{})})});
+    const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,consent_to_external_processing:true,...(memory?{share_memory:true,memory_revision:memory.revision}:{}),...(share?{analysis,share_analysis:true}:{})})});
     const data=await r.json();
     if(version!==carePrivacy.generation)return;
     if(!data.ok){el('chatState').textContent=data.error;return}
     box.value='';el('chatState').textContent='';
-    addChatTurn(share?'Summary included · '+msg:msg,data.bot_response);
+    addChatTurn((memory?'Memory included · ':'')+(share?'Summary included · ':'')+msg,data.bot_response);
   }catch{if(version===carePrivacy.generation)el('chatState').textContent='No reply received. Please try again.'}
   finally{box.disabled=false;box.focus()}
 };

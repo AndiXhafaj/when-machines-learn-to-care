@@ -5,7 +5,7 @@ const getCookie=(r,name)=>(r.headers.get('cookie')||'').split(';').map(x=>x.trim
 const cookieLine=(name,value,ttl)=>name+'='+value+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+ttl;
 const forbidden=()=>new Response('Not authorized',{status:403,headers:adminHeaders});
 function needsAccount(path){
-  return ['/','/index.html','/login','/signup','/login.html','/account.html','/owner-setup','/account','/api/friends','/static/friends.html','/friends','/sharing','/setup','/chat','/chat/status','/static/admin-ui.js','/static/admin.css'].includes(path)||path.startsWith('/admin');
+  return ['/','/index.html','/login','/signup','/login.html','/account.html','/owner-setup','/account','/api/memory','/api/friends','/static/friends.html','/friends','/sharing','/setup','/chat','/chat/status','/static/admin-ui.js','/static/admin.css'].includes(path)||path.startsWith('/admin');
 }
 function userID(req,env){
   return env.local?env.account?.identity:req.headers.get('oai-authenticated-user-id');
