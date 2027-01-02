@@ -1,0 +1,54 @@
+#launch footer{display:flex;align-items:center;justify-content:center;gap:10px}
+#launch #getApp{display:inline-flex;align-items:center;gap:6px;min-height:40px;color:#97ffea;font-weight:600;padding:8px 14px}
+#launch #getApp[hidden],#appGuide [hidden]{display:none}
+#launch #getApp svg{width:17px;height:17px;color:inherit}
+#appGuide{margin:auto;box-sizing:border-box;width:min(92vw,416px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:24px;border:1px solid #346079;border-radius:24px;box-shadow:0 16px 80px #0008;background:radial-gradient(ellipse at 0 0,#143e54,transparent 60%),#081729;color:#f0faff;text-align:left;font:15px/1.5 system-ui}
+#appGuide::backdrop{background:#020814d9;backdrop-filter:blur(6px)}
+#appGuide .appTop{display:flex;align-items:center;justify-content:space-between}
+#appGuide img{border-radius:14px}
+#appGuide h2{font-size:25px;letter-spacing:-.035em;margin:14px 0 4px;color:white}
+#appGuide h3{font-size:16px;margin:18px 0 4px;color:#76edd9}
+#appGuide p{margin:0;color:#c5dbed}
+#appGuide small{display:block;border-top:1px solid #26435b;margin-top:18px;padding-top:12px;color:#a3bcd3}
+#appGuide button{font:600 15px system-ui;min-height:44px;border:0;cursor:pointer;border-radius:14px}
+#appGuide #appDismiss{font-size:24px;width:44px;color:#cde9ff;background:#ffffff0d}
+#appInstall{width:100%;background:#75f4d5;color:#062333;margin-top:18px}
+#appStatus{color:#8df8e2}
+#appQr{display:block;margin:16px auto}
+#launchDrop .phoneFile{display:none}
+@media(max-width:760px){
+ #launch{container-type:normal;display:flex;flex-direction:column;align-items:center;min-height:100svh;height:auto;gap:clamp(14px,2.4svh,26px);padding:env(safe-area-inset-top) 0 max(6px,env(safe-area-inset-bottom));overflow:visible;box-sizing:border-box}
+ #launch header{order:0;width:100%;flex-wrap:wrap;gap:4px;padding:10px 3vw;box-sizing:border-box}
+ #launch header button,#launch header .siteAccount{min-height:44px;justify-content:center;box-sizing:border-box}
+ #launch header button{min-width:40px}
+ #launch header .launchAsk{font-size:0;gap:0;padding:7px}
+ #launch header .siteAccount{font-size:14px}
+ #launch header .startAccount{padding:10px 12px}
+ #launch .launchCopy{display:contents}
+ #launchTitle{order:1;margin: auto 0 0;font-size:clamp(32px,9.7vw,52px);line-height:1.06}
+ #launch .launchCopy p{order:2;margin:0;color:#c0d6ea;font-size:14px}
+ #launch #launchDrop,#launch #launchDemo,#launch nav,#launch footer{position:static;transform:none;box-sizing:border-box}
+ #launch #launchDrop{order:3;width:min(92%,490px);height:auto;min-height:154px;padding:22px 14px;gap:10px}
+ #launch #launchDrop svg{width:48px;height:34px}
+ #launch #launchDrop .phoneFile{display:block;font-size:19px;max-width:none}
+ #launchDrop .desktopFile{display:none}
+ #launch #launchDrop small{font-size:13px;line-height:1.45;max-width:300px}
+ #launch #launchDemo{order:4;margin:0 auto auto;padding:13px 22px;min-height:48px;font-size:15px}
+ #launch #launchDemo svg{width:18px;height:18px}
+ #launch nav{order:5;width:95%;max-width:530px;padding:4px;gap:0;grid-template-columns:1fr .82fr 1.4fr .9fr 1.1fr}
+ #launch nav button,#launch nav button:last-child:after{font-size:clamp(10px,2.85vw,14px)}
+ #launch nav button{min-height:62px;min-width:0}
+ #launch nav button:last-child{font-size:0}
+ #launch footer{order:6;gap:4px}
+ #launch #getApp,#launch #exploreDown{padding:8px 12px;font-size:14px;min-height:44px}
+ .page{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+ .page :is(input:not([type=range]),textarea,select),dialog :is(input,textarea,select){font-size:16px}
+ .page .section-btn,#sessionDashboard button,#sessionDashboard select{min-height:44px}
+ #sessionDashboard .dh-picker,.dh-picker select{max-width:100%}
+}
+@media(max-width:365px){
+ #launch header button{min-width:35px;padding:6px}
+ #launch header .siteAccount{font-size:12px}
+ #launch header .startAccount{padding:8px}
+ #launch #getApp,#launch #exploreDown{padding:6px 9px;font-size:13px}
+}

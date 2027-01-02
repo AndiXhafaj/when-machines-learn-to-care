@@ -1,10 +1,10 @@
 import re,pathlib,json,base64,mimetypes
 root=pathlib.Path(__file__).parent
 assets={}
-for f in [root/'index.html',root/'login.html',root/'account.html',root/'admin.html',*sorted((root/'static').glob('*'))]:
+for f in [root/'index.html',root/'login.html',root/'account.html',root/'admin.html',root/'sw.js',*sorted((root/'static').glob('*'))]:
  if not f.is_file():continue
  binary=f.suffix in ('.webp','.png','.bin','.gz','.zip','.npz')
- mime={'.npz':'application/octet-stream','.zip':'application/zip','.js':'application/javascript','.py':'text/plain','.gz':'application/octet-stream','.bin':'application/octet-stream'}.get(f.suffix,mimetypes.guess_type(f)[0])
+ mime={'.webmanifest':'application/manifest+json','.npz':'application/octet-stream','.zip':'application/zip','.js':'application/javascript','.py':'text/plain','.gz':'application/octet-stream','.bin':'application/octet-stream'}.get(f.suffix,mimetypes.guess_type(f)[0])
  assert mime,f
  body=base64.b64encode(f.read_bytes()).decode('ascii') if binary else f.read_text()
  if not binary:

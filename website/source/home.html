@@ -53,12 +53,12 @@
   </header>
   <button id="launchDrop" type="button">
     <svg viewBox="0 0 60 42"><rect x="2" y="2" width="56" height="38" rx="8" opacity=".55"/><path d="M8 22h9l6-13 9 24 6-18 4 7h10"/></svg>
-    <span>Drop a BITalino .txt file or <b>click to browse</b></span>
+    <span class="phoneFile">Choose a BITalino .txt file</span><span class="desktopFile">Drop a BITalino .txt file or <b>click to browse</b></span>
     <small>Keep the OpenSignals header. We’ll read the board, sampling rate and channels.</small>
   </button>
   <div class="launchCopy">
     <h1 id="launchTitle">Read your <span>BITalino</span><br>recording</h1>
-    <p>Free research demo. Nothing to install.</p>
+    <p>Free research demo. No account required.</p>
     <button id="launchDemo"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8Z"/></svg>Try instant demo</button>
   </div>
   <nav aria-label="Choose a mode">
@@ -68,8 +68,22 @@
     <button data-mode="sports"><svg viewBox="0 0 24 24"><circle cx="16" cy="4" r="2"/><path d="m4 10 5-4 6 3 2 3h5M13 8l-4 6 5 2 1 6M2 20h4l3-4"/></svg>Sports<span> Patterns</span></button>
     <button data-mode="patterns"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="8.5"/><path d="m17 17 5 5M5 12l3-3 3 3 4-5"/></svg>Pattern<span> Analysis</span></button>
   </nav>
-  <footer><button id="exploreDown" aria-controls="explore">Scroll to explore <span aria-hidden="true">↓</span></button></footer>
+  <footer><button id="getApp" type="button" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Get the app</button><button id="exploreDown" aria-controls="explore">Scroll to explore <span aria-hidden="true">↓</span></button></footer>
 </main>
+<dialog id="appGuide" aria-labelledby="appTitle">
+  <div class="appTop"><img src="/static/app-180.png" alt="" width="54" height="54"><button type="button" id="appDismiss" aria-label="Close install guide">×</button></div>
+  <h2 id="appTitle">Medaur on your phone</h2>
+  <p>Open When Machines Learn to Care from your home screen.</p>
+  <img id="appQr" hidden width="164" height="164" alt="Scan with your phone camera to open this website">
+  <button type="button" id="appInstall" hidden>Install on this device</button>
+  <div id="appStatus" role="status"></div>
+  <h3>iPhone or iPad</h3>
+  <p>In Safari, tap Share → Add to Home Screen. Turn on Open as Web App if shown, then tap Add.</p>
+  <h3>Android</h3>
+  <p>In Chrome, tap ⋮ → Add to Home screen → Install. If offered, you can also create a shortcut.</p>
+  <small>Internet required. Local recordings and history stay in the browser or app where you saved them. Live sensor access depends on device support.</small>
+</dialog>
+
 <section id="explore" aria-label="Explore all five modes">
   <div class="orbit" aria-hidden="true"><canvas></canvas></div>
   <div class="tour">
