@@ -720,3 +720,36 @@ await import('./accounts.test.mjs');
  assert(tree(host).some(n=>n.textContent?.includes('Synthetic example only')));
  console.log('Matched-window comparison, single sensors, invalid pairs, synthetic preview and adaptive next round passed');
 }
+
+{
+ const elements={},make=(tag)=>({tag,setAttribute(){},children:[],append(child){this.children.push(child)},add(child){this.append(child)},
+   replaceChildren(){this.children=[]},showModal(){this.open=true},close(){this.open=false;this.onclose()}});
+ const get=id=>elements[id]??=make(id);
+ const body=make('body'),calls=[];
+ const options={style:['Keep it short'],interest:['EDA'],favorite:['A quiet minute'],feedback:['Neutral','Helpful']};
+ let saved=null,agree=true;
+ const memory=runInNewContext((await (await read('/static/memory.js')).text())+'\nmedaurMemory',{
+   document:{getElementById:get,createElement:make,body},window:{addEventListener(){}},
+   Option:class {},confirm:()=>agree,fetch:async(path,opts)=>{
+     assert.equal(path,'/api/memory');
+     const request=JSON.parse(opts.body);calls.push(request.action);
+     if(request.action==='save')saved=request.memory;
+     if(request.action==='forget')saved=null;
+     return Response.json({ok:true,options,memory:saved,preview:saved?'Reviewed feedback':'',revision:'revision'});
+   }
+ });
+ const walk=n=>[n,...(n.children||[]).flatMap(walk)];
+ const click=text=>walk(body).find(n=>n.textContent===text).onclick();
+ assert.equal(calls.length,0);
+ await memory.open(false,'A quiet minute');
+ agree=false;await click('Save experiment');assert.equal(saved,null);
+ agree=true;await click('Save experiment');
+ assert.equal(saved.experiments[0].activity,'A quiet minute');
+ assert.equal(memory.selected(),null);
+ click('Close');
+ await get('memoryOpen').onclick();click('Use saved memory for one question');
+ assert.equal(memory.selected().preview,'Reviewed feedback');
+ get('memoryChip').onclick();assert.equal(memory.selected(),null);
+ await get('memoryManage').onclick();await click('Forget all');assert.equal(saved,null);
+ console.log('Memory dialog, voluntary saving, attachment removal and privacy settings passed');
+}

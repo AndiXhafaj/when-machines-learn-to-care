@@ -11,6 +11,7 @@ INSERT INTO care_shares VALUES(2,'demo',3,'{}');
 INSERT INTO social_profiles VALUES(1,'old-owner','Owner','','a'),(2,'old-user','Prior','','b');
 INSERT INTO social_links VALUES('friends',1,2,1);`);
 migrate('0004_accounts');
+migrate('0005_memory');
 const env={CARE_OWNER_ID:createHash('sha256').update('care-groq-setup-v1/old-owner').digest('hex').slice(0,24),
  DB:{batch:async list=>Promise.all(list.map(s=>s.run())),prepare(q){
    const stmt=db.prepare(q);
@@ -135,15 +136,54 @@ for(const cookie of [deviceA,deviceB]){
 assert.equal((await call('/admin',owner)).status,200);
 assert.equal((await call('/sharing',former,{action:'list'})).status,200);
 const last=ticket(await call(api,'',login));
+const anotherDevice=ticket(await call(api,'',login));
 const originalFetch=globalThis.fetch;
-let external=0;
-globalThis.fetch=async()=>{external++;return Response.json({status:'completed',
+let external=0,outgoing;
+globalThis.fetch=async(url,opts)=>{
+ const payload=JSON.parse(opts.body);
+ outgoing=(payload.messages||payload.input)[0].content;
+ external++;return Response.json({status:'completed',
  output:[{type:'message',role:'assistant',content:[{type:'output_text',text:'OK'}]}],
  choices:[{message:{content:'OK'}}]})};
 try{
  env.GROQ_API_KEY=env.OPENAI_API_KEY=randomUUID();
  const question={message:'How do I upload a recording?',consent_to_external_processing:true};
- for(let i=1;i<=20;i++)assert.equal((await call('/chat',last,question)).status,200);
+ const memoryPath='/api/memory';
+ const readMem=async cookie=>(await call(memoryPath,cookie,{action:'read'})).json();
+ assert.equal((await call(memoryPath,'',{action:'read'})).status,401);
+ assert.equal((await call(memoryPath,last,{action:'read'},{origin:'null'})).status,403);
+ const empty=await readMem(last);
+ assert.equal(empty.memory,null);
+ const memory={style:'Keep it short',interest:'EEG',favorite:'Follow the tide',experiments:[{activity:'A quiet minute',rating:'Helpful'}]};
+ const save={action:'save',revision:empty.revision,consent:true,memory};
+ assert.equal((await call(memoryPath,last,{...save,consent:false})).status,400);
+ for(const invalid of [{text:'unwanted'},{style:'unlisted'},{experiments:Array(6).fill(memory.experiments[0])},{experiments:[{...memory.experiments[0],heart:90}]}])
+   assert.equal((await call(memoryPath,last,{...save,memory:{...memory,...invalid}})).status,400);
+ assert.equal((await call(memoryPath,former,save)).status,409);
+ const saved=await (await call(memoryPath,last,save)).json();
+ assert.deepEqual(saved.memory,memory);
+ assert.equal((await readMem(anotherDevice)).preview,saved.preview);
+ assert.equal((await readMem(former)).memory,null);
+ assert.equal((await readMem(owner)).memory,null);
+ const directory=await (await call('/admin/data',owner,{})).text();
+ assert(!directory.includes('Helpful')&&!directory.includes('assistant_memory'));
+ const attachment={...question,memory_revision:saved.revision,share_memory:true};
+ assert.equal((await call('/chat',last,{...attachment,share_memory:false})).status,400);
+ assert.equal((await call('/chat',former,attachment)).status,409);
+ assert.equal((await call('/chat',last,attachment)).status,200);
+ assert(outgoing.includes(saved.preview));
+ assert(!outgoing.includes(saved.revision));
+ assert.equal((await call('/chat',last,question)).status,200);
+ assert(!outgoing.includes(saved.preview));
+ const updated=await (await call(memoryPath,last,{...save,revision:saved.revision,memory:{...memory,experiments:[]}})).json();
+ assert(!updated.preview.includes('Helpful'));
+ assert.equal((await call('/chat',last,attachment)).status,409);
+ assert.equal((await call(memoryPath,last,{action:'forget',revision:saved.revision})).status,409);
+ assert.equal((await call(memoryPath,last,{action:'forget',revision:updated.revision})).status,200);
+ assert.equal((await readMem(anotherDevice)).memory,null);
+ assert.equal((await call('/chat',last,{...attachment,memory_revision:updated.revision})).status,409);
+ console.log('Memory defaults, consent, session isolation, cross-device edits, stale attachments, private forwarding and deletion passed.');
+ for(let i=3;i<=20;i++)assert.equal((await call('/chat',last,question)).status,200);
  assert.equal((await call('/chat',last,question)).status,429);
  assert.equal(external,20);
  assert.equal((await call('/chat',former,question)).status,200);
