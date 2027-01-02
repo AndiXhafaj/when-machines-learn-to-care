@@ -619,3 +619,48 @@ await import('./accounts.test.mjs');
  runChallenge({label:'Active'},()=>{});nodes['.cx-music button'].click();modal.close();assert.equal(tick,null);assert.equal(nodes['.cx-player'].children.length,0);
  console.log('All five challenges, sample selection, insufficient signal, pause, cleanup, scoring and comparison passed');
 }
+
+{
+ const manifestResponse=await read('/static/app.webmanifest');
+ assert.match(manifestResponse.headers.get('content-type'),/^application\/manifest\+json/);
+ const manifest=await manifestResponse.json();
+ assert.deepEqual([manifest.start_url,manifest.scope,manifest.display],['/','/','standalone']);
+ assert(html.includes('rel="manifest" href="/static/app.webmanifest"'));
+ for(const size of [180,192,512]){
+   const url='/static/app-'+size+'.png';
+   if(size===180)assert(html.includes('rel="apple-touch-icon" href="'+url+'"'));
+   else assert(manifest.icons.some(icon=>icon.src===url&&icon.sizes===size+'x'+size));
+   const bytes=Buffer.from(await (await read(url)).arrayBuffer());
+   assert.equal(bytes.readUInt32BE(16),size);assert.equal(bytes.readUInt32BE(20),size);
+ }
+ const handlers={},nodes={},node=id=>nodes[id]??={hidden:true};
+ const panel=node('appGuide');
+ panel.showModal=()=>panel.open=true;panel.close=()=>panel.open=false;
+ let registered,asked=0;
+ const mobile=await (await read('/static/mobile.js')).text();
+ runInNewContext(mobile,{
+   document:{getElementById:node},location:{hostname:'localhost'},
+   navigator:{serviceWorker:{register:async path=>{registered=path}}},
+   window:{isSecureContext:true,addEventListener:(name,fn)=>handlers[name]=fn},
+   matchMedia:()=>({matches:false})
+ });
+ assert.equal(registered,'/sw.js');
+ node('getApp').onclick();assert(panel.open);assert(node('appInstall').hidden);
+ handlers.beforeinstallprompt({preventDefault(){},prompt:async()=>asked++,userChoice:Promise.resolve({outcome:'accepted'})});
+ assert.equal(asked,0);assert(!node('appInstall').hidden);
+ await node('appInstall').onclick();assert.equal(asked,1);assert(!panel.open);
+ handlers.appinstalled();assert(node('getApp').hidden);
+ const sw=await read('/sw.js');
+ assert.match(sw.headers.get('content-type'),/^application\/javascript/);
+ let intercept;
+ runInNewContext(await sw.text(),{URL,Response,fetch:async()=>{throw Error('Offline')},
+   self:{location:{origin},addEventListener:(name,fn)=>{if(name==='fetch')intercept=fn}}});
+ for(const path of ['/admin','/api/friends','/login','/chat','/sharing','/account']){
+   intercept({request:{url:origin+path,mode:'navigate',method:'GET'},respondWith:()=>assert.fail('Private page intercepted')});
+ }
+ let fallback;
+ intercept({request:{url:origin+'/',mode:'navigate',method:'GET'},respondWith:r=>fallback=r});
+ assert.equal((await fallback).status,503);
+ assert.match(await (await fallback).text(),/Try again/);
+ console.log('Mobile manifest, icons, user-initiated install, offline landing and private route exclusions passed');
+}
