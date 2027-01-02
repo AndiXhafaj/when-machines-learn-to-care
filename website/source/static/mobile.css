@@ -52,3 +52,10 @@
  #launch header .startAccount{padding:8px}
  #launch #getApp,#launch #exploreDown{padding:6px 9px;font-size:13px}
 }
+#launch #getApp{background:#103b42;border:1px solid #4ed7c6;border-radius:24px;color:#b5fff3;min-height:44px}
+#launch #getApp:hover,#launch #getApp:focus-visible{background:#18545a}
+#appGuide ol{padding-left:1.4em;margin:6px 0 0;color:#c5dbed}
+#appGuide li{padding:3px 0 3px 4px}
+#appGuide li::marker,#appGuide strong{color:#efffff}
+#appGuide #scanPhone{text-align:center;font-size:14px;color:#8df8e2}
+#appGuide #appQr{margin:16px auto 6px}
