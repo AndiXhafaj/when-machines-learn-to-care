@@ -199,7 +199,19 @@ Open a recording’s results and choose **Start challenge** under the signal lab
 
 Choose **Play music** in a timed activity to load the optional YouTube player. Pause, completion and closing the activity stop the embedded track. Select Play music again after resuming. If playback is blocked, the direct YouTube link opens separately and its playback is independent.
 
-Timed activities pause when the tab is hidden. Choose **Resume** to continue or **Close** to stop. The challenge runs locally without saving a score or measuring a health change. For a comparison, record a second sample separately and open **Compare recordings** with both samples available. These labels describe signal patterns and cannot assess medical risk.
+Timed activities pause when the tab is hidden. Choose **Resume** to continue or **Close** to stop. Closing early leaves the experiment unfinished.
+
+### Adaptive challenges and before-and-after results
+
+1. Analyze a recording, then finish its suggested challenge. The completed activity and the selected result stay paired in this tab.
+2. Choose **Compare before & after**. Record a new 30–60 second sample separately with the same participant, sensor placement and sampling rate. The activity itself does not record the sensors.
+3. Use **Choose follow-up TXT**, verify the upload settings and choose **Analyze files**. You can also select another analyzed recording or reopen a dashboard from the library. Confirm that it was measured after the activity.
+4. Review the medians, differences and matched-window counts. **View paired charts** opens the timeline comparison. **Next** starts the suggested activity with the second recording as the new starting point.
+5. **Clear experiment** or reload to forget the pairing. The normal history preference governs the individual analyses. No paired measurements go to the chatbot.
+
+To preview without hardware, complete a challenge in the [instant demo](https://when-machines-learn-to-care.balancedclef8.chatgpt.site/#dashboard) and choose another synthetic sample. Those samples illustrate the interface and cannot show an effect of the exercise.
+
+The coach runs local decision rules. It compares matching five-second intervals with at least four usable pairs per metric. It excludes unreliable signals and rejects inconsistent participant names, sample rates, known gaps and identical matched values. EEG changes are in percentage points. The spread measure is median absolute deviation. The largest spread change relative to the coordinator’s display floors guides the suggestion, using exploratory cutoffs of 2 bpm, 3 ADC counts or 2 percentage points. Large follow-up shifts take priority. The rules use the completed activity to vary suggestions when patterns stay similar. They do not train a new model, determine health risk or establish that an activity caused a change.
 
 ### Recording card demo labels
 
