@@ -64,12 +64,12 @@ function challengeCard(pattern){
     <button type="button" id="startChallenge">Start challenge <span aria-hidden="true">→</span></button></section>`;
 }
 
-function runChallenge(pattern,compare){
+function runChallenge(pattern,compare,onComplete,actualLabel=pattern.label){
   const plan=challengeFor(pattern);
   const modal=document.createElement('dialog');
   modal.className='cx-modal';
   modal.setAttribute('aria-labelledby','cx-title');
-  modal.innerHTML=`<div class="cx-top"><span>Experiment · ${pattern.label}</span><button type="button" data-close>Close ×</button></div>
+  modal.innerHTML=`<div class="cx-top"><span>Experiment · ${actualLabel}</span><button type="button" data-close>Close ×</button></div>
     <h2 id="cx-title">${plan.title}</h2><p>${plan.intro}</p>
     <div class="cx-dial" aria-hidden="true"><b></b></div>
     <h3 aria-live="polite"></h3><div class="cx-actions"></div>
@@ -116,13 +116,14 @@ function runChallenge(pattern,compare){
   const stop=()=>{clearInterval(timer);stopMusic()};
   function finish(){
     done=true;stop();
+    onComplete?.();
     progress('✓',1);
     cue.textContent=plan.rounds?score+' of '+plan.rounds+' correct.':'Challenge complete';
     get('p').textContent='Curious what changed? Record another sample with the same sensors, then compare both recordings. This activity did not record a new signal.';
     actions.replaceChildren();
     button('Back to results',()=>modal.close()).focus();
     button('Try again',begin);
-    button('Compare recordings',()=>{modal.close();compare()});
+    button(onComplete?'Compare before & after':'Compare recordings',()=>{modal.close();compare()});
   }
   const symbols=[['●','Circle'],['▲','Triangle'],['◆','Diamond'],['★','Star']];
   function nextRound(){
@@ -412,7 +413,8 @@ const sessionDashboard = (() => {
       ${archived?'<button id="backLibrary" type="button">← Library</button><button id="exitSample" type="button">Close saved view</button>':isDemo?'<button id="exitSample" type="button">'+(upload.length?'Back to upload results':'Close demo')+'</button>':'<button type="button" id="dhMore">Recording details ↓</button>'}</div>
       ${archived?'<p class="dh-kicker">Saved dashboard · '+esc(r.person)+' · Upload details and PDF below apply to the current upload only.</p>':''}
       ${patternMarkup(pattern,true)}
-      ${challengeCard(pattern)}
+      <div id="followUp"></div>
+      <div id="singleChallenge">${challengeCard(pattern)}</div>
       <button type="button" id="explainReport">Ask Medaur about this recording ↗</button>
       <button id="compareReport" type="button">Compare recordings ⇄</button>
       ${reviewTools.explain(r)}
@@ -424,7 +426,17 @@ const sessionDashboard = (() => {
       ${timeline(d)}`;
     root.querySelector('.dh-row').appendChild(fab);
     root.querySelector('#explainReport').onclick=()=>openChatbot(true);
-    root.querySelector('#startChallenge')?.addEventListener('click',()=>runChallenge(pattern,()=>reviewTools.open(reports,index)));
+    const host=root.querySelector('#followUp');
+    const mount=()=>experimentCoach.mount(host,r,reports,isDemo,launch);
+    function launch(source,activity,sample){
+      runChallenge(activity,()=>host.scrollIntoView({block:'center'}),()=>{
+        if(!host.isConnected)return;
+        experimentCoach.complete(source,activity,sample);
+        mount();
+      },recordingPattern(source).label);
+    }
+    mount();
+    root.querySelector('#startChallenge')?.addEventListener('click',()=>launch(r,pattern,isDemo));
     root.querySelector('#compareReport').onclick=()=>reviewTools.open(reports,index);
     if(measured)signalInsights.bind(root,r,selectWindow);
     root.querySelector('select').onchange=e=>render(Number(e.target.value));

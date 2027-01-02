@@ -169,3 +169,24 @@
 .cx-music small{margin-top:6px}
 .cx-player iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:0;border-radius:12px;margin:12px auto 6px;background:#030915}
 .cx-player a{font-size:13px;color:#85dafb}
+
+.fx-panel{margin:16px 0;padding:clamp(14px,3vw,24px);border-radius:18px;border:1px solid #28697b;background:radial-gradient(ellipse at top right,#13495e66,transparent 70%),#0a1d31;overflow-wrap:anywhere}
+#sessionDashboard .fx-panel h3{margin:8px 0;font-size:22px}
+.fx-panel p{color:#c1d8eb;line-height:1.55;margin:8px 0}
+.fx-panel strong{color:#86f3df;font-size:18px}
+.fx-panel table{border-collapse:collapse;width:100%;font-size:14px;margin:14px 0;font-variant-numeric:tabular-nums}
+.fx-panel :is(th,td){padding:10px 5px;border-bottom:1px solid #2b475a;text-align:right;white-space:normal}
+.fx-panel th:first-child{text-align:left}
+.fx-panel td:last-child{color:#74f2db;font-weight:600}
+.fx-panel summary{cursor:pointer;color:#92e6ff;padding:8px 0}
+.fx-panel small{display:block;color:#bad0e3;margin-top:4px}
+.fx-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+#sessionDashboard .fx-actions button{min-height:44px;overflow-wrap:anywhere;white-space:normal}
+#sessionDashboard .fx-actions button:first-child:not(:only-child){color:#032131;background:#71efd5;border-color:transparent}
+@media(max-width:520px){
+ .fx-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+ .fx-panel table{font-size:12px;table-layout:fixed}
+ .fx-panel th:first-child{width:30%}
+ .fx-panel :is(th,td){padding:9px 2px}
+}
+@media print{.fx-actions{display:none}}

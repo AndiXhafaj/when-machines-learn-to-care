@@ -118,7 +118,7 @@ for i,(ident,label) in enumerate(zip(['Analyze','Live','Lab','Sports','Patterns'
 s=s.replace('🏃 Sports pattern analysis','Sports pattern analysis').replace('🔍 Pattern analysis','Pattern analysis').replace('🌟 Daily goals','Daily goals')
 s=s.replace('localStorage.getItem(PATTERN_PROFILE_KEY)', 'carePrivacy.profiles.getItem(PATTERN_PROFILE_KEY)').replace('localStorage.setItem(PATTERN_PROFILE_KEY','carePrivacy.profiles.setItem(PATTERN_PROFILE_KEY')
 s=s.replace('</head>','<link rel="stylesheet" href="/static/privacy.css"><meta name="theme-color" content="#061526"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Medaur"><link rel="apple-touch-icon" href="/static/app-180.png"><link rel="manifest" href="/static/app.webmanifest"><link rel="stylesheet" href="/static/mobile.css"><script defer src="/static/mobile.js"></script></head>')
-s=s.replace('<script src="/static/local.js">','<script src="/static/summary.js"></script><script src="/static/compare.js"></script><script src="/static/privacy.js"></script><script src="/static/local.js">')
+s=s.replace('<script src="/static/local.js">','<script src="/static/summary.js"></script><script src="/static/compare.js"></script><script src="/static/followup.js"></script><script src="/static/privacy.js"></script><script src="/static/local.js">')
 s=s.replace('    renderHistory(data.history, person);',"""    renderHistory(data.history, person);
     if(data.history?.length)enableReportSharing(el('historySection'),data.history);""")
 s=s.replace('<script src="/static/local.js"></script>','<script src="/static/local.js"></script><script src="/static/events.js"></script>')
