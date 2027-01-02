@@ -146,7 +146,17 @@ Open [localhost on port 5000](http://127.0.0.1:5000). Flask has its own database
 
 Set `OPENAI_API_KEY` as a production secret for the Sites Worker before deploying this version. See [OpenAI setup](OPENAI.md) for setup and testing. The previous setup form is retired. The Worker ignores legacy encrypted credentials.
 
-Signed-in visitors share the owner’s quota. After confirmation, only the current question and Medaur’s instructions go to OpenAI. Recordings and conversation history stay out of the request.
+Signed-in visitors share the owner’s quota. OpenAI receives the current question, Medaur’s instructions and any analysis summary or saved memory you explicitly attach for that question. The app does not automatically send recordings or conversation history.
+
+### Medaur memory
+
+Memory is optional and starts empty. Sign in, open **Medaur memory**, choose a reply style, interest or favorite challenge and select **Save changes**. After a non-demo challenge, choose **Remember this activity**, rate it and select **Save experiment**. Medaur keeps up to five recent ratings.
+
+Review the preview in chat and select **Use saved memory for one question**. You can remove the attachment before sending. If the account or saved memory changes, review it again before sending.
+
+Preferences and ratings persist across devices on your account, separately from local analysis history and chat. Memory excludes recordings, measurements, state labels, chat transcripts and free text. Open **Privacy & data → Manage memory** to edit preferences, remove entries and save changes, or select **Forget all**.
+
+For self-hosting, apply `website/drizzle/0005_memory.sql` before deploying the updated website.
 
 For another deployment, copy `website/.openai/hosting.example.json` to `website/.openai/hosting.json` and supply your Sites project ID. Keep this file out of Git. Keep the trusted Sites gateway in place during migration. Never trust client-provided identity headers on an unprotected server.
 
